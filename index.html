@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under construction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #e6e3dc;
+    --ink: #1d2128;
+    --muted: #5d625f;
+    --steel: #3b5a77;
+    --hazard: #f2b705;
+    --line: rgba(29,33,40,.18);
+    --font: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1e23;
+      --ink: #ece8df;
+      --muted: #9a9f9b;
+      --steel: #7fa3c4;
+      --line: rgba(236,232,223,.2);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .tape {
+    height: 14px;
+    background: repeating-linear-gradient(-45deg, var(--hazard) 0 16px, #1d2128 16px 32px);
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 28px 40px;
+    min-height: calc(100vh - 14px);
+    display: flex;
+    flex-direction: column;
+  }
+  header { font-weight: 600; font-size: 1.05rem; letter-spacing: .01em; }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+    padding: 32px 0;
+  }
+  h1 {
+    font-size: clamp(2.8rem, 7.4vw, 6rem);
+    font-weight: 800;
+    line-height: .96;
+    letter-spacing: -.035em;
+    margin-bottom: 24px;
+  }
+  .lead { max-width: 30rem; color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; }
+  .progress { max-width: 30rem; margin-bottom: 32px; }
+  .progress-row { display: flex; justify-content: space-between; font-size: .95rem; margin-bottom: 8px; }
+  .progress-row strong { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .bar { height: 10px; border: 2px solid var(--ink); border-radius: 2px; overflow: hidden; }
+  .bar i {
+    display: block; height: 100%; width: 0;
+    background: repeating-linear-gradient(-45deg, var(--hazard) 0 8px, #d89f00 8px 16px);
+    transition: width .5s ease;
+  }
+  form { display: flex; gap: 8px; max-width: 30rem; flex-wrap: wrap; }
+  label.sr { position: absolute; left: -9999px; }
+  input[type=email] {
+    flex: 1 1 220px; min-width: 0;
+    font: inherit; color: var(--ink);
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    padding: 12px 14px;
+  }
+  input::placeholder { color: var(--muted); }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer;
+    background: var(--hazard); color: #1d2128;
+    border: 2px solid var(--ink); border-radius: 2px;
+    padding: 12px 20px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  button:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--ink); }
+  button:active { transform: translate(3px,3px); box-shadow: 0 0 0 var(--ink); }
+  :focus-visible { outline: 3px solid var(--steel); outline-offset: 3px; }
+  .msg { width: 100%; min-height: 1.5em; font-size: .95rem; color: var(--muted); }
+  .stage { position: relative; width: 100%; aspect-ratio: 1 / 1.05; max-height: 70vh; justify-self: center; }
+  canvas { width: 100%; height: 100%; display: block; }
+  footer {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    border-top: 1px solid var(--line); padding-top: 18px;
+    font-size: .92rem; color: var(--muted);
+  }
+  footer a { color: var(--ink); text-underline-offset: 3px; }
+  @media (max-width: 820px) {
+    main { grid-template-columns: 1fr; gap: 12px; }
+    .stage { order: -1; aspect-ratio: 1 / .8; max-width: 520px; }
+  }
+</style>
+</head>
+<body>
+<div class="tape" aria-hidden="true"></div>
+<div class="wrap">
+  <header id="brand">novasgrada.bg</header>
+
+  <main>
+    <section>
+      <h1>Сайтът отваря скоро</h1>
+      <p class="lead">Ние сме в процес на разработка</p>
+
+      <div class="progress">
+        <div class="progress-row"><span>Напредък</span><strong id="pct">0%</strong></div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+      </div>
+
+      <form id="notify" novalidate>
+        <label class="sr" for="email">Емейл</label>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+        <button type="submit">Уведоми ме</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <div class="stage">
+      <canvas id="cv" role="img" aria-label="A crane lifting floors onto a tower under construction"></canvas>
+    </div>
+  </main>
+
+  <footer>
+    <span id="launch">Отваря скоро</span>
+    <a id="contact" href="mailto:info@novasgrada.bg">info@novasgrada.bg</a>
+  </footer>
+</div>
+
+<script>
+/* ---- Edit these ---- */
+const CONFIG = {
+  brand: "novasgrada.bg",
+  email: "info@novasgrada.bg",
+  progress: 75,            // 0–100
+  launchText: "Отваря скоро"  // e.g. "Opening in January 2027"
+};
+/* -------------------- */
+
+document.getElementById('brand').textContent = CONFIG.brand;
+document.title = CONFIG.brand + " – under construction";
+const mail = document.getElementById('contact');
+mail.textContent = CONFIG.email; mail.href = "mailto:" + CONFIG.email;
+document.getElementById('launch').textContent = CONFIG.launchText;
+
+/* Notify form (front-end only: connect to your own service) */
+document.getElementById('notify').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const v = document.getElementById('email').value.trim();
+  const msg = document.getElementById('msg');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    msg.textContent = "Enter a valid email address, like name@example.com.";
+    return;
+  }
+  msg.textContent = "Thanks. We'll email you when the doors open.";
+  this.reset();
+});
+
+/* Crane animation */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const fill = document.getElementById('fill');
+const pctEl = document.getElementById('pct');
+const bar = document.getElementById('bar');
+const N = 12;
+const target = Math.round(N * Math.max(0, Math.min(100, CONFIG.progress)) / 100);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, floors = 0, phase = 0, pt = 0, last = 0;
+const lit = Array.from({length: N}, (_, i) => Array.from({length: 4}, (_, j) => ((i * 7 + j * 5) % 3) !== 0));
+
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+function resize() {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  cv.width = W * d; cv.height = H * d;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  draw(performance.now());
+}
+
+function setProgress() {
+  const p = Math.round(floors / N * 100);
+  fill.style.width = p + '%';
+  pctEl.textContent = p + '%';
+  bar.setAttribute('aria-valuenow', p);
+}
+
+const ease = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const DUR = [1.0, .9, .9, 1.1, .8, .25, .6];
+
+function geom() {
+  const ground = H - H * .06;
+  const bw = Math.min(W * .42, 190);
+  const bx = W * .30;
+  const fh = (ground - H * .2) / (N + 1);
+  const tx = bx + bw / 2 + W * .2;
+  const jibY = H * .07;
+  return { ground, bw, bx, fh, tx, jibY, bh: fh * .9, pick: tx - W * .06 };
+}
+
+function draw(now) {
+  const g = geom();
+  const ink = css('--ink'), steel = css('--steel'), hz = css('--hazard');
+  ctx.clearRect(0, 0, W, H);
+  ctx.lineCap = 'square';
+
+  // ground
+  ctx.strokeStyle = ink; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(W * .03, g.ground); ctx.lineTo(W * .97, g.ground); ctx.stroke();
+
+  // building floors + scaffolding
+  const left = g.bx - g.bw / 2;
+  for (let i = 0; i < floors; i++) {
+    const y = g.ground - (i + 1) * g.fh;
+    ctx.fillStyle = steel;
+    ctx.fillRect(left, y + g.fh * .1, g.bw, g.bh);
+    for (let j = 0; j < 4; j++) {
+      const ww = g.bw / 4 * .5, wx = left + g.bw / 4 * j + g.bw / 4 * .25;
+      ctx.fillStyle = lit[i][j] ? hz : 'rgba(0,0,0,.28)';
+      ctx.fillRect(wx, y + g.fh * .1 + g.bh * .3, ww, g.bh * .4);
+    }
+  }
+  if (floors > 0) {
+    const topY = g.ground - floors * g.fh;
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    [left - 8, left + g.bw + 8].forEach(x => {
+      ctx.beginPath(); ctx.moveTo(x, g.ground); ctx.lineTo(x, topY - g.fh * .3); ctx.stroke();
+    });
+    for (let i = 0; i < floors; i++) {
+      const y1 = g.ground - i * g.fh, y2 = y1 - g.fh;
+      ctx.beginPath();
+      ctx.moveTo(left - 8, y1); ctx.lineTo(left - 8 + 0, y2);
+      ctx.moveTo(left - 8, y1); ctx.lineTo(left - 8 + 8, y2 + g.fh * .0);
+      ctx.moveTo(left + g.bw + 8, y1); ctx.lineTo(left + g.bw + 8 - 0, y2);
+      ctx.stroke();
+    }
+  }
+
+  // supply pile
+  ctx.fillStyle = steel;
+  const pileW = g.bw * .45;
+  ctx.globalAlpha = .55;
+  ctx.fillRect(g.pick - pileW / 2, g.ground - g.bh * .4, pileW, g.bh * .4);
+  ctx.globalAlpha = 1;
+
+  // crane tower
+  ctx.strokeStyle = ink; ctx.lineWidth = 2;
+  const tw = 16, tTop = g.jibY;
+  ctx.strokeRect(g.tx - tw / 2, tTop, tw, g.ground - tTop);
+  ctx.lineWidth = 1;
+  const step = 16;
+  for (let y = tTop; y + step <= g.ground; y += step) {
+    ctx.beginPath();
+    ctx.moveTo(g.tx - tw / 2, y); ctx.lineTo(g.tx + tw / 2, y + step);
+    ctx.moveTo(g.tx + tw / 2, y); ctx.lineTo(g.tx - tw / 2, y + step);
+    ctx.stroke();
+  }
+  // jib
+  const jibL = g.bx - g.bw * .75, jibR = g.tx + W * .07;
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(jibL, g.jibY); ctx.lineTo(jibR, g.jibY); ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = jibL; x < g.tx; x += 18) {
+    ctx.moveTo(x, g.jibY); ctx.lineTo(x + 9, g.jibY + 10); ctx.lineTo(x + 18, g.jibY);
+  }
+  ctx.moveTo(g.tx, tTop - 26); ctx.lineTo(jibL, g.jibY);
+  ctx.moveTo(g.tx, tTop - 26); ctx.lineTo(jibR, g.jibY);
+  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(g.tx, tTop); ctx.lineTo(g.tx, tTop - 26); ctx.lineWidth = 2; ctx.stroke();
+  // counterweight + cab
+  ctx.fillStyle = ink; ctx.fillRect(jibR - 18, g.jibY, 18, 20);
+  ctx.fillStyle = hz; ctx.fillRect(g.tx - 14, g.jibY - 2, 12, 14);
+  ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.strokeRect(g.tx - 14, g.jibY - 2, 12, 14);
+
+  // trolley, rope, block
+  const s = state(g, now);
+  ctx.fillStyle = ink; ctx.fillRect(s.x - 6, g.jibY + 2, 12, 8);
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+  const sway = s.sway;
+  ctx.beginPath(); ctx.moveTo(s.x, g.jibY + 10); ctx.lineTo(s.x + sway, s.y); ctx.stroke();
+  if (s.carry) {
+    const bwid = g.bw;
+    ctx.fillStyle = steel;
+    ctx.fillRect(s.x + sway - bwid / 2, s.y + 4, bwid, g.bh);
+    ctx.fillStyle = hz;
+    for (let j = 0; j < 4; j++) {
+      const ww = bwid / 4 * .5;
+      ctx.fillRect(s.x + sway - bwid / 2 + bwid / 4 * j + bwid / 4 * .25, s.y + 4 + g.bh * .3, ww, g.bh * .4);
+    }
+    ctx.strokeStyle = ink;
+    ctx.beginPath();
+    ctx.moveTo(s.x + sway, s.y); ctx.lineTo(s.x + sway - bwid / 2, s.y + 4);
+    ctx.moveTo(s.x + sway, s.y); ctx.lineTo(s.x + sway + bwid / 2, s.y + 4);
+    ctx.stroke();
+  }
+  ctx.fillStyle = ink;
+  ctx.beginPath(); ctx.arc(s.x + sway, s.y, 4, 0, 7); ctx.fill();
+}
+
+function state(g, now) {
+  const hookUp = g.jibY + 26;
+  const groundHook = g.ground - g.bh * .4 - g.bh - 6;
+  const topHook = g.ground - floors * g.fh - g.fh * .9 - 6;
+  const done = floors >= target;
+  let x, y, carry = false, sway = 0;
+  const t = ease(Math.min(1, pt / DUR[phase]));
+  if (done) {
+    x = g.bx; y = hookUp + 18; carry = false;
+    sway = Math.sin(now / 900) * 3;
+    return { x, y, carry, sway };
+  }
+  switch (phase) {
+    case 0: x = lerp(g.bx, g.pick, t); y = hookUp; break;
+    case 1: x = g.pick; y = lerp(hookUp, groundHook, t); break;
+    case 2: x = g.pick; y = lerp(groundHook, hookUp, t); carry = true; break;
+    case 3: x = lerp(g.pick, g.bx, t); y = hookUp; carry = true; sway = Math.sin(t * Math.PI) * -5; break;
+    case 4: x = g.bx; y = lerp(hookUp, topHook, t); carry = true; break;
+    case 5: x = g.bx; y = topHook; carry = true; break;
+    default: x = g.bx; y = lerp(topHook, hookUp, t); break;
+  }
+  return { x, y, carry, sway };
+}
+
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (floors < target) {
+    pt += dt;
+    if (pt >= DUR[phase]) {
+      pt = 0;
+      if (phase === 5) { floors++; setProgress(); }
+      phase = (phase + 1) % DUR.length;
+      if (floors >= target) setProgress();
+    }
+  }
+  draw(now);
+  requestAnimationFrame(tick);
+}
+
+window.addEventListener('resize', resize);
+resize();
+if (reduce) {
+  floors = target; setProgress(); draw(0);
+} else {
+  setProgress();
+  requestAnimationFrame(t => { last = t; tick(t); });
+}
+</script>
+</body>
+</html>
