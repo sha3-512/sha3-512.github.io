@@ -1,0 +1,797 @@
+import { html, render } from 'htm/preact';
+import { signal, computed, effect } from '@preact/signals';
+import { DATA } from './data.js';
+
+// Градове: център + реални координати (за по-късен преход към OpenStreetMap)
+const cities = [
+  { name: 'София', lat: 42.6977, lng: 23.3219, anchor: 'end', dx: -8 },
+  { name: 'Благоевград', lat: 42.0209, lng: 23.0943 },
+  { name: 'Пловдив', lat: 42.1354, lng: 24.7453 },
+  { name: 'Варна', lat: 43.2141, lng: 27.9147 },
+  { name: 'Бургас', lat: 42.5048, lng: 27.4626 },
+  { name: 'Велико Търново', lat: 43.0757, lng: 25.6172 },
+  { name: 'Русе', lat: 43.8356, lng: 25.9657 },
+  { name: 'Видин', lat: 43.9961, lng: 22.8679 },
+  { name: 'Плевен', lat: 43.4170, lng: 24.6067 },
+  { name: 'Стара Загора', lat: 42.4258, lng: 25.6345, dx: -34, dy: -12 },
+  { name: 'Ямбол', lat: 42.4842, lng: 26.5035 },
+  { name: 'Кюстендил', lat: 42.2839, lng: 22.6911, dy: -1 },
+  { name: 'Монтана', lat: 43.4125, lng: 23.2250 },
+  { name: 'Ботевград', lat: 42.9080, lng: 23.7917, dy: -6 },
+];
+
+// Груб контур на България [lng, lat]
+const BG = [
+  [22.36, 43.8], [22.9, 43.2], [22.4, 42.3], [22.9, 41.9], [24.0, 41.5], [25.3, 41.3],
+  [26.2, 41.7], [26.1, 42.0], [27.4, 42.1], [28.0, 43.0], [28.6, 43.7], [28.0, 43.9],
+  [27.0, 44.15], [26.1, 43.9], [24.7, 43.7], [23.0, 44.0],
+];
+
+/* ---------- constants ----------*/
+const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+export const CONTACT = { phone: '+359 988 98 2462', email: 'info@novasgrada.bg' };
+export const TYPES = { apartment: 'Апартамент', studio: 'Ателие', shop: 'Магазин', garage: 'Гараж', parking: 'Паркомясто', cellar: 'Мазе' };
+const roomTypes = new Set(['apartment', 'studio', 'shop']);
+
+export const theme = signal(get('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+effect(() => { document.documentElement.dataset.theme = theme.value; put('theme', theme.value); });
+
+export const favs = signal(JSON.parse(get('favs') || '[]'));
+export const favMeta = signal(JSON.parse(get('favMeta') || '{}'));
+effect(() => { 
+  put('favs', JSON.stringify(favs.value)); 
+  put('favMeta', JSON.stringify(favMeta.value)); 
+});
+export const buildings = signal(DATA);
+export const panel = signal('');         // '' | 'favs' | 'filters'
+export const menuOpen = signal(false);
+export const cmp = signal([]);
+
+/* index */
+const addr = signal(get('addr') || '');
+const notFound = signal(false);
+const found = computed(() => { const q = addr.value; return q && buildings.value.find((b) => b.slug === q || b.title === q); });
+const suggest = computed(() => { const q = addr.value; return q && !found.value ? buildings.value.find((b) => b.slug.startsWith(q) || b.title.startsWith(q)) : null; });
+effect(() => { if (found.value) put('addr', addr.value); });
+const mapCity = signal('');
+const mapB = signal('');
+const filters = { city: signal(''), type: signal('all'), rooms: signal(0), min: signal(30), max: signal(150) };
+const results = computed(() => {
+  const out = [];
+  for (const b of buildings.value) {
+    if (filters.city.value && b.city !== filters.city.value) continue;
+    const us = b.units.filter((u) => {
+      if (filters.type.value !== 'all' && u.type !== filters.type.value) return false;
+      if (roomTypes.has(u.type) && filters.rooms.value && (filters.rooms.value === 3 ? u.rooms < 3 : u.rooms !== filters.rooms.value)) return false;
+      if (Number.isFinite(u.area) && (u.area < filters.min.value || u.area > filters.max.value)) return false;
+      return true;
+    });
+    if (us.length) out.push({ b, us });
+  }
+  return out;
+});
+const active = computed(() => (filters.city.value ? 1 : 0) + (filters.type.value !== 'all' ? 1 : 0) + (filters.rooms.value ? 1 : 0) + (filters.min.value > 30 || filters.max.value < 150 ? 1 : 0));
+const total = computed(() => results.value.reduce((n, r) => n + r.us.length, 0));
+
+/* builders */
+const OFFER = [
+  ['Интерактивна фасада', 'Купувачът докосва етаж върху рендъра на сградата и отваря чертежа му.'],
+  ['Чертежи на етажите', 'Всеки апартамент, паркомясто и мазе е очертано и може да се избере.'],
+  ['Статус на обектите', 'Свободен или зает – купувачът го вижда веднага, без да звъни.'],
+  ['Собствен адрес', 'novasgrada.bg/вашата-сграда – кратък адрес, който се чете от банера.'],
+  ['QR код за банера', 'Готов код, който отваря сградата директно от телефона.'],
+  ['Галерия и контакти', 'Снимки, телефон, имейл и адрес на офиса на едно място.'],
+  ['Търсачка и карта', 'Сградата се появява в търсенето по параметри и на картата на града.'],
+  ['Любими и споделяне', 'Купувачите запазват обекти и пращат линк към конкретен апартамент.'],
+];
+const STEPS = [
+  ['Изпращате материалите', 'Фасадни рендъри и етажни чертежи на сградата, плюс данни за контакт.'],
+  ['Очертаваме обектите', 'Свързваме етажите с фасадата и нанасяме всеки обект с неговите данни.'],
+  ['Получавате адрес и QR', 'Слагате ги на банера пред сградата. Статусът се обновява при промяна.'],
+];
+const FAQ = [
+  ['Нужен ли ми е собствен сайт?', 'Не. Сградата ви има своя страница на novasgrada.bg и не изисква разработка от ваша страна.'],
+  ['Какво ми трябва, за да започна?', 'Рендъри на фасадата, чертежи на етажите и данни за контакт. Останалото го подготвяме ние.'],
+  ['Как се променя статусът на обект?', 'Съобщавате ни за промяната и обновяваме страницата на сградата.'],
+  ['Какви са условията?', 'Услугата е с абонамент. Свържете се с нас и ще ви изпратим подробности.'],
+];
+const form = { name: signal(''), bld: signal(''), phone: signal('') };
+
+/* building */
+const aboutTags = new Set(['p', 'br', 'div', 'b', 'strong', 'i', 'em', 'ul', 'ol', 'li']);
+const FREE = 1; // status: 1 = свободен, всичко друго = зает
+const BUILDINGS_PATH = 'sgrada';
+const slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').replace(/\.html$/, '');
+const D = signal(null);    // данните на отворената сграда
+const err = signal('');
+const view = signal('');   // '' = фасада, иначе файлът на етажа
+const sel = signal('');    // id на избран обект
+const hov = signal('');
+const lb = signal(-1);     // индекс в галерията
+const toast = signal('');
+const facadeIx = signal(0);
+const facades = computed(() => {
+  const d = D.value; if (!d) return [];
+  const files = d.photos.filter((p) => p.group === 'facade').map((p) => p.file);
+  return files.length ? files : Object.keys(d.shapes).filter((k) => d.shapes[k].polygons.some((p) => p.kind === 'floor'));
+});
+const facade = computed(() => facades.value[Math.min(facadeIx.value, facades.value.length - 1)] || '');
+const floors = computed(() => {
+  const d = D.value; if (!d) return [];
+  return (d.shapes[facade.value]?.polygons || []).filter((p) => p.kind === 'floor').map((p) => {
+    const ph = d.photos.find((x) => x.file === p.floorImage) || {};
+    const units = (d.shapes[p.floorImage]?.polygons || []).filter((u) => u.kind === 'unit');
+    return { p, file: p.floorImage, floor: ph.floor, ent: ph.building, units, free: units.filter((u) => u.status === FREE).length };
+  });
+});
+const allUnits = computed(() => {
+  const o = {};
+  for (const [file, s] of Object.entries(D.value?.shapes || {})) for (const p of s.polygons) if (p.kind === 'unit') o[p.id] = { u: p, file };
+  return o;
+});
+const stats = computed(() => {
+  const all = Object.values(allUnits.value).map((x) => x.u);
+  return { total: all.length, free: all.filter((u) => u.status === FREE).length };
+});
+const ratio = {};
+
+/* ---------- utility ---------- */
+
+export const toggleFav = (k, meta) => {
+  if (favs.value.includes(k)) favs.value = favs.value.filter((x) => x !== k);
+  else { favs.value = [...favs.value, k]; favMeta.value = { ...favMeta.value, [k]: meta }; }
+};
+export const close = () => { panel.value = ''; };
+export const unitLabel = (u) => (u.type === 'apartment' ? (u.rooms ? `${u.rooms}-стаен` : 'Апартамент') : TYPES[u.type] || u.type);
+const unitIndex = (u) => { return `# ${u.identifier}` };
+
+const toggleCmp = (k) => { cmp.value = cmp.value.includes(k) ? cmp.value.filter((x) => x !== k) : cmp.value.length < 3 ? [...cmp.value, k] : cmp.value; };
+
+const resetFilters = () => { filters.city.value = ''; filters.type.value = 'all'; filters.rooms.value = 0; filters.min.value = 30; filters.max.value = 150; };
+const bx = ([lng, lat]) => [(lng - 22) * 48, (44.5 - lat) * 60];
+const mailto = () => {
+  const body = `Име: ${form.name.value}\nСграда: ${form.bld.value}\nТелефон: ${form.phone.value}`;
+  return `mailto:${CONTACT.email}?subject=${encodeURIComponent('Заявка от строител')}&body=${encodeURIComponent(body)}`;
+};
+
+const img = (f) => `/${BUILDINGS_PATH}/${slug}/${f}`;
+const pts = (file, p) => { const m = new Map(D.value.shapes[file].points.map((q) => [q.id, q])); return p.pointIds.map((i) => m.get(i)).filter(Boolean); };
+const str = (a) => a.map((q) => `${q.x},${q.y}`).join(' ');
+const mid = (a) => [a.reduce((s, q) => s + q.x, 0) / a.length, a.reduce((s, q) => s + q.y, 0) / a.length];
+const floorName = (f) => (f == null ? 'Етаж' : `Етаж ${f}`);
+const sanitizeAbout = (value) => {
+  const raw = String(value || '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<\s*(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+    .replace(/<\s*\/?\s*(script|style|iframe|object|embed)\b[^>]*>/gi, '');
+  const safe = raw.replace(/<\/?([a-z0-9]+)(?:\s[^>]*)?>/gi, (match, tag) => {
+    const name = tag.toLowerCase();
+    if (!aboutTags.has(name)) return '';
+    if (name === 'br') return '<br>';
+    return match.startsWith('</') ? `</${name}>` : `<${name}>`;
+  });
+  return safe.replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ').trim() ? safe : '';
+};
+const statusOf = (u) => (u.status === FREE ? 'Свободен' : 'Зает');
+const stepFacade = (dir) => {
+  const n = facades.value.length;
+  if (n < 2) return;
+  facadeIx.value = (facadeIx.value + dir + n) % n;
+  hov.value = '';
+};
+const setHash = (h) => history.replaceState(null, '', location.pathname + location.search + h);
+const normHash = (s) => { try { return decodeURIComponent(s || '').trim().toLocaleLowerCase('bg'); } catch { return ''; } };
+const hashOf = (u) => '#' + encodeURIComponent(u.identifier || u.id);
+const byHash = (raw) => {
+  const all = allUnits.value;
+  if (all[raw]) return all[raw];
+  const want = normHash(raw);
+  return want ? Object.values(all).find((e) => normHash(e.u.identifier) === want) || null : null;
+};
+const level = () => (view.value ? 1 : 0);
+const motionOk = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const swap = (next, apply) => {
+  const stage = document.querySelector('#explorer .viewer > .stage');
+  const same = next === level();
+  let ghost = null;
+  if (stage && motionOk() && !same) {
+    document.querySelectorAll('body > .ghost').forEach((g) => g.remove());
+    ghost = stage.cloneNode(true);
+    const src = stage.querySelector('canvas'), dst = ghost.querySelector('canvas');
+    if (src && dst) { dst.width = src.width; dst.height = src.height; dst.getContext('2d').drawImage(src, 0, 0); }
+    const sr = stage.getBoundingClientRect();
+    ghost.classList.add('ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.cssText = `position:absolute;left:${sr.left + scrollX}px;top:${sr.top + scrollY}px;width:${sr.width}px;height:${sr.height}px;z-index:4;pointer-events:none;margin:0;`;
+    document.body.appendChild(ghost);
+  }
+  apply();
+  if (!motionOk() || same) return;
+  requestAnimationFrame(() => {
+    const stage2 = document.querySelector('#explorer .viewer > .stage');
+    stage2?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease', fill: 'backwards' });
+    if (!ghost) return;
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'ease', fill: 'forwards' }).finished.then(() => ghost.remove()).catch(() => ghost.remove());
+    setTimeout(() => ghost.remove(), 500);
+  });
+};
+const open = (file) => swap(file ? 1 : 0, () => { view.value = file; sel.value = ''; setHash(''); });
+const closeUnit = () => { sel.value = ''; setHash(''); };
+const pick = (id) => { sel.value = id; const u = allUnits.value[id]?.u; setHash(u ? hashOf(u) : ''); };
+const stepUnit = (dir) => {
+  const e = allUnits.value[sel.value];
+  if (!e) return;
+  const us = (D.value?.shapes[e.file]?.polygons || []).filter((u) => u.kind === 'unit');
+  const i = us.findIndex((u) => u.id === e.u.id);
+  if (i < 0 || us.length < 2) return;
+  pick(us[(i + dir + us.length) % us.length].id);
+};
+const fromHash = () => {
+  const e = byHash(location.hash.slice(1));
+  if (!e) return;
+  view.value = e.file; sel.value = e.u.id;
+  const next = hashOf(e.u);
+  if (location.hash !== next) setHash(next);
+};
+const say = (t) => { toast.value = t; setTimeout(() => (toast.value = ''), 2200); };
+const share = async (u) => {
+  const url = `${location.origin}/${slug}${hashOf(u)}`;
+  try { if (navigator.share) return await navigator.share({ title: D.value.title, url }); await navigator.clipboard.writeText(url); say('Връзката е копирана'); } catch {}
+};
+const onKey = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } };
+const clickPoly = (fn) => (e) => { fn(); e.currentTarget.blur(); };
+const swipeDown = (e) => {
+  if (e.button > 0 || e.target.closest('button, a')) return;
+  e.currentTarget._swipe = { x: e.clientX, y: e.clientY };
+  if (e.target.closest('img')) e.preventDefault();
+  e.currentTarget.setPointerCapture?.(e.pointerId);
+};
+const swipeUp = (onStep) => (e) => {
+  const start = e.currentTarget._swipe;
+  e.currentTarget._swipe = null;
+  if (!start) return;
+  const dx = e.clientX - start.x, dy = e.clientY - start.y;
+  if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+  e.currentTarget._swiped = 1;
+  onStep(dx < 0 ? 1 : -1);
+};
+
+/* ---------- компоненти ---------- */
+
+/* index, builders, building */
+export const Label = ({ n, t }) => html`<div class="lbl">${n ? `${n} / ` : ''}${t}</div>`;
+
+/* index, builders, building */
+export const Nav = () => html`
+  <nav>
+    <a class="logo" href="/" aria-label="novasgrada.bg">novasgrada<i></i></a>
+    <div class="nav-r">
+      <div id="menu" class=${'links' + (menuOpen.value ? ' open' : '')} onClick=${() => (menuOpen.value = false)}>
+        <a href="/#search">Търсене</a><a href="/#map">Карта</a><a href="/builders">За строители</a></div>
+      <button class="ib" aria-label=${`Любими: ${favs.value.length}`} onClick=${() => { panel.value = 'favs'; menuOpen.value = false; }}>♡ ${favs.value.length}</button>
+      <button class="ib" aria-label="Смени темата" onClick=${() => (theme.value = theme.value === 'dark' ? 'light' : 'dark')}>◐</button>
+      <button class="ib burger" aria-label="Меню" aria-expanded=${menuOpen.value} aria-controls="menu" onClick=${() => (menuOpen.value = !menuOpen.value)}>${menuOpen.value ? '✕' : '☰'}</button>
+    </div>
+  </nav>`;
+
+export const Footer = () => html`
+  <footer>
+    <div><a class="logo" href="/">novasgrada<i></i></a><div class="meta" style="margin-top:8px">Дигитални чертежи за нови сгради.</div></div>
+    <div class="meta"><a href="/#start">Въведи адрес</a> · <a href="/builders">За строители</a> · © 2027</div>
+  </footer>`;
+
+  export const FavPanel = () => {
+    const items = favs.value.map((k) => {
+      const [slug, identifier] = k.split('#'); 
+      const m = favMeta.value[k] || {};
+      const b = buildings.value.find((x) => x.slug === slug);
+      return { k, m, identifier, title: m.b || slug, stale: !!b && !b.units.some((u) => u.identifier === identifier) };
+    });
+    const pick = items.filter((i) => cmp.value.includes(i.k));
+    const rows = [['Сграда', (m) => m.b || '–'], ['Тип', (m) => TYPES[m.type] || '–'], ['Стаи', (m) => m.rooms || '–'], ['Етаж', (m) => m.floor ?? '–'], ['Площ', (m) => (m.area ? m.area + ' м²' : '–')]];
+    return html`<aside class=${'drawer' + (panel.value === 'favs' ? ' open' : '')} role="dialog" aria-label="Любими">
+      <div class="sh-head" style="display:flex"><h3>Любими</h3><button class="ib" aria-label="Затвори" onClick=${close}>✕</button></div>
+      ${!items.length ? html`<p class="lead">Още няма любими. Натисни ♡ до обект в търсачката или в сграда.</p>` : html`
+        <ul class="favs">${items.map((i) => html`<li>
+          <a href=${'/' + i.k}><b>${i.title}</b><span class="meta">${i.stale ? 'Вече не е свободен' : `${unitLabel(i.m)} · ет. ${i.m.floor ?? '–'} · ${unitIndex({ identifier: i.identifier })}${i.m.area ? ' · ' + i.m.area + ' м²' : ''}`}</span></a>
+          <button class="chip sm" aria-pressed=${cmp.value.includes(i.k)} onClick=${() => toggleCmp(i.k)}>Сравни</button>
+          <button class="ib" aria-label="Премахни" onClick=${() => { toggleFav(i.k); cmp.value = cmp.value.filter((x) => x !== i.k); }}>✕</button></li>`)}</ul>
+        ${pick.length > 1 ? html`<table class="cmp"><tbody>${rows.map(([l, fn]) => html`<tr><th scope="row">${l}</th>${pick.map((i) => html`<td>${fn(i.m)}</td>`)}</tr>`)}</tbody></table>`
+          : html`<p class="meta" style="margin-top:16px">Избери 2–3 обекта с „Сравни", за да ги видиш един до друг.</p>`}`}
+    </aside>`;
+  };
+
+const Shell = ({ children }) => html`<${Nav} /><main>${children}</main><${Footer} /><${FavPanel} />
+  <div class=${'scrim' + (panel.value ? ' on' : '')} onClick=${close}></div>`;
+
+export const mount = (root, Page) => {
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); menuOpen.value = false; } });
+  render(html`<${Shell}><${Page} /><//>`, root);
+}
+
+/* index */
+const Hero = () => {
+  const go = (e) => {
+    e.preventDefault();
+    if (found.value) return (location.href = '/' + found.value.slug);
+    if (suggest.value) { addr.value = suggest.value.slug; return; }
+    notFound.value = true;
+  };
+  const hint = !addr.value ? 'Напиши името на сградата'
+    : found.value ? html`Намерихме сградата ✓`
+    : suggest.value ? html`Може би: <b onClick=${() => (addr.value = suggest.value.slug)}>${suggest.value.slug}</b>`
+    : 'Хм, такава няма. Опитай пак?';
+  return html`
+  <section class="hero" id="start">
+    <div>
+      <${Label} n="01" t="Начало" />
+      <h1>Всеки дом започва с поглед към фасадата.</h1>
+      <p class="lead">Видя банер пред сграда? Напиши името й и разгледай етажите и апартаментите.</p>
+      <form class="addr" onSubmit=${go}>
+        <span>novasgrada.bg/</span>
+        <input inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="име-на-сградата"
+          aria-label="Адрес от банера" value=${addr.value} 
+          onInput=${(e) => { addr.value = e.target.value; notFound.value = false; }} />
+        <button class="go" aria-label="Отвори сградата">→</button>
+      </form>
+      <div class="hint" aria-live="polite">${hint}</div>
+    </div>
+    <svg viewBox="0 0 400 380" aria-hidden="true">
+      <g class="g">
+        <path class="d" pathLength="1" d="M70 10V380M30 40V380" />
+        <path class="d" pathLength="1" d="M150 90V380M210 70V380M270 70V380M330 90V380" style="animation-delay:.2s" />
+        <path class="d" pathLength="1" d="M130 120H390M130 190H390M130 260H390M130 330H390" style="animation-delay:.4s" />
+        <path class="d" pathLength="1" d="M70 28H350M70 28L110 55H70M30 40H70" style="animation-delay:.6s" />
+      </g>
+      <g class="sign"><path class="d g" pathLength="1" d="M262 28V70" />
+        <rect x="232" y="70" width="64" height="20" fill="var(--acfill)" />
+        <text x="264" y="84" text-anchor="middle" font-size="7.5" font-family="JetBrains Mono,monospace" font-weight="500" fill="#1B1D1A">novasgrada.bg</text></g>
+      ${[284, 238, 192, 146, 100].map((y, i) => html`<rect class="fl" pathLength="1" style=${`animation-delay:${i * 0.35}s;animation-duration:.7s`} x="170" y=${y} width="150" height="46" />`)}
+    </svg>
+  </section>`;
+};
+
+/* index */
+const Cover = ({ n = 5 }) => {
+  const h = 80 / n;
+  return html`<svg viewBox="0 0 200 90" aria-hidden="true"><g fill="none" stroke="var(--ac)" stroke-width="1.5">
+    ${Array.from({ length: n }, (_, i) => html`<rect x="60" y=${8 + i * h} width="80" height=${h} />`)}</g></svg>`;
+};
+
+const Recent = () => {
+  const list = [...buildings.value].sort((a, b) => b.added.localeCompare(a.added)).slice(0, 2);
+  return html`
+  <section>
+    <${Label} n="02" t="Току-що добавени" />
+    <h2>Нови сгради в платформата</h2>
+    <div class="cards">
+      ${list.map((b) => html`<a class="card" href=${'/' + b.slug}><${Cover} n=${Math.min(b.floors, 8)} /><h3>${b.title}</h3>
+        <div class="meta">${b.city} · ${b.builder}</div><div class="st">${b.units.length} свободни</div></a>`)}
+      <a class="card ghost" href="#builders"><svg viewBox="0 0 200 90" aria-hidden="true"><rect x="70" y="14" width="60" height="74" fill="none" stroke="var(--tx2)" stroke-width="1.5" stroke-dasharray="4 4" /></svg>
+        <h3>Вашата сграда?</h3><div class="meta">Следващата може да е тук</div></a>
+    </div>
+  </section>`;
+};
+
+/* index */
+const How = () => html`
+  <section>
+    <${Label} n="03" t="Как работи" />
+    <h2>От банера до апартамента</h2>
+    <ol class="steps">
+      ${[['Въведи адреса', 'Или сканирай QR кода от банера пред сградата.'], ['Разгледай фасадата', 'Докосни етаж и виж как е разпределението.'], ['Избери обект', 'Разбери квадратура, етаж и статус на всеки апартамент или гараж.']]
+        .map(([h, p], i) => html`<li class="step"><b>0${i + 1}</b><div><h3>${h}</h3><p>${p}</p></div></li>`)}
+    </ol>
+  </section>`;
+
+/* index */
+const MapSection = () => {
+  const c = cities.find((x) => x.name === mapCity.value);
+  const inCity = buildings.value.filter((b) => b.city === mapCity.value);
+  const dx = 0.07, dy = 0.045;
+  const pos = (b) => [((b.lng - (c.lng - dx)) / (2 * dx)) * 320, (((c.lat + dy) - b.lat) / (2 * dy)) * 200];
+  return html`
+  <section id="map">
+    <${Label} n="04" t="Карта" />
+    <h2>Изследваш района?</h2>
+    <div class="mapbox">
+      <div class="bg">
+        ${!c ? html`<svg viewBox="0 0 320 200" role="img" aria-label="Карта на България">
+          <path d=${'M' + BG.map((p) => bx(p).join(',')).join('L') + 'Z'} fill="none" stroke="var(--grid)" stroke-width="1.3" />
+          ${cities.map((ct) => { const [x, y] = bx([ct.lng, ct.lat]); return html`<g class="pt" tabindex="0" onClick=${() => (mapCity.value = ct.name)}>
+            <circle class="pulse" cx=${x} cy=${y} r="5" fill="var(--acfill)" /><circle cx=${x} cy=${y} r="5" fill="var(--acfill)" stroke="var(--ac)" />
+            <text x=${x + (ct.dx ?? 9)} y=${y + (ct.dy ?? 3)} text-anchor=${ct.anchor || 'start'} font-size="10" fill="var(--tx2)" font-family="JetBrains Mono,monospace">${ct.name}</text></g>`; })}</svg>`
+        : html`<svg viewBox="0 0 320 200" role="img" aria-label=${'Схема на ' + c.name}>
+          <path class="g" d="M0 50H320M0 100H320M0 150H320M80 0V200M160 0V200M240 0V200M0 167L320 33" />
+          ${inCity.filter((b) => Number.isFinite(b.lat) && Number.isFinite(b.lng)).map((b) => { const [x, y] = pos(b); return html`<g class="pt" tabindex="0" onClick=${() => (mapB.value = b.slug)}>
+            <circle cx=${x} cy=${y} r=${b.slug === mapB.value ? 9 : 6} fill="var(--acfill)" stroke="var(--ac)" stroke-width="2" /></g>`; })}</svg>`}
+      </div>
+      <div class="side-slot">
+        ${c && html`<div class="city-row"><h3 class="ct">${c.name}</h3><button class="btn o" onClick=${() => { mapCity.value = ''; mapB.value = ''; }}>← Цяла България</button></div>`}
+        ${!c ? cities.map((ct) => html`<button class="city" onClick=${() => (mapCity.value = ct.name)}><strong>${ct.name}</strong>
+          <span class="meta">${buildings.value.filter((b) => b.city === ct.name).length} сгради →</span></button>`)
+        : inCity.map((b) => b.slug === mapB.value
+          ? html`<a class="btn" href=${'/' + b.slug}><strong>${b.title} →</strong><span class="meta">${b.units.length} свободни</span></a>`
+          : html`<button class="city" onClick=${() => (mapB.value = b.slug)}><strong>${b.title}</strong><span class="meta">${b.units.length} свободни</span></button>`)}
+      </div>
+    </div>
+  </section>`;
+};
+
+/* index */
+const Chip = ({ on, set, children }) => html`<button class="chip" aria-pressed=${on} onClick=${set}>${children}</button>`;
+const Search = () => html`
+  <section id="search">
+    <${Label} n="05" t="Намери по параметри" />
+    <h2>Какво търсиш?</h2>
+    <div class="fbtns">
+      <button class="btn o" onClick=${() => (panel.value = 'filters')}>Филтрирай${active.value ? ` (${active.value})` : ''}</button>
+      <button class="btn" onClick=${() => (panel.value = 'results')}>${total.value} ${total.value === 1 ? 'резултат' : 'резултата'}</button>
+    </div>
+    <div class="two">
+      <div class=${'sheet' + (panel.value === 'filters' ? ' open' : '')} role="group" aria-label="Филтри">
+        <div class="sh-head"><h3>Филтри</h3><button class="ib" aria-label="Затвори" onClick=${close}>✕</button></div>
+        <div class="filters">
+          <div class="meta">Град</div>
+          <div class="chips"><${Chip} on=${!filters.city.value} set=${() => (filters.city.value = '')}>Всички<//>
+            ${cities.map((c) => html`<${Chip} on=${filters.city.value === c.name} set=${() => (filters.city.value = c.name)}>${c.name}<//>`)}</div>
+          <div class="meta">Тип</div>
+          <div class="chips">${[['all', 'Всички'], ...Object.entries(TYPES)].map(([v, l]) => html`<${Chip} on=${filters.type.value === v} set=${() => (filters.type.value = v)}>${l}<//>`)}</div>
+          ${(filters.type.value === 'all' || roomTypes.has(filters.type.value)) && html`<div class="meta">Стаи</div>
+          <div class="chips">${[[0, 'Всички'], [1, '1'], [2, '2'], [3, '3+']].map(([v, l]) => html`<${Chip} on=${filters.rooms.value === v} set=${() => (filters.rooms.value = v)}>${l}<//>`)}</div>`}
+          <div class="meta">Квадратура: ${filters.min.value}–${filters.max.value} м²</div>
+          <div class="dual">
+            <input type="range" min="10" max="200" aria-label="Минимум м²" value=${filters.min.value} onInput=${(e) => (filters.min.value = Math.min(+e.target.value, filters.max.value))} />
+            <input type="range" min="10" max="200" aria-label="Максимум м²" value=${filters.max.value} onInput=${(e) => (filters.max.value = Math.max(+e.target.value, filters.min.value))} />
+          </div>
+          ${active.value > 0 && html`<button class="btn o reset" onClick=${resetFilters}>Изтрии филтрите</button>`}
+        </div>
+        <div class="sh-foot"><button class="btn" onClick=${() => (panel.value = 'results')}>Покажи ${total.value} ${total.value === 1 ? 'резултат' : 'резултата'}</button></div>
+      </div>
+      <div class=${'hits' + (panel.value === 'results' ? ' open' : '')} aria-live="polite">
+        <div class="sh-head"><h3>Резултати</h3><button class="ib" aria-label="Затвори" onClick=${close}>✕</button></div>
+        <div class="meta">${total.value} ${total.value === 1 ? 'резултат' : 'резултата'}</div>
+        ${results.value.map(({ b, us }) => html`<div class="grp"><h4><a href=${'/' + b.slug}>${b.title}</a><span class="meta">${b.city}</span></h4>
+          ${us.map((u) => html`<div class="row"><a href=${`/${b.slug}#${u.identifier}`}><span>${unitLabel(u)} · ет. ${u.floor} · ${unitIndex(u)}</span>${Number.isFinite(u.area) ? html`<span>${u.area} м²</span>` : null}</a>
+            <button class="hrt" aria-label="Любим" aria-pressed=${favs.value.includes(b.slug + '#' + u.identifier)} onClick=${() => toggleFav(b.slug + '#' + u.identifier, { b: b.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>♡</button></div>`)}</div>`)}
+        ${!total.value && html`<p class="lead">Няма свободни обекти с тези филтри. Разшири квадратурата или избери друг град.</p>`}
+      </div>
+    </div>
+  </section>`;
+
+/* index */
+const Why = () => html`
+  <section>
+    <${Label} n="06" t="Защо цифрово" />
+    <h2>По-малко обаждания, повече яснота.</h2>
+    <div class="ben">
+      ${[['Реален статус', 'Виж кои обекти са свободни, без да се обаждаш.'], ['Разгледай от разстояние', 'Виж чертежа на всеки апартамент, преди да отидеш на място.'], ['Сравни обекти', 'Запази в любими и ги сравни един до друг.'], ['Винаги актуално', 'Данните идват директно от строителя, не от стара брошура.']]
+        .map(([h, p]) => html`<div class="card static"><h3>${h}</h3><p>${p}</p></div>`)}
+    </div>
+  </section>`;
+
+/* index */
+const BuildersPitch = () => html`
+  <section class="dark" id="builders">
+    <${Label} n="07" t="За строители" />
+    <h2>Вашата сграда заслужава повече от снимка.</h2>
+    <p class="lead">Интерактивна фасада, етажно разпределение и статус на обектите, достъпни на един адрес.</p>
+    <div class="url">novasgrada.bg/вашата-сграда</div><br />
+    <a class="btn" href="/builders">Вижте какво предлагаме →</a>
+  </section>`;
+
+/* index */
+const Home = () => html`<${Hero} /><${Recent} /><${How} /><${MapSection} /><${Search} /><${Why} /><${BuildersPitch} />`;
+
+export const renderApp = (root) => mount(root, Home);
+
+/* builders */
+const Board = () => html`
+  <svg viewBox="0 0 400 380" aria-hidden="true">
+    <g class="g">
+      <path class="d" pathLength="1" d="M20 340H390M60 20V340M340 20V340" />
+      <path class="d" pathLength="1" d="M60 90H340M60 90V20H340V90" style="animation-delay:.3s" />
+    </g>
+    <path class="d" pathLength="1" d="M90 60H310V250H90Z" fill="none" stroke="var(--ac)" stroke-width="1.8" style="animation-delay:.7s" />
+    <g font-family="JetBrains Mono,monospace" fill="var(--tx)">
+      <text x="110" y="130" font-size="17" font-weight="700" fill="var(--ac)">novasgrada.bg/</text>
+      <text x="110" y="152" font-size="17" font-weight="700" fill="var(--ac)">вашата-сграда</text>
+      <text x="110" y="210" font-size="12" fill="var(--tx2)">Свържете се:</text>
+      <text x="110" y="232" font-size="11" fill="var(--tx2)">${CONTACT.phone}</text>
+    </g>
+    <g fill="none" stroke="var(--ac)" stroke-width="2"><rect x="228" y="168" width="64" height="64" /><rect x="236" y="176" width="14" height="14" /><rect x="270" y="176" width="14" height="14" /><rect x="236" y="210" width="14" height="14" /><path d="M262 200h8v8h-8zM276 214h8v10h-8zM256 226h8" /></g>
+  </svg>`;
+
+const BuildersPage = () => html`
+  <section class="hero">
+    <div>
+      <${Label} n="01" t="За строители" />
+      <h1>Вашата сграда заслужава повече от снимка.</h1>
+      <p class="lead">Дайте на купувачите си един адрес, на който да виждат фасадата, етажите и свободните апартаменти. Без собствен сайт и без разработка.</p>
+      <div class="cta"><a class="btn" href="#contact">Свържете се с нас →</a></div>
+      <div class="samples"><span>Вижте примерна сграда</span><a class="btn" href="/primer">1</a><a class="btn" href="/primer2">2</a><a class="btn" href="/primer3">3</a></div>
+    </div>
+    <${Board} />
+  </section>
+
+  <section>
+    <${Label} n="02" t="Какво получавате" />
+    <h2>Всичко за една сграда на едно място</h2>
+    <div class="cards offer">${OFFER.map(([h, p]) => html`<div class="card static"><h3>${h}</h3><p>${p}</p></div>`)}</div>
+  </section>
+
+  <section id="how">
+    <${Label} n="03" t="Как работи" />
+    <h2>От чертежите до банера</h2>
+    <ol class="steps">${STEPS.map(([h, p], i) => html`<li class="step"><b>0${i + 1}</b><div><h3>${h}</h3><p>${p}</p></div></li>`)}</ol>
+  </section>
+
+  <section>
+    <${Label} n="04" t="Въпроси" />
+    <h2>Често задавани въпроси</h2>
+    <div class="faq">${FAQ.map(([q, a]) => html`<details><summary>${q}</summary><p>${a}</p></details>`)}</div>
+  </section>
+
+  <section class="dark" id="contact">
+    <${Label} n="05" t="Контакти" />
+    <h2>Нека добавим вашата сграда.</h2>
+    <p class="lead">Оставете данни и ще се свържем с вас, или се обадете директно.</p>
+    <div class="contact">
+      <div class="fields">
+        <label>Име<input value=${form.name.value} onInput=${(e) => (form.name.value = e.target.value)} autocomplete="name" /></label>
+        <label>Сграда / обект<input value=${form.bld.value} onInput=${(e) => (form.bld.value = e.target.value)} /></label>
+        <label>Телефон<input type="tel" value=${form.phone.value} onInput=${(e) => (form.phone.value = e.target.value)} autocomplete="tel" /></label>
+        <a class="btn" href=${mailto()}>Изпрати заявка →</a>
+        <span class="meta">Ще се отвори имейлът ви с готова заявка – остава само да я изпратите.</span>
+      </div>
+      <div class="direct">
+        <a href=${'tel:' + CONTACT.phone.replace(/\s/g, '')}><span class="meta">Телефон</span><b>${CONTACT.phone}</b></a>
+        <a href=${'mailto:' + CONTACT.email}><span class="meta">Имейл</span><b>${CONTACT.email}</b></a>
+      </div>
+    </div>
+  </section>`;
+
+export const renderBuilders = (root) => mount(root, BuildersPage);
+
+/* building */
+const About = ({ source }) => {
+  const safe = sanitizeAbout(source);
+  if (!safe) return null;
+  return html`<div class="about">
+    <svg class="about-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <rect class="d" pathLength="1" x="1" y="1" width="98" height="98" fill="none" stroke="var(--ac)" stroke-width="3" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="about-text" dangerouslySetInnerHTML=${{ __html: safe }}></div>
+  </div>`;
+};
+
+/* building */
+const Stage = ({ file, children }) => html`
+  <div class="stage" data-file=${file}>
+    <img src=${img(file)} alt="" style=${ratio[file] ? `aspect-ratio:${ratio[file]}` : ''} onLoad=${(e) => { ratio[file] = `${e.target.naturalWidth}/${e.target.naturalHeight}`; e.target.parentNode.classList.add('ok'); }} onError=${(e) => e.target.parentNode.classList.add('nofile')} />
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">${children[0]}</svg>${children[1]}
+  </div>`;
+
+const Facade = () => {
+  const ff = facade.value;
+  return html`<${Stage} key=${ff} file=${ff}>
+    ${floors.value.map((f) => html`<polygon class=${'poly' + (hov.value === f.p.id ? ' on' : '')} points=${str(pts(ff, f.p))} tabindex="0" role="button"
+      aria-label=${`${floorName(f.floor)}${f.ent ? ', ' + f.ent : ''}, свободни: ${f.free}`} onClick=${clickPoly(() => open(f.file))} onKeyDown=${onKey(() => open(f.file))}
+      onMouseEnter=${() => (hov.value = f.p.id)} onMouseLeave=${() => (hov.value = '')} onFocus=${() => (hov.value = f.p.id)} onBlur=${() => (hov.value = '')} />`)}
+    ${floors.value.map((f) => { if (hov.value !== f.p.id) return null; const [x, y] = mid(pts(ff, f.p)); return html`<span class="tag" style=${`left:${x}%;top:${y}%`}>${floorName(f.floor)}${f.ent ? ' · ' + f.ent : ''}</span>`; })}
+  <//>`;
+};
+
+const Plan = () => {
+  const file = view.value;
+  const us = (D.value.shapes[file]?.polygons || []).filter((u) => u.kind === 'unit');
+  return html`<${Stage} key=${file} file=${file}>
+    ${us.map((u) => html`<polygon class=${'poly' + (u.status === FREE ? '' : ' busy') + (sel.value === u.id ? ' sel' : '')} points=${str(pts(file, u))}
+      tabindex="0" role="button" aria-label=${`${u.identifier}, ${statusOf(u)}`} onClick=${clickPoly(() => pick(u.id))} onKeyDown=${onKey(() => pick(u.id))} />`)}
+    ${us.map((u) => { const [x, y] = mid(pts(file, u)); return html`<span class="tag" style=${`left:${x}%;top:${y}%`}>${unitIndex(u)}</span>`; })}
+  <//>`;
+};
+
+/* building */
+const Row = (k, v) => v == null || v === '' ? null : html`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+const UnitCard = ({ u }) => {
+  const key = `${slug}#${u.identifier}`, on = favs.value.includes(key);
+  const fl = floors.value.find((f) => f.file === (allUnits.value[u.id]?.file || view.value));
+  return html`<div class="ucard" aria-live="polite">
+    <div class="ucard-h"><h3>${unitIndex(u)}</h3><span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span></div>
+    <dl>${Row('Тип', TYPES[u.type] || u.type)}${Row('Стаи', u.rooms)}${Row('Площ', u.area && u.area + ' м²')}${Row('Етаж', u.floor)}${Row('Вход', fl?.ent)}</dl>
+    <div class="acts">
+      <button class="btn o" aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥ В любими' : '♡ Запази'}</button>
+      <button class="btn o" onClick=${() => share(u)}>Сподели</button>
+      ${D.value.phone && html`<a class="btn" href=${'tel:' + D.value.phone.replace(/\s/g, '')}>Обади се</a>`}
+    </div>
+  </div>`;
+};
+
+const Crop = ({ file, unit }) => {
+  const draw = (canvas) => {
+    if (!canvas || canvas._draw) return;
+    canvas._draw = 1;
+    if (!canvas._watch) {
+      canvas._watch = 1;
+      const redraw = () => {
+        if (!canvas.isConnected) { removeEventListener('resize', redraw); return; }
+        canvas._draw = 0;
+        draw(canvas);
+      };
+      addEventListener('resize', redraw);
+    }
+    const stage = canvas.parentElement;
+    const image = new Image();
+    image.onload = () => {
+      if (!stage.isConnected) return;
+      const nw = image.naturalWidth, nh = image.naturalHeight;
+      const poly = pts(file, unit).map((p) => ({ x: (p.x / 100) * nw, y: (p.y / 100) * nh }));
+      if (poly.length < 3) return;
+      const pad = 6;
+      const x0 = Math.max(0, Math.min(...poly.map((p) => p.x)) - pad);
+      const y0 = Math.max(0, Math.min(...poly.map((p) => p.y)) - pad);
+      const x1 = Math.min(nw, Math.max(...poly.map((p) => p.x)) + pad);
+      const y1 = Math.min(nh, Math.max(...poly.map((p) => p.y)) + pad);
+      const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+      const box = stage.getBoundingClientRect();
+      const maxW = Math.min(w * 3, Math.max(280, (box.width || 680) - 32));
+      const maxH = Math.min(h * 3, Math.max(240, (box.height > 80 ? box.height : innerHeight * 0.46) - 32));
+      let cssW = maxW, cssH = cssW * (h / w);
+      if (cssH > maxH) { cssH = maxH; cssW = cssH * (w / h); }
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+      const sx = cssW / w, sy = cssH / h;
+      const path = () => {
+        ctx.beginPath();
+        poly.forEach((p, i) => { const x = (p.x - x0) * sx, y = (p.y - y0) * sy; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.closePath();
+      };
+      ctx.save();
+      path();
+      ctx.clip();
+      ctx.drawImage(image, x0, y0, w, h, 0, 0, cssW, cssH);
+      ctx.restore();
+      path();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#D4FF3F';
+      ctx.stroke();
+    };
+    image.src = img(file);
+  };
+  return html`<div class="stage is-crop"><canvas ref=${draw} aria-label=${`План на ${unit.identifier}`} /></div>`;
+};
+
+const UnitOverlay = () => {
+  const e = allUnits.value[sel.value];
+  if (!e) return null;
+  const us = (D.value.shapes[e.file]?.polygons || []).filter((u) => u.kind === 'unit');
+  const i = Math.max(0, us.findIndex((u) => u.id === e.u.id));
+  const fl = floors.value.find((f) => f.file === e.file);
+  return html`<div class="uview" role="dialog" aria-modal="true" aria-label=${`План на ${e.u.identifier}`} onPointerDown=${swipeDown} onPointerUp=${swipeUp(stepUnit)}>
+    <div class="uview-bar">
+      <div><b>${unitIndex(e.u)}</b><div class="meta">${floorName(fl?.floor)}${fl?.ent ? ' · ' + fl.ent : ''} · ${i + 1} / ${us.length}</div></div>
+      <div class="uview-nav">
+        ${us.length > 1 && html`<button class="ib" type="button" aria-label="Предишен" onClick=${() => stepUnit(-1)}>←</button>
+        <button class="ib" type="button" aria-label="Следващ" onClick=${() => stepUnit(1)}>→</button>`}
+        <button class="ib" type="button" aria-label="Затвори" onClick=${closeUnit}>✕</button>
+      </div>
+    </div>
+    <div class="uview-body">
+      <${Crop} key=${e.u.id} file=${e.file} unit=${e.u} />
+      <${UnitCard} u=${e.u} />
+    </div>
+  </div>`;
+};
+
+/* building */
+const Side = () => {
+  if (!view.value) {
+    const list = [...floors.value].sort((a, b) => (a.ent || '').localeCompare(b.ent || '', 'bg') || (a.floor ?? 0) - (b.floor ?? 0));
+    const many = facades.value.length > 1;
+    return html`<div class="side">
+      ${many ? html`<div class="side-h"><h3>Избери етаж и сграда</h3><div class="side-nav">
+        <button class="btn" type="button" aria-label="Предишна фасада" onClick=${() => stepFacade(-1)}>←</button>
+        <button class="btn" type="button" aria-label="Следваща фасада" onClick=${() => stepFacade(1)}>→</button>
+      </div></div>` : html`<h3>Избери етаж</h3>`}
+      <p class="meta">Докосни етаж от фасадата или го избери от списъка.</p>
+      <div class="side-list">${list.map((f) => html`<button class=${'urow' + (hov.value === f.p.id ? ' on' : '')} onClick=${() => open(f.file)} onMouseEnter=${() => (hov.value = f.p.id)} onMouseLeave=${() => (hov.value = '')}>
+        <span><b>${floorName(f.floor)}</b>${f.ent ? html` <span class="meta">· ${f.ent}</span>` : ''}</span><span class="meta">${f.free} свободни от ${f.units.length}</span></button>`)}</div></div>`;
+  }
+  const fl = floors.value.find((f) => f.file === view.value);
+  const us = (D.value.shapes[view.value]?.polygons || []).filter((u) => u.kind === 'unit');
+  return html`<div class="side">
+    <div class="side-h"><h3>${floorName(fl?.floor)}${fl?.ent ? ' · ' + fl.ent : ''}</h3><button class="btn" onClick=${() => open('')}>Към сградата</button></div>
+    <p class="meta">Избери обект от плана.</p>
+    <div class="side-list">${us.map((u) => html`<button class=${'urow' + (sel.value === u.id ? ' on' : '')} onClick=${() => pick(u.id)}>
+      <span><b>${unitIndex(u)}</b> <span class="meta"> · ${unitLabel(u)}${u.area ? ' · ' + u.area + ' м²' : ''}</span></span><span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span></button>`)}</div></div>`;
+};
+
+/* building */
+const Gallery = () => {
+  const g = D.value.photos.filter((p) => p.group === 'gallery');
+  if (!g.length) return null;
+  const i = lb.value, step = (d) => (lb.value = (i + d + g.length) % g.length);
+  return html`<section><${Label} n="02" t="Галерия" /><h2>Снимки</h2>
+    <div class="gal">${g.map((p, k) => html`<button onClick=${() => (lb.value = k)} aria-label=${`Снимка ${k + 1}`}><img src=${img(p.file)} loading="lazy" alt="" onError=${(e) => (e.target.parentNode.hidden = true)} /></button>`)}</div>
+    ${i >= 0 && html`<div class="lb" role="dialog" aria-modal="true" aria-label="Галерия" onPointerDown=${swipeDown} onPointerUp=${swipeUp(step)} onClick=${(e) => { if (e.currentTarget._swiped) { e.currentTarget._swiped = 0; return; } if (e.target.closest('button, img')) return; lb.value = -1; }}>
+      <div class="uview-bar">
+        <div><b>Снимки</b><div class="meta">${i + 1} / ${g.length}</div></div>
+        <div class="uview-nav">
+          ${g.length > 1 && html`<button class="ib" type="button" aria-label="Предишна" onClick=${(e) => { e.stopPropagation(); step(-1); }}>←</button>
+          <button class="ib" type="button" aria-label="Следваща" onClick=${(e) => { e.stopPropagation(); step(1); }}>→</button>`}
+          <button class="ib" type="button" aria-label="Затвори" onClick=${(e) => { e.stopPropagation(); lb.value = -1; }}>✕</button>
+        </div>
+      </div>
+      <img src=${img(g[i].file)} alt="" draggable=${false} /></div>`}
+  </section>`;
+};
+
+/* building */
+const Contacts = () => {
+  const d = D.value;
+  const items = [['Строител', d.builder], ['Адрес на сградата', [d.city, d.address].filter(Boolean).join(', ')], ['Офис на строителя', d.office], ['Телефон', d.phone && html`<a href=${'tel:' + d.phone.replace(/\s/g, '')}>${d.phone}</a>`], ['Имейл', d.email && html`<a href=${'mailto:' + d.email}>${d.email}</a>`]];
+  return html`<section class="dark"><${Label} n="03" t="Контакти" /><h2>Свържи се със строителя</h2>
+    <dl class="contacts">${items.map(([k, v]) => Row(k, v))}</dl></section>`;
+};
+
+/* building */
+const BuildingPage = () => {
+  if (err.value) return html`<section class="hero"><div><${Label} t="404" /><h1>Не открихме такава сграда.</h1>
+    <p class="lead">Адресът <b class="mono">novasgrada.bg/${err.value}</b> не води към сграда. Провери написаното на банера.</p>
+    <div class="cta"><a class="btn" href="/#start">Опитай отново →</a></div></div></section>`;
+  if (!D.value) return html`<section><p class="meta">Зареждане…</p></section>`;
+  const d = D.value;
+  return html`
+    <section class="bhead">
+      <${Label} t=${`novasgrada.bg/${slug}`} />
+      <h1>${d.title}</h1>
+      <p class="lead">${[d.builder, d.city, d.address].filter(Boolean).join(' · ')}</p>
+      <div class="stats"><span class="st">${stats.value.free} свободни</span><span class="meta">от ${stats.value.total} обекта</span></div>
+      <${About} source=${d.about} />
+    </section>
+    <section id="explorer" class="expl">
+      <${Label} n="01" t=${!view.value ? 'Фасада' : 'План на етажа'} />
+      <div class="viewer">${!view.value ? html`<${Facade} />` : html`<${Plan} />`}<${Side} /></div>
+    </section>
+    <${Gallery} /><${Contacts} />
+    ${sel.value && html`<${UnitOverlay} />`}
+    ${toast.value && html`<div class="toast" role="status">${toast.value}</div>`}`;
+};
+
+export const renderBuilding = (root) => {
+  addEventListener('hashchange', fromHash);
+  addEventListener('keydown', (e) => {
+    if (sel.value && lb.value < 0 && (e.key === 'Escape' || e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+      if (e.key === 'Escape') closeUnit();
+      if (e.key === 'ArrowRight') stepUnit(1);
+      if (e.key === 'ArrowLeft') stepUnit(-1);
+      return;
+    }
+    const n = D.value?.photos.filter((p) => p.group === 'gallery').length || 0;
+    if (lb.value < 0) return;
+    if (e.key === 'Escape') lb.value = -1;
+    if (e.key === 'ArrowRight') lb.value = (lb.value + 1) % n;
+    if (e.key === 'ArrowLeft') lb.value = (lb.value - 1 + n) % n;
+  });
+  if (slug) fetch(`/${BUILDINGS_PATH}/${slug}/data.json`)
+    .then((r) => { if (!r.ok) throw 0; return r.json(); })
+    .then((d) => {
+      D.value = d;
+      const remembered = get('addr') || '';
+      const same = buildings.value.find((b) => b.slug === remembered || b.title === remembered);
+      if (same?.slug !== slug) put('addr', slug);
+      document.title = `${d.title} – novasgrada.bg`;
+      fromHash();
+    })
+    .catch(() => { err.value = slug; });
+  mount(root, BuildingPage);
+}

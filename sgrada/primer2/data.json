@@ -1,0 +1,1693 @@
+{
+  "slug": "primer2",
+  "title": "Примена сграда 2",
+  "builder": "Билд ООД",
+  "office": "Благоевград 2700",
+  "city": "Благоевград",
+  "address": "бул Иван Михаелов 10",
+  "phone": "0888 88 8888",
+  "email": "hi@primer2.com",
+  "about": "<p>Нова четириетажна жилищна сграда в тихо кътче на няколко минути от центъра. Светли апартаменти с просторни тераси, подземен паркинг с асансьор до всеки етаж и всичко необходимо в близост: градски градини, училища, детски заведения и удобен градски транспорт.</p><p></p><ul><li>Жилища: 24 апартамента, равномерно разпределени на 4 етажа: двустайни, тристайни и четиристайни, с квадратури от 62 до 128 м².</li><li>Вход и достъп: един вход с асансьор, който стига от подземния паркинг до последния етаж, без стъпала по пътя.</li><li>Паркиране: 28 места в подземния паркинг (гаражи и паркоместа), както и 4 открити места пред сградата за гости.</li><li>Партер: апартаменти с прилежащи дворни места, обща зона за колела и колички.</li><li>Местоположение: на 10 минути пеша от центъра и главната пешеходна зона, на няколко крачки от парк и зелени площи.</li><li>Транспорт: спирки на градския транспорт на 3 до 5 минути пеша, лесен достъп до основните булеварди и изходите на града.</li><li>За семейства: детска градина и начално училище в рамките на 5 до 10 минути пеша, както и поликлиника, аптека и магазини в района.</li><li>Строителство: 4 жилищни етажа над терена, степен на завършеност „груб строеж“, срок за въвеждане в експлоатация декември 2027</li><li>Допълнително: висока енергийна ефективност, видеодомофонна система, озеленен двор.</li></ul><p></p>",
+  "lat": 42.015,
+  "lng": 23.11,
+  "added": "2026-12-10",
+  "floors": 5,
+  "export": true,
+  "buildings": [],
+  "cover": "",
+  "photos": [
+    {
+      "file": "et1.jpeg",
+      "group": "floor",
+      "building": "",
+      "floor": 1
+    },
+    {
+      "file": "et2.jpeg",
+      "group": "floor",
+      "building": "",
+      "floor": 2
+    },
+    {
+      "file": "et3.jpeg",
+      "group": "floor",
+      "building": "",
+      "floor": 3
+    },
+    {
+      "file": "et4.jpeg",
+      "group": "floor",
+      "building": "",
+      "floor": 4
+    },
+    {
+      "file": "et5.jpeg",
+      "group": "floor",
+      "building": "",
+      "floor": 5
+    },
+    {
+      "file": "facade.jpeg",
+      "group": "facade",
+      "building": "",
+      "floor": null
+    },
+    {
+      "file": "g1.jpeg",
+      "group": "gallery",
+      "building": "",
+      "floor": null
+    },
+    {
+      "file": "g2.jpeg",
+      "group": "gallery",
+      "building": "",
+      "floor": null
+    },
+    {
+      "file": "g3.jpeg",
+      "group": "gallery",
+      "building": "",
+      "floor": null
+    },
+    {
+      "file": "g4.jpeg",
+      "group": "gallery",
+      "building": "",
+      "floor": null
+    }
+  ],
+  "shapes": {
+    "et1.jpeg": {
+      "points": [
+        {
+          "id": "pmxkqr59p1",
+          "x": 56.85,
+          "y": 42.03
+        },
+        {
+          "id": "pmxkqr6v32",
+          "x": 62.88,
+          "y": 42.11
+        },
+        {
+          "id": "pmxkqraxg3",
+          "x": 62.92,
+          "y": 46.27
+        },
+        {
+          "id": "pmxkqrf7r4",
+          "x": 94.6,
+          "y": 46.26
+        },
+        {
+          "id": "pmxkqrgtx5",
+          "x": 94.54,
+          "y": 4.66
+        },
+        {
+          "id": "pmxkqrjvc6",
+          "x": 57.01,
+          "y": 5.34
+        },
+        {
+          "id": "pmxkqsjwn8",
+          "x": 57.71,
+          "y": 51.94
+        },
+        {
+          "id": "pmxkqslbf9",
+          "x": 62.93,
+          "y": 51.8
+        },
+        {
+          "id": "pmxkqsqo4a",
+          "x": 94.63,
+          "y": 88.83
+        },
+        {
+          "id": "pmxkqss43b",
+          "x": 77.34,
+          "y": 88.76
+        },
+        {
+          "id": "pmxkqst77c",
+          "x": 72.11,
+          "y": 94.71
+        },
+        {
+          "id": "pmxkqsugkd",
+          "x": 57.75,
+          "y": 94.61
+        },
+        {
+          "id": "pmxkqt3yqf",
+          "x": 34.58,
+          "y": 51.78
+        },
+        {
+          "id": "pmxkqt7vng",
+          "x": 57.69,
+          "y": 90.62
+        },
+        {
+          "id": "pmxkqt9h7h",
+          "x": 44.07,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkqtayci",
+          "x": 44.1,
+          "y": 83.88
+        },
+        {
+          "id": "pmxkqtccmj",
+          "x": 34.67,
+          "y": 83.96
+        },
+        {
+          "id": "pmxkqtmurl",
+          "x": 23.57,
+          "y": 84.03
+        },
+        {
+          "id": "pmxkqto69m",
+          "x": 23.52,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkqtpfbn",
+          "x": 13.07,
+          "y": 90.46
+        },
+        {
+          "id": "pmxkqtqs7o",
+          "x": 12.99,
+          "y": 63.67
+        },
+        {
+          "id": "pmxkqts5up",
+          "x": 7.26,
+          "y": 63.64
+        },
+        {
+          "id": "pmxkqttqjq",
+          "x": 7.29,
+          "y": 46.12
+        },
+        {
+          "id": "pmxkqtzdpr",
+          "x": 33.77,
+          "y": 46.21
+        },
+        {
+          "id": "pmxkqu14as",
+          "x": 33.84,
+          "y": 51.83
+        },
+        {
+          "id": "pmxkquh6ku",
+          "x": 7.32,
+          "y": 30.66
+        },
+        {
+          "id": "pmxkquil2v",
+          "x": 14.11,
+          "y": 30.56
+        },
+        {
+          "id": "pmxkqujsxw",
+          "x": 14.16,
+          "y": 12.08
+        },
+        {
+          "id": "pmxkqum3xx",
+          "x": 24.36,
+          "y": 12.3
+        },
+        {
+          "id": "pmxkqunpiy",
+          "x": 24.35,
+          "y": 4.98
+        },
+        {
+          "id": "pmxkquqbwz",
+          "x": 43.06,
+          "y": 5.23
+        },
+        {
+          "id": "pmxkqus5n10",
+          "x": 43.08,
+          "y": 41.75
+        },
+        {
+          "id": "pmxkquu7811",
+          "x": 33.76,
+          "y": 41.82
+        }
+      ],
+      "polygons": [
+        {
+          "id": "umxkqru237",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkqr59p1",
+            "pmxkqr6v32",
+            "pmxkqraxg3",
+            "pmxkqrf7r4",
+            "pmxkqrgtx5",
+            "pmxkqrjvc6"
+          ],
+          "identifier": "1",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 100,
+          "floor": 1,
+          "status": 1
+        },
+        {
+          "id": "umxkqsyzre",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkqsjwn8",
+            "pmxkqslbf9",
+            "pmxkqraxg3",
+            "pmxkqrf7r4",
+            "pmxkqsqo4a",
+            "pmxkqss43b",
+            "pmxkqst77c",
+            "pmxkqsugkd"
+          ],
+          "identifier": "2",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 100,
+          "floor": 1,
+          "status": 1
+        },
+        {
+          "id": "umxkqth1wk",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkqt3yqf",
+            "pmxkqsjwn8",
+            "pmxkqt7vng",
+            "pmxkqt9h7h",
+            "pmxkqtayci",
+            "pmxkqtccmj"
+          ],
+          "identifier": "3",
+          "type": "apartment",
+          "rooms": 2,
+          "area": 70,
+          "floor": 1,
+          "status": 0
+        },
+        {
+          "id": "umxkqu58ht",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkqt3yqf",
+            "pmxkqtccmj",
+            "pmxkqtmurl",
+            "pmxkqto69m",
+            "pmxkqtpfbn",
+            "pmxkqtqs7o",
+            "pmxkqts5up",
+            "pmxkqttqjq",
+            "pmxkqtzdpr",
+            "pmxkqu14as"
+          ],
+          "identifier": "4",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 90,
+          "floor": 1,
+          "status": 1
+        },
+        {
+          "id": "umxkquxcs12",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkqtzdpr",
+            "pmxkqttqjq",
+            "pmxkquh6ku",
+            "pmxkquil2v",
+            "pmxkqujsxw",
+            "pmxkqum3xx",
+            "pmxkqunpiy",
+            "pmxkquqbwz",
+            "pmxkqus5n10",
+            "pmxkquu7811"
+          ],
+          "identifier": "5",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 105,
+          "floor": 1,
+          "status": 0
+        }
+      ]
+    },
+    "et2.jpeg": {
+      "points": [
+        {
+          "id": "pmxkvrjhx13",
+          "x": 56.85,
+          "y": 42.03
+        },
+        {
+          "id": "pmxkvrjhx14",
+          "x": 62.88,
+          "y": 42.11
+        },
+        {
+          "id": "pmxkvrjhx15",
+          "x": 62.92,
+          "y": 46.27
+        },
+        {
+          "id": "pmxkvrjhx16",
+          "x": 94.6,
+          "y": 46.26
+        },
+        {
+          "id": "pmxkvrjhx17",
+          "x": 94.54,
+          "y": 4.66
+        },
+        {
+          "id": "pmxkvrjhx18",
+          "x": 57.01,
+          "y": 5.34
+        },
+        {
+          "id": "pmxkvrjhx19",
+          "x": 57.71,
+          "y": 51.94
+        },
+        {
+          "id": "pmxkvrjhx1a",
+          "x": 62.93,
+          "y": 51.8
+        },
+        {
+          "id": "pmxkvrjhx1b",
+          "x": 94.63,
+          "y": 88.83
+        },
+        {
+          "id": "pmxkvrjhx1c",
+          "x": 77.34,
+          "y": 88.76
+        },
+        {
+          "id": "pmxkvrjhx1d",
+          "x": 72.11,
+          "y": 94.71
+        },
+        {
+          "id": "pmxkvrjhx1e",
+          "x": 57.75,
+          "y": 94.61
+        },
+        {
+          "id": "pmxkvrjhx1f",
+          "x": 34.58,
+          "y": 51.78
+        },
+        {
+          "id": "pmxkvrjhx1g",
+          "x": 57.69,
+          "y": 90.62
+        },
+        {
+          "id": "pmxkvrjhx1h",
+          "x": 44.07,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkvrjhx1i",
+          "x": 44.1,
+          "y": 83.88
+        },
+        {
+          "id": "pmxkvrjhx1j",
+          "x": 34.67,
+          "y": 83.96
+        },
+        {
+          "id": "pmxkvrjhx1k",
+          "x": 23.57,
+          "y": 84.03
+        },
+        {
+          "id": "pmxkvrjhx1l",
+          "x": 23.52,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkvrjhx1m",
+          "x": 13.07,
+          "y": 90.46
+        },
+        {
+          "id": "pmxkvrjhx1n",
+          "x": 12.99,
+          "y": 63.67
+        },
+        {
+          "id": "pmxkvrjhx1o",
+          "x": 7.26,
+          "y": 63.64
+        },
+        {
+          "id": "pmxkvrjhx1p",
+          "x": 7.29,
+          "y": 46.12
+        },
+        {
+          "id": "pmxkvrjhx1q",
+          "x": 33.77,
+          "y": 46.21
+        },
+        {
+          "id": "pmxkvrjhx1r",
+          "x": 33.84,
+          "y": 51.83
+        },
+        {
+          "id": "pmxkvrjhx1s",
+          "x": 7.32,
+          "y": 30.66
+        },
+        {
+          "id": "pmxkvrjhx1t",
+          "x": 14.11,
+          "y": 30.56
+        },
+        {
+          "id": "pmxkvrjhx1u",
+          "x": 14.16,
+          "y": 12.08
+        },
+        {
+          "id": "pmxkvrjhx1v",
+          "x": 24.36,
+          "y": 12.3
+        },
+        {
+          "id": "pmxkvrjhx1w",
+          "x": 24.35,
+          "y": 4.98
+        },
+        {
+          "id": "pmxkvrjhx1x",
+          "x": 43.06,
+          "y": 5.23
+        },
+        {
+          "id": "pmxkvrjhx1y",
+          "x": 43.08,
+          "y": 41.75
+        },
+        {
+          "id": "pmxkvrjhx1z",
+          "x": 33.76,
+          "y": 41.82
+        }
+      ],
+      "polygons": [
+        {
+          "id": "umxkvrjhy20",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrjhx13",
+            "pmxkvrjhx14",
+            "pmxkvrjhx15",
+            "pmxkvrjhx16",
+            "pmxkvrjhx17",
+            "pmxkvrjhx18"
+          ],
+          "identifier": "6",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 100,
+          "floor": 2,
+          "status": 0
+        },
+        {
+          "id": "umxkvrjhy21",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrjhx19",
+            "pmxkvrjhx1a",
+            "pmxkvrjhx15",
+            "pmxkvrjhx16",
+            "pmxkvrjhx1b",
+            "pmxkvrjhx1c",
+            "pmxkvrjhx1d",
+            "pmxkvrjhx1e"
+          ],
+          "identifier": "7",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 100,
+          "floor": 2,
+          "status": 1
+        },
+        {
+          "id": "umxkvrjhy22",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrjhx1f",
+            "pmxkvrjhx19",
+            "pmxkvrjhx1g",
+            "pmxkvrjhx1h",
+            "pmxkvrjhx1i",
+            "pmxkvrjhx1j"
+          ],
+          "identifier": "8",
+          "type": "apartment",
+          "rooms": 2,
+          "area": 70,
+          "floor": 2,
+          "status": 1
+        },
+        {
+          "id": "umxkvrjhy23",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrjhx1f",
+            "pmxkvrjhx1j",
+            "pmxkvrjhx1k",
+            "pmxkvrjhx1l",
+            "pmxkvrjhx1m",
+            "pmxkvrjhx1n",
+            "pmxkvrjhx1o",
+            "pmxkvrjhx1p",
+            "pmxkvrjhx1q",
+            "pmxkvrjhx1r"
+          ],
+          "identifier": "9",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 90,
+          "floor": 2,
+          "status": 0
+        },
+        {
+          "id": "umxkvrjhy24",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrjhx1q",
+            "pmxkvrjhx1p",
+            "pmxkvrjhx1s",
+            "pmxkvrjhx1t",
+            "pmxkvrjhx1u",
+            "pmxkvrjhx1v",
+            "pmxkvrjhx1w",
+            "pmxkvrjhx1x",
+            "pmxkvrjhx1y",
+            "pmxkvrjhx1z"
+          ],
+          "identifier": "10",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 105,
+          "floor": 2,
+          "status": 0
+        }
+      ]
+    },
+    "et3.jpeg": {
+      "points": [
+        {
+          "id": "pmxkvrof425",
+          "x": 56.85,
+          "y": 42.03
+        },
+        {
+          "id": "pmxkvrof426",
+          "x": 62.88,
+          "y": 42.11
+        },
+        {
+          "id": "pmxkvrof427",
+          "x": 62.92,
+          "y": 46.27
+        },
+        {
+          "id": "pmxkvrof428",
+          "x": 94.6,
+          "y": 46.26
+        },
+        {
+          "id": "pmxkvrof429",
+          "x": 94.54,
+          "y": 4.66
+        },
+        {
+          "id": "pmxkvrof42a",
+          "x": 57.01,
+          "y": 5.34
+        },
+        {
+          "id": "pmxkvrof42b",
+          "x": 57.71,
+          "y": 51.94
+        },
+        {
+          "id": "pmxkvrof42c",
+          "x": 62.93,
+          "y": 51.8
+        },
+        {
+          "id": "pmxkvrof42d",
+          "x": 94.63,
+          "y": 88.83
+        },
+        {
+          "id": "pmxkvrof42e",
+          "x": 77.34,
+          "y": 88.76
+        },
+        {
+          "id": "pmxkvrof42f",
+          "x": 72.11,
+          "y": 94.71
+        },
+        {
+          "id": "pmxkvrof42g",
+          "x": 57.75,
+          "y": 94.61
+        },
+        {
+          "id": "pmxkvrof42h",
+          "x": 34.58,
+          "y": 51.78
+        },
+        {
+          "id": "pmxkvrof42i",
+          "x": 57.69,
+          "y": 90.62
+        },
+        {
+          "id": "pmxkvrof42j",
+          "x": 44.07,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkvrof42k",
+          "x": 44.1,
+          "y": 83.88
+        },
+        {
+          "id": "pmxkvrof42l",
+          "x": 34.67,
+          "y": 83.96
+        },
+        {
+          "id": "pmxkvrof42m",
+          "x": 23.57,
+          "y": 84.03
+        },
+        {
+          "id": "pmxkvrof42n",
+          "x": 23.52,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkvrof42o",
+          "x": 13.07,
+          "y": 90.46
+        },
+        {
+          "id": "pmxkvrof42p",
+          "x": 12.99,
+          "y": 63.67
+        },
+        {
+          "id": "pmxkvrof42q",
+          "x": 7.26,
+          "y": 63.64
+        },
+        {
+          "id": "pmxkvrof42r",
+          "x": 7.29,
+          "y": 46.12
+        },
+        {
+          "id": "pmxkvrof42s",
+          "x": 33.77,
+          "y": 46.21
+        },
+        {
+          "id": "pmxkvrof42t",
+          "x": 33.84,
+          "y": 51.83
+        },
+        {
+          "id": "pmxkvrof42u",
+          "x": 7.32,
+          "y": 30.66
+        },
+        {
+          "id": "pmxkvrof42v",
+          "x": 14.11,
+          "y": 30.56
+        },
+        {
+          "id": "pmxkvrof42w",
+          "x": 14.16,
+          "y": 12.08
+        },
+        {
+          "id": "pmxkvrof42x",
+          "x": 24.36,
+          "y": 12.3
+        },
+        {
+          "id": "pmxkvrof42y",
+          "x": 24.35,
+          "y": 4.98
+        },
+        {
+          "id": "pmxkvrof42z",
+          "x": 43.06,
+          "y": 5.23
+        },
+        {
+          "id": "pmxkvrof430",
+          "x": 43.08,
+          "y": 41.75
+        },
+        {
+          "id": "pmxkvrof431",
+          "x": 33.76,
+          "y": 41.82
+        }
+      ],
+      "polygons": [
+        {
+          "id": "umxkvrof432",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrof425",
+            "pmxkvrof426",
+            "pmxkvrof427",
+            "pmxkvrof428",
+            "pmxkvrof429",
+            "pmxkvrof42a"
+          ],
+          "identifier": "11",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 100,
+          "floor": 3,
+          "status": 0
+        },
+        {
+          "id": "umxkvrof433",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrof42b",
+            "pmxkvrof42c",
+            "pmxkvrof427",
+            "pmxkvrof428",
+            "pmxkvrof42d",
+            "pmxkvrof42e",
+            "pmxkvrof42f",
+            "pmxkvrof42g"
+          ],
+          "identifier": "12",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 100,
+          "floor": 3,
+          "status": 1
+        },
+        {
+          "id": "umxkvrof434",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrof42h",
+            "pmxkvrof42b",
+            "pmxkvrof42i",
+            "pmxkvrof42j",
+            "pmxkvrof42k",
+            "pmxkvrof42l"
+          ],
+          "identifier": "13",
+          "type": "apartment",
+          "rooms": 2,
+          "area": 70,
+          "floor": 3,
+          "status": 0
+        },
+        {
+          "id": "umxkvrof435",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrof42h",
+            "pmxkvrof42l",
+            "pmxkvrof42m",
+            "pmxkvrof42n",
+            "pmxkvrof42o",
+            "pmxkvrof42p",
+            "pmxkvrof42q",
+            "pmxkvrof42r",
+            "pmxkvrof42s",
+            "pmxkvrof42t"
+          ],
+          "identifier": "14",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 90,
+          "floor": 3,
+          "status": 1
+        },
+        {
+          "id": "umxkvrof436",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrof42s",
+            "pmxkvrof42r",
+            "pmxkvrof42u",
+            "pmxkvrof42v",
+            "pmxkvrof42w",
+            "pmxkvrof42x",
+            "pmxkvrof42y",
+            "pmxkvrof42z",
+            "pmxkvrof430",
+            "pmxkvrof431"
+          ],
+          "identifier": "15",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 105,
+          "floor": 3,
+          "status": 1
+        }
+      ]
+    },
+    "et4.jpeg": {
+      "points": [
+        {
+          "id": "pmxkvrtdq37",
+          "x": 56.85,
+          "y": 42.03
+        },
+        {
+          "id": "pmxkvrtdq38",
+          "x": 62.88,
+          "y": 42.11
+        },
+        {
+          "id": "pmxkvrtdq39",
+          "x": 62.92,
+          "y": 46.27
+        },
+        {
+          "id": "pmxkvrtdq3a",
+          "x": 94.6,
+          "y": 46.26
+        },
+        {
+          "id": "pmxkvrtdq3b",
+          "x": 94.54,
+          "y": 4.66
+        },
+        {
+          "id": "pmxkvrtdq3c",
+          "x": 57.01,
+          "y": 5.34
+        },
+        {
+          "id": "pmxkvrtdq3d",
+          "x": 57.71,
+          "y": 51.94
+        },
+        {
+          "id": "pmxkvrtdq3e",
+          "x": 62.93,
+          "y": 51.8
+        },
+        {
+          "id": "pmxkvrtdq3f",
+          "x": 94.63,
+          "y": 88.83
+        },
+        {
+          "id": "pmxkvrtdq3g",
+          "x": 77.34,
+          "y": 88.76
+        },
+        {
+          "id": "pmxkvrtdq3h",
+          "x": 72.11,
+          "y": 94.71
+        },
+        {
+          "id": "pmxkvrtdq3i",
+          "x": 57.75,
+          "y": 94.61
+        },
+        {
+          "id": "pmxkvrtdq3j",
+          "x": 34.58,
+          "y": 51.78
+        },
+        {
+          "id": "pmxkvrtdq3k",
+          "x": 57.69,
+          "y": 90.62
+        },
+        {
+          "id": "pmxkvrtdq3l",
+          "x": 44.07,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkvrtdq3m",
+          "x": 44.1,
+          "y": 83.88
+        },
+        {
+          "id": "pmxkvrtdq3n",
+          "x": 34.67,
+          "y": 83.96
+        },
+        {
+          "id": "pmxkvrtdq3o",
+          "x": 23.57,
+          "y": 84.03
+        },
+        {
+          "id": "pmxkvrtdq3p",
+          "x": 23.52,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkvrtdq3q",
+          "x": 13.07,
+          "y": 90.46
+        },
+        {
+          "id": "pmxkvrtdq3r",
+          "x": 12.99,
+          "y": 63.67
+        },
+        {
+          "id": "pmxkvrtdq3s",
+          "x": 7.26,
+          "y": 63.64
+        },
+        {
+          "id": "pmxkvrtdq3t",
+          "x": 7.29,
+          "y": 46.12
+        },
+        {
+          "id": "pmxkvrtdq3u",
+          "x": 33.77,
+          "y": 46.21
+        },
+        {
+          "id": "pmxkvrtdq3v",
+          "x": 33.84,
+          "y": 51.83
+        },
+        {
+          "id": "pmxkvrtdq3w",
+          "x": 7.32,
+          "y": 30.66
+        },
+        {
+          "id": "pmxkvrtdq3x",
+          "x": 14.11,
+          "y": 30.56
+        },
+        {
+          "id": "pmxkvrtdq3y",
+          "x": 14.16,
+          "y": 12.08
+        },
+        {
+          "id": "pmxkvrtdq3z",
+          "x": 24.36,
+          "y": 12.3
+        },
+        {
+          "id": "pmxkvrtdq40",
+          "x": 24.35,
+          "y": 4.98
+        },
+        {
+          "id": "pmxkvrtdq41",
+          "x": 43.06,
+          "y": 5.23
+        },
+        {
+          "id": "pmxkvrtdq42",
+          "x": 43.08,
+          "y": 41.75
+        },
+        {
+          "id": "pmxkvrtdq43",
+          "x": 33.76,
+          "y": 41.82
+        }
+      ],
+      "polygons": [
+        {
+          "id": "umxkvrtdq44",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrtdq37",
+            "pmxkvrtdq38",
+            "pmxkvrtdq39",
+            "pmxkvrtdq3a",
+            "pmxkvrtdq3b",
+            "pmxkvrtdq3c"
+          ],
+          "identifier": "16",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 100,
+          "floor": 4,
+          "status": 1
+        },
+        {
+          "id": "umxkvrtdq45",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrtdq3d",
+            "pmxkvrtdq3e",
+            "pmxkvrtdq39",
+            "pmxkvrtdq3a",
+            "pmxkvrtdq3f",
+            "pmxkvrtdq3g",
+            "pmxkvrtdq3h",
+            "pmxkvrtdq3i"
+          ],
+          "identifier": "17",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 100,
+          "floor": 4,
+          "status": 1
+        },
+        {
+          "id": "umxkvrtdq46",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrtdq3j",
+            "pmxkvrtdq3d",
+            "pmxkvrtdq3k",
+            "pmxkvrtdq3l",
+            "pmxkvrtdq3m",
+            "pmxkvrtdq3n"
+          ],
+          "identifier": "18",
+          "type": "apartment",
+          "rooms": 2,
+          "area": 70,
+          "floor": 4,
+          "status": 0
+        },
+        {
+          "id": "umxkvrtdq47",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrtdq3j",
+            "pmxkvrtdq3n",
+            "pmxkvrtdq3o",
+            "pmxkvrtdq3p",
+            "pmxkvrtdq3q",
+            "pmxkvrtdq3r",
+            "pmxkvrtdq3s",
+            "pmxkvrtdq3t",
+            "pmxkvrtdq3u",
+            "pmxkvrtdq3v"
+          ],
+          "identifier": "19",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 90,
+          "floor": 4,
+          "status": 1
+        },
+        {
+          "id": "umxkvrtdq48",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrtdq3u",
+            "pmxkvrtdq3t",
+            "pmxkvrtdq3w",
+            "pmxkvrtdq3x",
+            "pmxkvrtdq3y",
+            "pmxkvrtdq3z",
+            "pmxkvrtdq40",
+            "pmxkvrtdq41",
+            "pmxkvrtdq42",
+            "pmxkvrtdq43"
+          ],
+          "identifier": "20",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 105,
+          "floor": 4,
+          "status": 0
+        }
+      ]
+    },
+    "et5.jpeg": {
+      "points": [
+        {
+          "id": "pmxkvrwv649",
+          "x": 56.85,
+          "y": 42.03
+        },
+        {
+          "id": "pmxkvrwv64a",
+          "x": 62.88,
+          "y": 42.11
+        },
+        {
+          "id": "pmxkvrwv64b",
+          "x": 62.92,
+          "y": 46.27
+        },
+        {
+          "id": "pmxkvrwv64c",
+          "x": 94.6,
+          "y": 46.26
+        },
+        {
+          "id": "pmxkvrwv64d",
+          "x": 94.54,
+          "y": 4.66
+        },
+        {
+          "id": "pmxkvrwv64e",
+          "x": 57.01,
+          "y": 5.34
+        },
+        {
+          "id": "pmxkvrwv64f",
+          "x": 57.71,
+          "y": 51.94
+        },
+        {
+          "id": "pmxkvrwv64g",
+          "x": 62.93,
+          "y": 51.8
+        },
+        {
+          "id": "pmxkvrwv64h",
+          "x": 94.63,
+          "y": 88.83
+        },
+        {
+          "id": "pmxkvrwv64i",
+          "x": 77.34,
+          "y": 88.76
+        },
+        {
+          "id": "pmxkvrwv64j",
+          "x": 72.11,
+          "y": 94.71
+        },
+        {
+          "id": "pmxkvrwv64k",
+          "x": 57.75,
+          "y": 94.61
+        },
+        {
+          "id": "pmxkvrwv64l",
+          "x": 34.58,
+          "y": 51.78
+        },
+        {
+          "id": "pmxkvrwv64m",
+          "x": 57.69,
+          "y": 90.62
+        },
+        {
+          "id": "pmxkvrwv64n",
+          "x": 44.07,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkvrwv64o",
+          "x": 44.1,
+          "y": 83.88
+        },
+        {
+          "id": "pmxkvrwv64p",
+          "x": 34.67,
+          "y": 83.96
+        },
+        {
+          "id": "pmxkvrwv64q",
+          "x": 23.57,
+          "y": 84.03
+        },
+        {
+          "id": "pmxkvrwv64r",
+          "x": 23.52,
+          "y": 90.5
+        },
+        {
+          "id": "pmxkvrwv64s",
+          "x": 13.07,
+          "y": 90.46
+        },
+        {
+          "id": "pmxkvrwv64t",
+          "x": 12.99,
+          "y": 63.67
+        },
+        {
+          "id": "pmxkvrwv64u",
+          "x": 7.26,
+          "y": 63.64
+        },
+        {
+          "id": "pmxkvrwv64v",
+          "x": 7.29,
+          "y": 46.12
+        },
+        {
+          "id": "pmxkvrwv64w",
+          "x": 33.77,
+          "y": 46.21
+        },
+        {
+          "id": "pmxkvrwv64x",
+          "x": 33.84,
+          "y": 51.83
+        },
+        {
+          "id": "pmxkvrwv64y",
+          "x": 7.32,
+          "y": 30.66
+        },
+        {
+          "id": "pmxkvrwv64z",
+          "x": 14.11,
+          "y": 30.56
+        },
+        {
+          "id": "pmxkvrwv650",
+          "x": 14.16,
+          "y": 12.08
+        },
+        {
+          "id": "pmxkvrwv651",
+          "x": 24.36,
+          "y": 12.3
+        },
+        {
+          "id": "pmxkvrwv652",
+          "x": 24.35,
+          "y": 4.98
+        },
+        {
+          "id": "pmxkvrwv653",
+          "x": 43.06,
+          "y": 5.23
+        },
+        {
+          "id": "pmxkvrwv654",
+          "x": 43.08,
+          "y": 41.75
+        },
+        {
+          "id": "pmxkvrwv655",
+          "x": 33.76,
+          "y": 41.82
+        }
+      ],
+      "polygons": [
+        {
+          "id": "umxkvrwv656",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrwv649",
+            "pmxkvrwv64a",
+            "pmxkvrwv64b",
+            "pmxkvrwv64c",
+            "pmxkvrwv64d",
+            "pmxkvrwv64e"
+          ],
+          "identifier": "21",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 100,
+          "floor": 5,
+          "status": 1
+        },
+        {
+          "id": "umxkvrwv657",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrwv64f",
+            "pmxkvrwv64g",
+            "pmxkvrwv64b",
+            "pmxkvrwv64c",
+            "pmxkvrwv64h",
+            "pmxkvrwv64i",
+            "pmxkvrwv64j",
+            "pmxkvrwv64k"
+          ],
+          "identifier": "22",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 100,
+          "floor": 5,
+          "status": 0
+        },
+        {
+          "id": "umxkvrwv658",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrwv64l",
+            "pmxkvrwv64f",
+            "pmxkvrwv64m",
+            "pmxkvrwv64n",
+            "pmxkvrwv64o",
+            "pmxkvrwv64p"
+          ],
+          "identifier": "23",
+          "type": "apartment",
+          "rooms": 2,
+          "area": 70,
+          "floor": 5,
+          "status": 1
+        },
+        {
+          "id": "umxkvrwv659",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrwv64l",
+            "pmxkvrwv64p",
+            "pmxkvrwv64q",
+            "pmxkvrwv64r",
+            "pmxkvrwv64s",
+            "pmxkvrwv64t",
+            "pmxkvrwv64u",
+            "pmxkvrwv64v",
+            "pmxkvrwv64w",
+            "pmxkvrwv64x"
+          ],
+          "identifier": "24",
+          "type": "apartment",
+          "rooms": 3,
+          "area": 90,
+          "floor": 5,
+          "status": 1
+        },
+        {
+          "id": "umxkvrwv65a",
+          "kind": "unit",
+          "pointIds": [
+            "pmxkvrwv64w",
+            "pmxkvrwv64v",
+            "pmxkvrwv64y",
+            "pmxkvrwv64z",
+            "pmxkvrwv650",
+            "pmxkvrwv651",
+            "pmxkvrwv652",
+            "pmxkvrwv653",
+            "pmxkvrwv654",
+            "pmxkvrwv655"
+          ],
+          "identifier": "25",
+          "type": "apartment",
+          "rooms": 4,
+          "area": 105,
+          "floor": 5,
+          "status": 0
+        }
+      ]
+    },
+    "facade.jpeg": {
+      "points": [
+        {
+          "id": "pmxkoiu6y1",
+          "x": 89.72,
+          "y": 81.06
+        },
+        {
+          "id": "pmxkoj2kk2",
+          "x": 35.44,
+          "y": 75.72
+        },
+        {
+          "id": "pmxkoj92r3",
+          "x": 24.86,
+          "y": 75.96
+        },
+        {
+          "id": "pmxkojfuq4",
+          "x": 5.63,
+          "y": 78.35
+        },
+        {
+          "id": "pmxkojhp05",
+          "x": 5.69,
+          "y": 66.73
+        },
+        {
+          "id": "pmxkojn8v6",
+          "x": 24.96,
+          "y": 60.86
+        },
+        {
+          "id": "pmxkojsxo7",
+          "x": 29.55,
+          "y": 60.86
+        },
+        {
+          "id": "pmxkok4cu8",
+          "x": 89.74,
+          "y": 74.86
+        },
+        {
+          "id": "pmxkp1wkla",
+          "x": 89.75,
+          "y": 67.96
+        },
+        {
+          "id": "pmxkp2rhob",
+          "x": 5.79,
+          "y": 55.07
+        },
+        {
+          "id": "pmxkp2we8c",
+          "x": 24.95,
+          "y": 45.46
+        },
+        {
+          "id": "pmxkp397sd",
+          "x": 29.84,
+          "y": 44.07
+        },
+        {
+          "id": "pmxkp91w3v",
+          "x": 87.94,
+          "y": 67.03
+        },
+        {
+          "id": "pmxkp9l5lw",
+          "x": 5.73,
+          "y": 43.86
+        },
+        {
+          "id": "pmxkp9pscx",
+          "x": 25.07,
+          "y": 29.65
+        },
+        {
+          "id": "pmxkpa5zuy",
+          "x": 29.67,
+          "y": 29.36
+        },
+        {
+          "id": "pmxkpac41z",
+          "x": 35.23,
+          "y": 30.71
+        },
+        {
+          "id": "pmxkpaq0110",
+          "x": 88.05,
+          "y": 61.71
+        },
+        {
+          "id": "pmxkpgf9i12",
+          "x": 35.35,
+          "y": 61
+        },
+        {
+          "id": "pmxkpgq9m13",
+          "x": 35.39,
+          "y": 44.07
+        },
+        {
+          "id": "pmxkph88614",
+          "x": 29.67,
+          "y": 75.8
+        },
+        {
+          "id": "pmxkpr2ql18",
+          "x": 86.32,
+          "y": 60.69
+        },
+        {
+          "id": "pmxkps4t519",
+          "x": 5.8,
+          "y": 36.86
+        },
+        {
+          "id": "pmxkpsack1a",
+          "x": 8.9,
+          "y": 33.82
+        },
+        {
+          "id": "pmxkpsdl21b",
+          "x": 25.02,
+          "y": 20.5
+        },
+        {
+          "id": "pmxkpsmsp1c",
+          "x": 29.43,
+          "y": 16.56
+        },
+        {
+          "id": "pmxkpsrm21d",
+          "x": 37.77,
+          "y": 22.1
+        },
+        {
+          "id": "pmxkpsvts1e",
+          "x": 86.46,
+          "y": 55.46
+        },
+        {
+          "id": "pmxkpzxmm1",
+          "x": 84.21,
+          "y": 54.01
+        },
+        {
+          "id": "pmxkq0gcw2",
+          "x": 8.81,
+          "y": 28.19
+        },
+        {
+          "id": "pmxkq0q5c3",
+          "x": 24.97,
+          "y": 12.94
+        },
+        {
+          "id": "pmxkq0uz84",
+          "x": 29.36,
+          "y": 8.77
+        },
+        {
+          "id": "pmxkq0y6y5",
+          "x": 84.15,
+          "y": 50.48
+        }
+      ],
+      "polygons": [
+        {
+          "id": "umxkpi1rk15",
+          "kind": "floor",
+          "pointIds": [
+            "pmxkoiu6y1",
+            "pmxkoj2kk2",
+            "pmxkph88614",
+            "pmxkoj92r3",
+            "pmxkojfuq4",
+            "pmxkojhp05",
+            "pmxkojn8v6",
+            "pmxkojsxo7",
+            "pmxkpgf9i12",
+            "pmxkok4cu8"
+          ],
+          "floorImage": "et1.jpeg"
+        },
+        {
+          "id": "umxkpiuj716",
+          "kind": "floor",
+          "pointIds": [
+            "pmxkok4cu8",
+            "pmxkpgf9i12",
+            "pmxkojsxo7",
+            "pmxkojn8v6",
+            "pmxkojhp05",
+            "pmxkp2rhob",
+            "pmxkp2we8c",
+            "pmxkp397sd",
+            "pmxkpgq9m13",
+            "pmxkp1wkla"
+          ],
+          "floorImage": "et2.jpeg"
+        },
+        {
+          "id": "umxkpjh3h17",
+          "kind": "floor",
+          "pointIds": [
+            "pmxkp91w3v",
+            "pmxkpgq9m13",
+            "pmxkp397sd",
+            "pmxkp2we8c",
+            "pmxkp2rhob",
+            "pmxkp9l5lw",
+            "pmxkp9pscx",
+            "pmxkpa5zuy",
+            "pmxkpac41z",
+            "pmxkpaq0110"
+          ],
+          "floorImage": "et3.jpeg"
+        },
+        {
+          "id": "umxkpt0wo1f",
+          "kind": "floor",
+          "pointIds": [
+            "pmxkpr2ql18",
+            "pmxkpac41z",
+            "pmxkpa5zuy",
+            "pmxkp9pscx",
+            "pmxkp9l5lw",
+            "pmxkps4t519",
+            "pmxkpsack1a",
+            "pmxkpsdl21b",
+            "pmxkpsmsp1c",
+            "pmxkpsrm21d",
+            "pmxkpsvts1e"
+          ],
+          "floorImage": "et4.jpeg"
+        },
+        {
+          "id": "umxkq12lw6",
+          "kind": "floor",
+          "pointIds": [
+            "pmxkpzxmm1",
+            "pmxkpsrm21d",
+            "pmxkpsmsp1c",
+            "pmxkpsdl21b",
+            "pmxkpsack1a",
+            "pmxkq0gcw2",
+            "pmxkq0q5c3",
+            "pmxkq0uz84",
+            "pmxkq0y6y5"
+          ],
+          "floorImage": "et5.jpeg"
+        }
+      ]
+    }
+  }
+}
