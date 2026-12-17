@@ -62,6 +62,7 @@ section{position:relative;padding:56px 20px;border-bottom:1px solid var(--line)}
 .fl:hover,.fl:active{fill:color-mix(in srgb,var(--acfill) 35%,transparent);transform:translateX(6px)}
 @keyframes draw{to{stroke-dashoffset:0}}
 .sign{animation:sw 4s ease-in-out infinite;transform-origin:262px 70px}
+.sign-m{display:none}
 @keyframes sw{50%{transform:rotate(2deg)}}
 
 .addr{position:relative;display:flex;align-items:center;min-height:64px;margin-top:28px;padding:0 10px 0 16px;border:1px solid var(--ac);background:var(--surf)}
@@ -170,6 +171,8 @@ footer a:hover{color:var(--ac)}
   nav{height:72px;padding:0 48px}
   section{padding:112px 48px}footer{grid-template-columns:1fr auto;padding:48px}
   .hero{grid-template-columns:1fr 1.05fr;align-items:center;gap:48px;padding-top:64px}
+  .hero:has(> svg){grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:48px;row-gap:20px}
+  .hero:has(> svg) > svg{grid-column:2;grid-row:1 / span 2;width:100%;height:auto}
   .cards{grid-template-columns:repeat(3,1fr)}.ben{grid-template-columns:repeat(4,1fr)}
   .steps{grid-template-columns:repeat(3,1fr);gap:32px}.step{flex-direction:column;gap:8px}
   .mapbox{grid-template-columns:1.2fr 1fr;align-items:stretch}.two{grid-template-columns:320px 1fr;gap:48px}
@@ -182,9 +185,20 @@ footer a:hover{color:var(--ac)}
   *{scroll-behavior:auto!important}.d,.fl{animation:none;stroke-dashoffset:0}.sign,.pulse{animation:none}.drawer,.sheet,.scrim{transition:none}
 }
 
+.hero-act .addr,.hero-act .cta{margin-top:0}
 @media(max-width:759px){
   .hero,.mapbox,.two,.cards,.ben,.steps{grid-template-columns:minmax(0,1fr)}
   .hero>*{min-width:0}
+  .hero:has(> svg){padding:20px 20px 28px;gap:14px}
+  .hero:has(> svg) > svg{width:auto;height:210px;justify-self:center}
+  .hero-copy .lbl{margin-bottom:12px}
+  .hero-copy .lead{margin-top:10px}
+  .hero-act .samples{margin-top:12px}
+  .sign{transform-origin:245px 64px}
+  .sign path{d:path("M245 28V64")}
+  .sign rect{x:168px;y:64px;width:154px;height:34px}
+  .sign-d{display:none}
+  .sign-m{display:block}
   .addr span{font-size:14px}
   .addr input{width:0}
   .mapbox .side-slot{max-height:calc(4 * 64px + 3 * 12px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}

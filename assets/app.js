@@ -80,7 +80,7 @@ const OFFER = [
   ['Интерактивна фасада', 'Купувачът докосва етаж върху рендъра на сградата и отваря чертежа му.'],
   ['Чертежи на етажите', 'Всеки апартамент, паркомясто и мазе е очертано и може да се избере.'],
   ['Статус на обектите', 'Свободен или зает – купувачът го вижда веднага, без да звъни.'],
-  ['Собствен адрес', 'novasgrada.bg/вашата-сграда – кратък адрес, който се чете от банера.'],
+  ['Собствен адрес', 'novasgrada.bg/име – кратък адрес, който се чете от банера.'],
   ['QR код за банера', 'Готов код, който отваря сградата директно от телефона.'],
   ['Галерия и контакти', 'Снимки, телефон, имейл и адрес на офиса на едно място.'],
   ['Търсачка и карта', 'Сградата се появява в търсенето по параметри и на картата на града.'],
@@ -325,18 +325,10 @@ const Hero = () => {
     : 'Хм, такава няма. Опитай пак?';
   return html`
   <section class="hero" id="start">
-    <div>
+    <div class="hero-copy">
       <${Label} n="01" t="Начало" />
-      <h1>Всеки дом започва с поглед към фасадата.</h1>
-      <p class="lead">Видя банер пред сграда? Напиши името й и разгледай етажите и апартаментите.</p>
-      <form class="addr" onSubmit=${go}>
-        <span>novasgrada.bg/</span>
-        <input inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="име-на-сградата"
-          aria-label="Адрес от банера" value=${addr.value} 
-          onInput=${(e) => { addr.value = e.target.value; notFound.value = false; }} />
-        <button class="go" aria-label="Отвори сградата">→</button>
-      </form>
-      <div class="hint" aria-live="polite">${hint}</div>
+      <h2>Всеки дом започва с поглед към фасадата.</h2>
+      <p class="lead">Видя банер пред сграда? Напиши името й и разгледай апартаментите.</p>
     </div>
     <svg viewBox="0 0 400 380" aria-hidden="true">
       <g class="g">
@@ -346,10 +338,22 @@ const Hero = () => {
         <path class="d" pathLength="1" d="M70 28H350M70 28L110 55H70M30 40H70" style="animation-delay:.6s" />
       </g>
       <g class="sign"><path class="d g" pathLength="1" d="M262 28V70" />
-        <rect x="232" y="70" width="64" height="20" fill="var(--acfill)" />
-        <text x="264" y="84" text-anchor="middle" font-size="7.5" font-family="JetBrains Mono,monospace" font-weight="500" fill="#1B1D1A">novasgrada.bg</text></g>
+        <rect x="222" y="70" width="84" height="20" fill="var(--acfill)" />
+        <text class="sign-d" x="264" y="83" text-anchor="middle" font-size="10" font-family="JetBrains Mono,monospace" font-weight="500" fill="#1B1D1A">novasgrada.bg</text>
+        <text class="sign-m" x="245" y="87" text-anchor="middle" font-size="18" font-family="JetBrains Mono,monospace" font-weight="500" fill="#1B1D1A">novasgrada.bg</text>
+      </g>
       ${[284, 238, 192, 146, 100].map((y, i) => html`<rect class="fl" pathLength="1" style=${`animation-delay:${i * 0.35}s;animation-duration:.7s`} x="170" y=${y} width="150" height="46" />`)}
     </svg>
+    <div class="hero-act">
+      <form class="addr" onSubmit=${go}>
+        <span>novasgrada.bg/</span>
+        <input inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="име"
+          aria-label="Адрес от банера" value=${addr.value} 
+          onInput=${(e) => { addr.value = e.target.value; notFound.value = false; }} />
+        <button class="go" aria-label="Отвори сградата">→</button>
+      </form>
+      <div class="hint" aria-live="polite">${hint}</div>
+    </div>
   </section>`;
 };
 
@@ -478,7 +482,7 @@ const BuildersPitch = () => html`
     <${Label} n="07" t="За строители" />
     <h2>Вашата сграда заслужава повече от снимка.</h2>
     <p class="lead">Интерактивна фасада, етажно разпределение и статус на обектите, достъпни на един адрес.</p>
-    <div class="url">novasgrada.bg/вашата-сграда</div><br />
+    <div class="url">novasgrada.bg/име</div><br />
     <a class="btn" href="/builders">Вижте какво предлагаме →</a>
   </section>`;
 
@@ -496,29 +500,28 @@ const Board = () => html`
     </g>
     <path class="d" pathLength="1" d="M90 60H310V250H90Z" fill="none" stroke="var(--ac)" stroke-width="1.8" style="animation-delay:.7s" />
     <g font-family="JetBrains Mono,monospace" fill="var(--tx)">
-      <text x="110" y="130" font-size="17" font-weight="700" fill="var(--ac)">novasgrada.bg/</text>
-      <text x="110" y="152" font-size="17" font-weight="700" fill="var(--ac)">вашата-сграда</text>
-      <text x="110" y="210" font-size="12" fill="var(--tx2)">Свържете се:</text>
-      <text x="110" y="232" font-size="11" fill="var(--tx2)">${CONTACT.phone}</text>
+      <text x="110" y="130" font-size="17" font-weight="700" fill="var(--ac)">novasgrada.bg/име</text>
     </g>
     <g fill="none" stroke="var(--ac)" stroke-width="2"><rect x="228" y="168" width="64" height="64" /><rect x="236" y="176" width="14" height="14" /><rect x="270" y="176" width="14" height="14" /><rect x="236" y="210" width="14" height="14" /><path d="M262 200h8v8h-8zM276 214h8v10h-8zM256 226h8" /></g>
   </svg>`;
 
 const BuildersPage = () => html`
   <section class="hero">
-    <div>
+    <div class="hero-copy">
       <${Label} n="01" t="За строители" />
-      <h1>Вашата сграда заслужава повече от снимка.</h1>
-      <p class="lead">Дайте на купувачите си един адрес, на който да виждат фасадата, етажите и свободните апартаменти. Без собствен сайт и без разработка.</p>
-      <div class="cta"><a class="btn" href="#contact">Свържете се с нас →</a></div>
-      <div class="samples"><span>Вижте примерна сграда</span><a class="btn" href="/primer">1</a><a class="btn" href="/primer2">2</a><a class="btn" href="/primer3">3</a></div>
+      <h2>Вашата сграда заслужава повече от снимка.</h2>
+      <p class="lead">Един адрес на сградата, етажите и свободните апартаменти. Без нужда от собствен сайт.</p>
     </div>
     <${Board} />
+    <div class="hero-act">
+      <div class="cta"><a class="btn" href="#contact">Свържете се с нас →</a></div>
+      <div class="samples"><span>Примерни сгради</span><a class="btn o" href="/primer">1</a><a class="btn o" href="/primer2">2</a><a class="btn o" href="/primer3">3</a></div>
+    </div>
   </section>
 
   <section>
     <${Label} n="02" t="Какво получавате" />
-    <h2>Всичко за една сграда на едно място</h2>
+    <h2>Всичко за сградата на едно място</h2>
     <div class="cards offer">${OFFER.map(([h, p]) => html`<div class="card static"><h3>${h}</h3><p>${p}</p></div>`)}</div>
   </section>
 
@@ -536,15 +539,14 @@ const BuildersPage = () => html`
 
   <section class="dark" id="contact">
     <${Label} n="05" t="Контакти" />
-    <h2>Нека добавим вашата сграда.</h2>
-    <p class="lead">Оставете данни и ще се свържем с вас, или се обадете директно.</p>
+    <h2>Свържете се с нас да публикуваме вашата сграда.</h2>
+    <p class="lead">Оставете данни или се обадете директно.</p>
     <div class="contact">
       <div class="fields">
-        <label>Име<input value=${form.name.value} onInput=${(e) => (form.name.value = e.target.value)} autocomplete="name" /></label>
-        <label>Сграда / обект<input value=${form.bld.value} onInput=${(e) => (form.bld.value = e.target.value)} /></label>
+        <label>Имена<input value=${form.name.value} onInput=${(e) => (form.name.value = e.target.value)} autocomplete="name" /></label>
+        <label>Сграда<input value=${form.bld.value} onInput=${(e) => (form.bld.value = e.target.value)} /></label>
         <label>Телефон<input type="tel" value=${form.phone.value} onInput=${(e) => (form.phone.value = e.target.value)} autocomplete="tel" /></label>
         <a class="btn" href=${mailto()}>Изпрати заявка →</a>
-        <span class="meta">Ще се отвори имейлът ви с готова заявка – остава само да я изпратите.</span>
       </div>
       <div class="direct">
         <a href=${'tel:' + CONTACT.phone.replace(/\s/g, '')}><span class="meta">Телефон</span><b>${CONTACT.phone}</b></a>
@@ -745,7 +747,7 @@ const Contacts = () => {
 
 /* building */
 const BuildingPage = () => {
-  if (err.value) return html`<section class="hero"><div><${Label} t="404" /><h1>Не открихме такава сграда.</h1>
+  if (err.value) return html`<section class="hero"><div><${Label} t="404" /><h2>Не открихме такава сграда.</h2>
     <p class="lead">Адресът <b class="mono">novasgrada.bg/${err.value}</b> не води към сграда. Провери написаното на банера.</p>
     <div class="cta"><a class="btn" href="/#start">Опитай отново →</a></div></div></section>`;
   if (!D.value) return html`<section><p class="meta">Зареждане…</p></section>`;
