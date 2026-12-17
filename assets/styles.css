@@ -277,11 +277,11 @@ footer a:hover{color:var(--ac)}
 .stage { position: relative; overflow: hidden; background: var(--surf); border: 1px solid var(--line); }
 .stage img { display: block; width: 100%; height: auto; }
 .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.viewer > .zoom { position: relative; width: 100%; overflow: hidden; touch-action: none; user-select: none; box-sizing: border-box; aspect-ratio: var(--ar, 1.6); background: var(--surf); border: 1px solid var(--line); }
+.viewer > .zoom { position: relative; width: 100%; overflow: hidden; overflow-anchor: none; touch-action: pan-y; user-select: none; box-sizing: border-box; aspect-ratio: var(--ar, 1.6); background: var(--surf); border: 1px solid var(--line); }
 .ftrack { position: absolute; inset: 0; display: flex; }
 .fslide { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .fslide:not(.on) { pointer-events: none; }
-.zin { transform-origin: 50% 50%; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.zin { position: relative; transform-origin: 50% 50%; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 0; min-height: 0; }
 .viewer > .zoom .stage { width: 100%; min-width: 0; border: 0; background: transparent; }
 .viewer > .zoom .stage img { max-width: 100%; }
 .stage.nofile { min-height: 240px; }
@@ -374,7 +374,7 @@ body:has(.uview) { overflow: hidden; }
   .tag { font-size: 10px; }
   .acts .btn { flex: 1; justify-content: center; }
   .viewer > .zoom { height: 50dvh; aspect-ratio: auto; border: 0; }
-  .viewer > .zoom .stage { flex: none; width: max-content; min-width: max-content; height: auto; max-width: none; }
+  .viewer > .zoom .stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); flex: none; width: max-content; min-width: max-content; height: auto; max-width: none; }
   .viewer > .zoom .stage img { width: auto; height: 50dvh; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {

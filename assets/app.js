@@ -300,8 +300,8 @@ const zoomProps = (z, { dx, drag, canSwipe, onCommit, dbl, stop, resist }) => ({
     if (stop) e.stopPropagation();
     if (e.button > 0 || e.target.closest('button, a')) return;
     z.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (z.pts.size === 1) { z.pinched = false; z.moved = 0; drag.value = true; }
-    else { z.d0 = zdist(z.pts); z.s0 = z.sig.value.s; dx.value = 0; }
+    if (z.pts.size === 1) { z.pinched = false; z.moved = 0; }
+    else { z.d0 = zdist(z.pts); z.s0 = z.sig.value.s; dx.value = 0; e.currentTarget.style.touchAction = 'none'; if (!drag.value) drag.value = true; }
   },
   onPointerMove: (e) => {
     if (stop) e.stopPropagation();
@@ -312,18 +312,21 @@ const zoomProps = (z, { dx, drag, canSwipe, onCommit, dbl, stop, resist }) => ({
     const box = e.currentTarget;
     if (z.pts.size === 2) { z.pinched = true; dx.value = 0; setZ(z, z.s0 * zdist(z.pts) / z.d0, v.x, v.y, box); return; }
     if (z.pinched) return;
-    const wide = v.s > zBox(box).sMin + 0.001;
-    if (wide) {
+    if (v.s > 1.001) {
+      if (z.moved <= 8) return;
+      if (!drag.value) drag.value = true;
       setZ(z, v.s, v.x + mdx, v.y + mdy, box);
-      const leftover = mdx - (z.sig.value.x - v.x);
-      if (v.s === 1 && canSwipe() && z.moved > 8 && leftover) dx.value += leftover * (resist ? resist(leftover) : 1);
-    } else if (canSwipe() && z.moved > 8) dx.value += mdx * (resist ? resist(mdx) : 1);
+    } else if (canSwipe() && z.moved > 8) {
+      if (!drag.value) drag.value = true;
+      dx.value += mdx * (resist ? resist(mdx) : 1);
+    }
   },
   onPointerUp: (e) => {
     if (stop) e.stopPropagation();
     z.pts.delete(e.pointerId);
     if (z.pts.size) return;
-    drag.value = false;
+    if (drag.value) drag.value = false;
+    if (z.sig.value.s <= 1 && e.currentTarget.classList.contains('zoom')) e.currentTarget.style.touchAction = 'pan-y';
     const d = dx.value;
     dx.value = 0;
     if (!z.pinched && z.sig.value.s === 1 && canSwipe() && Math.abs(d) > e.currentTarget.clientWidth * .15) onCommit(d < 0 ? 1 : -1);
@@ -673,7 +676,7 @@ const Facade = () => {
   const z = zget('facade');
   const { s, x, y } = z.sig.value;
   const ar = ratios.value[files[i]] || 1.6;
-  return html`<div class="zoom" style=${`--ar:${ar}`} ...${zoomProps(z, { dx: faceDx, drag: faceDrag, canSwipe: () => files.length > 1, onCommit: stepFacade })}>
+  return html`<div class="zoom" style=${`--ar:${ar};touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: faceDx, drag: faceDrag, canSwipe: () => files.length > 1, onCommit: stepFacade })}>
     <div class="ftrack" style=${trackStyle(i, faceDx.value, faceDrag.value)}>
       ${files.map((ff, k) => {
         const list = floorsOf(ff);
@@ -698,7 +701,7 @@ const Plan = () => {
   const z = zget('plan:' + file);
   const { s, x, y } = z.sig.value;
   const ar = ratios.value[file] || 1376 / 768;
-  return html`<div class="zoom" style=${`--ar:${ar}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {} })}>
+  return html`<div class="zoom" style=${`--ar:${ar};touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {} })}>
     <div class="ftrack">
       <div class="fslide on">
         <div class="zin" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
