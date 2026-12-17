@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MONOLITH — Concrete Residences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cormorant+Garamond:ital,wght@1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="assets/theme-brutalist.css">
+<script type="importmap">
+{"imports":{
+  "preact":"https://cdn.jsdelivr.net/npm/preact@10.29.2/+esm",
+  "@preact/signals":"https://cdn.jsdelivr.net/npm/@preact/signals@2.9.1/+esm",
+  "htm":"https://cdn.jsdelivr.net/npm/htm@3.1.1/+esm"
+}}
+</script>
+</head>
+<body>
+<div class="grain"></div>
+<div id="app"></div>
+<script type="module">
+import { mount, brutalistHome } from "./assets/theme.js";
+
+mount(document.getElementById("app"), {
+  folder: "primer",
+  brand: "MONOLITH",
+  footer: "Sales gallery — 12 Harbor Row — +1 555 014 2026 — Illustrations are conceptual — © 2026 Monolith",
+  labels: {
+    apartments: "Apartments →",
+    close: "CLOSE ✕",
+    levelName: "Level",
+    addKicker: true,
+    pinchDelimiter: " — ",
+    stepDelimiter: " / ",
+    prependZero: true,
+  },
+  home: brutalistHome,
+});
+</script>
+</body>
+</html>
