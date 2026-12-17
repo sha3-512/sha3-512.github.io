@@ -755,7 +755,7 @@ const BuildingPage = () => {
   return html`
     <section class="bhead">
       <${Label} t=${`novasgrada.bg/${slug}`} />
-      <h1>${d.title}</h1>
+      <h2>${d.title}</h2>
       <p class="lead">${[d.builder, d.city, d.address].filter(Boolean).join(' · ')}</p>
       <div class="stats"><span class="st">${stats.value.free} свободни</span><span class="meta">от ${stats.value.total} обекта</span></div>
       <${About} source=${d.about} />

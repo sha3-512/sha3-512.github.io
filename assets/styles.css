@@ -39,7 +39,8 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ac);outline-offset:3px}
 h1,h2,h3,h4{margin:0}
 h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.05}
-h1{font-size:clamp(34px,9vw,76px)}h2{font-size:clamp(28px,6vw,44px)}
+h1{font-size:clamp(34px,9vw,76px)}
+h2{font-size:clamp(28px,6vw,44px)}
 .lead{color:var(--tx2);font-size:17px;line-height:1.55;margin:16px 0 0;max-width:46ch}
 .meta,.lbl,.logo,.addr span,.hint,.st,.chip,.btn,.row,.url{font-family:var(--mono)}
 .meta{font-size:12px;color:var(--tx2)}
@@ -47,7 +48,7 @@ h1{font-size:clamp(34px,9vw,76px)}h2{font-size:clamp(28px,6vw,44px)}
 nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 20px;background:var(--bg);border-bottom:1px solid var(--line)}
 .logo{font-weight:500;font-size:16px}.logo i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acfill);border:1px solid var(--ac);margin-left:3px}
 .nav-r{display:flex;gap:6px;align-items:center}
-.ib{min-width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:none;font:500 12px var(--mono);cursor:pointer}
+.ib{min-width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:none;font:500 18px var(--mono);cursor:pointer}
 
 section{position:relative;padding:56px 20px;border-bottom:1px solid var(--line)}
 .lbl{display:flex;align-items:center;gap:12px;margin-bottom:20px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx2)}
@@ -170,7 +171,7 @@ footer a:hover{color:var(--ac)}
   .drawer{left:auto;top:0;width:420px;max-height:none;border-top:0;border-left:1px solid var(--ac);transform:translateX(100%)}
   nav{height:72px;padding:0 48px}
   section{padding:112px 48px}footer{grid-template-columns:1fr auto;padding:48px}
-  .hero{grid-template-columns:1fr 1.05fr;align-items:center;gap:48px;padding-top:64px}
+  .hero{grid-template-columns:1fr 1.05fr;align-items:center;gap:48px}
   .hero:has(> svg){grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:48px;row-gap:20px}
   .hero:has(> svg) > svg{grid-column:2;grid-row:1 / span 2;width:100%;height:auto}
   .cards{grid-template-columns:repeat(3,1fr)}.ben{grid-template-columns:repeat(4,1fr)}
@@ -187,13 +188,16 @@ footer a:hover{color:var(--ac)}
 
 .hero-act .addr,.hero-act .cta{margin-top:0}
 @media(max-width:759px){
+  .about-frame rect {stroke-width: 1.5}
+  .ben{margin-top:20px}
   .hero,.mapbox,.two,.cards,.ben,.steps{grid-template-columns:minmax(0,1fr)}
   .hero>*{min-width:0}
   .hero:has(> svg){padding:20px 20px 28px;gap:14px}
+  section{padding:20px 20px 28px;gap:14px}
   .hero:has(> svg) > svg{width:auto;height:210px;justify-self:center}
-  .hero-copy .lbl{margin-bottom:12px}
-  .hero-copy .lead{margin-top:10px}
-  .hero-act .samples{margin-top:12px}
+  .lbl{margin-bottom:12px}
+  .lead{margin-top:10px}
+  .samples{margin-top:12px}
   .sign{transform-origin:245px 64px}
   .sign path{d:path("M245 28V64")}
   .sign rect{x:168px;y:64px;width:154px;height:34px}
@@ -278,7 +282,7 @@ footer a:hover{color:var(--ac)}
 .stage.is-crop { display: flex; align-items: center; justify-content: center; background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:32px 32px; }
 .stage.is-crop canvas { display: block; width: auto; max-width: 100%; height: auto; }
 
-.poly { fill: color-mix(in srgb, var(--acfill) 16%, transparent); stroke: var(--ac); stroke-width: 1.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+.poly { fill: color-mix(in srgb, var(--acfill) 16%, transparent); stroke-width: 1.6; vector-effect: non-scaling-stroke; cursor: pointer; }
 .poly.on, .poly:hover, .poly:focus { fill: color-mix(in srgb, var(--acfill) 42%, transparent); }
 .poly.sel { fill: color-mix(in srgb, var(--acfill) 58%, transparent); }
 .poly.busy { fill: color-mix(in srgb, #c98b7b 22%, transparent); stroke: #c98b7b; }
