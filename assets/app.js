@@ -838,6 +838,9 @@ const Crop = ({ file, unit }) => {
       canvas._watch = 1;
       const redraw = () => {
         if (!canvas.isConnected) { removeEventListener('resize', redraw); return; }
+        const w = canvas.closest('.stage')?.clientWidth || 0;
+        if (w && w === canvas._boxW) return;
+        canvas._boxW = w;
         canvas._draw = 0;
         draw(canvas);
       };
@@ -866,6 +869,7 @@ const Crop = ({ file, unit }) => {
       canvas.height = Math.round(cssH * dpr);
       canvas.style.width = `${cssW}px`;
       canvas.style.height = `${cssH}px`;
+      canvas._boxW = stage.clientWidth;
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
