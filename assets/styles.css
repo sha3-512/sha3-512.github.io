@@ -149,8 +149,16 @@ footer a:hover{color:var(--ac)}
 .links button[aria-current=page]{color:var(--ac)}
 .scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
 .scrim.on{opacity:1;visibility:visible;transition-delay:0s}
-.drawer,.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:85dvh;overflow:auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ac);transform:translateY(100%);visibility:hidden;transition:transform .3s cubic-bezier(.22,1,.36,1),visibility 0s .3s}
+.drawer,.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ac);transform:translateY(100%);visibility:hidden;transition:transform .3s cubic-bezier(.22,1,.36,1),visibility 0s .3s;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.drawer::-webkit-scrollbar,.sheet::-webkit-scrollbar{width:6px}
+.drawer::-webkit-scrollbar-button,.sheet::-webkit-scrollbar-button{display:none;width:0;height:0}
+.drawer::-webkit-scrollbar-thumb,.sheet::-webkit-scrollbar-thumb{background:var(--line)}
+.drawer::-webkit-scrollbar-track,.sheet::-webkit-scrollbar-track{background:transparent}
 .drawer.open,.sheet.open{transform:none;visibility:visible;transition-delay:0s}
+html:has(.drawer.open),body:has(.drawer.open){overflow:hidden}
+@media(max-width:759px){
+  html:has(.sheet.open),body:has(.sheet.open),html:has(.hits.open),body:has(.hits.open){overflow:hidden}
+}
 .sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.sh-head h3{font-size:20px}
 .sh-foot{position:sticky;bottom:-20px;padding-top:12px;background:var(--bg)}.sh-foot .btn{width:100%;justify-content:center}
 .fbtns{display:flex;gap:8px;margin-top:20px}.fbtns .btn{flex:1;justify-content:center}
