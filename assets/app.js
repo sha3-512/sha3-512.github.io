@@ -187,10 +187,10 @@ const statusOf = (u) => (u.status === FREE ? 'Свободен' : 'Зает');
 const stepFacade = (dir) => {
   const n = facades.value.length;
   if (n < 2) return;
-  facadeIx.value = (facadeIx.value + dir + n) % n;
+  resetZ('facade');
   hov.value = '';
   faceDx.value = 0;
-  resetZ('facade');
+  facadeIx.value = (facadeIx.value + dir + n) % n;
   const next = 'facade-' + facadeIx.value;
   history.replaceState(null, '', location.pathname + location.search + '#' + next);
   route.value = next;
@@ -232,6 +232,7 @@ const syncHash = (h, replace) => {
   }
   route.value = next;
 };
+const toTop = () => requestAnimationFrame(() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 const applyRoute = () => {
   if (!D.value) return;
   const r = parseRoute(route.value);
@@ -240,18 +241,23 @@ const applyRoute = () => {
   if (r.v === 'facade') {
     const n = facades.value.length;
     facadeIx.value = n ? Math.min(Math.max(0, r.ix || 0), n - 1) : 0;
+    resetZ('facade');
     view.value = ''; sel.value = '';
     return;
   }
   if (r.v === 'floor') {
+    resetZ('plan:' + r.file);
     facadeIx.value = facadeIndexFor(r.file);
     view.value = r.file; sel.value = '';
+    toTop();
     return;
   }
   const e = byHash(r.id);
   if (!e) { view.value = ''; sel.value = ''; return; }
+  resetZ('crop:' + e.u.id);
   facadeIx.value = facadeIndexFor(e.file);
   view.value = e.file; sel.value = e.u.id;
+  toTop();
 };
 const planOn = computed(() => {
   const r = parseRoute(route.value);
@@ -269,48 +275,30 @@ const showPlan = () => {
   menuOpen.value = false;
   closeLb();
   if (planOn.value) return;
+  resetZ('facade');
   view.value = ''; sel.value = '';
   syncHash('facade-' + facadeIx.value);
   scrollTo({ top: 0, behavior: motionOk() ? 'smooth' : 'auto' });
 };
-const level = () => (view.value ? 1 : 0);
 const motionOk = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
-const swap = (next, apply) => {
-  const box = document.querySelector('#explorer .viewer > .zoom');
-  const same = next === level();
-  let ghost = null;
-  if (box && motionOk() && !same) {
-    document.querySelectorAll('body > .ghost').forEach((g) => g.remove());
-    ghost = box.cloneNode(true);
-    const sr = box.getBoundingClientRect();
-    ghost.classList.add('ghost');
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.style.cssText = `position:absolute;left:${sr.left + scrollX}px;top:${sr.top + scrollY}px;width:${sr.width}px;height:${sr.height}px;z-index:4;pointer-events:none;margin:0;aspect-ratio:auto;`;
-    document.body.appendChild(ghost);
-  }
-  apply();
-  if (!motionOk() || same) return;
-  requestAnimationFrame(() => {
-    document.querySelector('#explorer .viewer > .zoom')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 550, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'backwards' });
-    if (!ghost) return;
-    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 550, easing: 'cubic-bezier(.22,.8,.3,1)', fill: 'forwards' }).finished.then(() => ghost.remove()).catch(() => ghost.remove());
-    setTimeout(() => ghost.remove(), 700);
-  });
-};
-const open = (file) => swap(file ? 1 : 0, () => {
+const open = (file) => {
   hov.value = '';
-  if (!file) { view.value = ''; sel.value = ''; syncHash('facade-' + facadeIx.value); return; }
+  if (!file) { resetZ('facade'); view.value = ''; sel.value = ''; syncHash('facade-' + facadeIx.value); return; }
+  resetZ('plan:' + file);
   facadeIx.value = facadeIndexFor(file);
   view.value = file; sel.value = '';
   syncHash('floor-' + encodeURIComponent(file));
-});
+  toTop();
+};
 const closeUnit = () => open(view.value);
 const pick = (id) => {
   const e = allUnits.value[id];
   if (!e) return;
+  resetZ('crop:' + id);
   facadeIx.value = facadeIndexFor(e.file);
   view.value = e.file; sel.value = id;
   syncHash(encodeURIComponent(e.u.identifier || e.u.id));
+  toTop();
 };
 const stepUnit = (dir) => {
   const e = allUnits.value[sel.value];
@@ -327,7 +315,8 @@ const share = async (u) => {
   try { if (navigator.share) return await navigator.share({ title: D.value.title, url }); await navigator.clipboard.writeText(url); say('Връзката е копирана'); } catch {}
 };
 const onKey = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } };
-const clickPoly = (fn) => (e) => { fn(); e.currentTarget.blur(); };
+const clickPoly = (fn) => (e) => { hov.value = ''; fn(); e.currentTarget.blur(); };
+const pointHover = (id) => (e) => { if (e.pointerType === 'touch') return; hov.value = id; };
 const swipeDown = (e) => {
   if (e.button > 0 || e.target.closest('button, a, .is-crop')) return;
   e.currentTarget._swipe = { x: e.clientX, y: e.clientY };
@@ -446,9 +435,9 @@ const lbStep = (d) => {
   const n = lbCount();
   const next = lb.value + d;
   if (n < 1 || lb.value < 0 || next < 0 || next >= n) return;
-  lb.value = next;
-  lbDx.value = 0;
   resetZ('lb');
+  lbDx.value = 0;
+  lb.value = next;
 };
 
 /* ---------- компоненти ---------- */
@@ -786,7 +775,7 @@ const Facade = () => {
             <${Stage} file=${ff} on=${k === i}>
               ${list.map((f) => html`<polygon class=${'poly' + (hov.value === f.p.id ? ' on' : '')} points=${str(pts(ff, f.p))} tabindex="0" role="button"
                 aria-label=${`${floorName(f.floor)}${f.ent ? ', ' + f.ent : ''}, свободни: ${f.free}`} onClick=${clickPoly(() => open(f.file))} onKeyDown=${onKey(() => open(f.file))}
-                onMouseEnter=${() => (hov.value = f.p.id)} onMouseLeave=${() => (hov.value = '')} onFocus=${() => (hov.value = f.p.id)} onBlur=${() => (hov.value = '')} />`)}
+                onPointerEnter=${pointHover(f.p.id)} onPointerLeave=${pointHover('')} />`)}
               ${list.map((f) => { if (hov.value !== f.p.id) return null; const [tx, ty] = mid(pts(ff, f.p)); return html`<span class="tag" style=${`left:${tx}%;top:${ty}%`}>${floorName(f.floor)}${f.ent ? ' · ' + f.ent : ''}</span>`; })}
             <//>
           </div>
@@ -924,7 +913,7 @@ const Side = () => {
         <button class="btn" type="button" aria-label="Следваща фасада" onClick=${() => stepFacade(1)}>→</button>
       </div></div>` : html`<h3>Избери етаж</h3>`}
       <p class="meta">Докосни етаж от фасадата или го избери от списъка.</p>
-      <div class="side-list">${list.map((f) => html`<button class=${'urow' + (hov.value === f.p.id ? ' on' : '')} onClick=${() => open(f.file)} onMouseEnter=${() => (hov.value = f.p.id)} onMouseLeave=${() => (hov.value = '')}>
+      <div class="side-list">${list.map((f) => html`<button class=${'urow' + (hov.value === f.p.id ? ' on' : '')} onClick=${() => open(f.file)} onPointerEnter=${pointHover(f.p.id)} onPointerLeave=${pointHover('')}>
         <span><b>${floorName(f.floor)}</b>${f.ent ? html` <span class="meta">· ${f.ent}</span>` : ''}</span><span class="meta">${f.free} свободни от ${f.units.length}</span></button>`)}</div></div>`;
   }
   const list = [...floors.value].sort((a, b) => (a.ent || '').localeCompare(b.ent || '', 'bg') || (a.floor ?? 0) - (b.floor ?? 0));
@@ -992,7 +981,7 @@ const Gallery = () => {
   const z = zget('lb');
   const { s, x, y } = z.sig.value;
   return html`<section><${Label} n="03" t="Галерия" /><h2>Снимки</h2>
-    <div class="gal">${g.map((p, k) => html`<button onClick=${() => { lb.value = k; resetZ('lb'); }} aria-label=${`Снимка ${k + 1}`}><img src=${img(p.file)} loading="lazy" alt="" onError=${(e) => (e.target.parentNode.hidden = true)} /></button>`)}</div>
+    <div class="gal">${g.map((p, k) => html`<button onClick=${() => { resetZ('lb'); lb.value = k; }} aria-label=${`Снимка ${k + 1}`}><img src=${img(p.file)} loading="lazy" alt="" onError=${(e) => (e.target.parentNode.hidden = true)} /></button>`)}</div>
     ${i >= 0 && html`<div class="lb" role="dialog" aria-modal="true" aria-label="Галерия">
       <div class="uview-bar">
         <div><b>Снимки</b><div class="meta">${i + 1} / ${g.length}</div></div>
