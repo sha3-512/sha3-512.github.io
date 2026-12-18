@@ -51,7 +51,6 @@ export const cmp = signal([]);
 
 /* index */
 const addr = signal(get('addr') || '');
-const notFound = signal(false);
 const found = computed(() => { const q = addr.value; return q && buildings.value.find((b) => b.slug === q || b.title === q); });
 const suggest = computed(() => { const q = addr.value; return q && !found.value ? buildings.value.find((b) => b.slug.startsWith(q) || b.title.startsWith(q)) : null; });
 effect(() => { if (found.value) put('addr', addr.value); });
@@ -478,13 +477,14 @@ const Hero = () => {
   const go = (e) => {
     e.preventDefault();
     if (found.value) return (location.href = '/' + found.value.slug);
-    if (suggest.value) { addr.value = suggest.value.slug; return; }
-    notFound.value = true;
+    if (suggest.value) return (location.href = '/' + suggest.value.slug);
+    const q = addr.value.trim().replace(/^\/+/, '').split('/')[0];
+    if (q) location.href = '/' + encodeURIComponent(q);
   };
   const hint = !addr.value ? 'Напиши името на сградата'
     : found.value ? html`Намерихме сградата ✓`
-    : suggest.value ? html`Може би: <b onClick=${() => (addr.value = suggest.value.slug)}>${suggest.value.slug}</b>`
-    : 'Хм, такава няма. Опитай пак?';
+    : suggest.value ? html`Може би: <b onClick=${() => (location.href = '/' + suggest.value.slug)}>${suggest.value.slug}</b>`
+    : 'Отвори адреса със стрелката.';
   return html`
   <section class="hero" id="start">
     <div class="hero-copy">
@@ -511,7 +511,7 @@ const Hero = () => {
         <span>novasgrada.bg/</span>
         <input inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="име"
           aria-label="Адрес от банера" value=${addr.value} 
-          onInput=${(e) => { addr.value = e.target.value; notFound.value = false; }} />
+          onInput=${(e) => (addr.value = e.target.value)} />
         <button class="go" aria-label="Отвори сградата">→</button>
       </form>
       <div class="hint" aria-live="polite">${hint}</div>
@@ -775,10 +775,10 @@ const Plan = () => {
       <div class="fslide on">
         <div class="zin" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
           <${Stage} file=${file} on=${true}>
-            ${us.map((u) => html`<polygon class=${'poly' + (u.status === FREE ? '' : ' busy') + (hov.value === u.id ? ' on' : '') + (sel.value === u.id ? ' sel' : '')} points=${str(pts(file, u))}
+            ${us.map((u) => html`<polygon class=${'poly' + (u.status === FREE ? ' free' : ' busy') + (hov.value === u.id ? ' on' : '') + (sel.value === u.id ? ' sel' : '')} points=${str(pts(file, u))}
               tabindex="0" role="button" aria-label=${`${u.identifier}, ${statusOf(u)}`} onClick=${clickPoly(() => pick(u.id))} onKeyDown=${onKey(() => pick(u.id))}
               onPointerEnter=${pointHover(u.id)} onPointerLeave=${pointHover('')} />`)}
-            ${us.map((u) => { const [tx, ty] = mid(pts(file, u)); return html`<span class="tag" style=${`left:${tx}%;top:${ty}%`}>${unitIndex(u)}</span>`; })}
+            ${us.map((u) => { const [tx, ty] = mid(pts(file, u)); return html`<span class=${'tag' + (u.status === FREE ? '' : ' busy')} style=${`left:${tx}%;top:${ty}%`}>${unitIndex(u)}</span>`; })}
           <//>
         </div>
       </div>
@@ -851,7 +851,9 @@ const Crop = ({ file, unit }) => {
       ctx.restore();
       path();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#D4FF3F';
+      ctx.strokeStyle = unit.status === FREE
+        ? (getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#D4FF3F')
+        : (getComputedStyle(document.documentElement).getPropertyValue('--sold').trim() || '#c98b7b');
       ctx.stroke();
       applyRoom(z, stage, z.sig.value.s);
     };
@@ -910,7 +912,7 @@ const AptSide = () => {
   const key = `${slug}#${u.identifier}`;
   const on = favs.value.includes(key);
   const level = u.floor ?? fl?.floor;
-  const total = list.length || D.value?.floors;
+  const total = list.filter((f) => (f.floor ?? 0) >= 1 && (!fl?.ent || f.ent === fl.ent)).length;
   const levelText = level == null ? '–' : (total ? `${level} / ${total}` : String(level));
   const rows = [['Тип', TYPES[u.type] || unitLabel(u)], ['Стаи', u.rooms ?? '–'], ['Площ', u.area ? `${u.area} м²` : '–'], ['Етаж', levelText]];
   return html`<div class="side apt-side">

@@ -11,6 +11,7 @@
   --tx2:#9A9C94;
   --ac:#D4FF3F;
   --acfill:#D4FF3F;
+  --sold:#c98b7b;
   --ontx:#1B1D1A;
   --grid:rgba(168,170,163,.35);
   --mono:"JetBrains Mono",ui-monospace,monospace;
@@ -266,8 +267,8 @@ footer a:hover{color:var(--ac)}
 .about-text b, .about-text strong { font-weight: 700; }
 .about-text i, .about-text em { font-style: italic; }
 .stats .st { margin-top: 0; }
-.st.x { color: #c98b7b; }
-.st.x::before { background: #c98b7b; border-color: #c98b7b; }
+.st.x { color: var(--sold); }
+.st.x::before { background: var(--sold); border-color: var(--sold); }
 
 .viewer { display: grid; gap: 20px; align-items: start; margin-top: 8px; overflow-anchor: none; }
 .viewer > .side { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
@@ -296,17 +297,19 @@ footer a:hover{color:var(--ac)}
 .stage.is-crop canvas { display: block; max-width: none; }
 
 .poly { fill: color-mix(in srgb, var(--acfill) 2%, transparent); stroke-width: 1.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+.poly.free { stroke: var(--ac); }
 .poly:focus-visible { fill: color-mix(in srgb, var(--acfill) 42%, transparent); }
 .poly.sel { fill: color-mix(in srgb, var(--acfill) 58%, transparent); }
-.poly.busy { fill: color-mix(in srgb, #c98b7b 2%, transparent); stroke: #c98b7b; }
-.poly.busy:focus-visible, .poly.busy.sel { fill: color-mix(in srgb, #c98b7b 46%, transparent); }
+.poly.busy { fill: color-mix(in srgb, var(--sold) 2%, transparent); stroke: var(--sold); }
+.poly.busy:focus-visible, .poly.busy.sel { fill: color-mix(in srgb, var(--sold) 46%, transparent); }
 @media (hover: hover) and (pointer: fine) {
   .poly.on, .poly:hover { fill: color-mix(in srgb, var(--acfill) 20%, transparent); }
-  .poly.busy.on, .poly.busy:hover { fill: color-mix(in srgb, #c98b7b 20%, transparent); }
+  .poly.busy.on, .poly.busy:hover { fill: color-mix(in srgb, var(--sold) 20%, transparent); }
   .urow:hover, .urow.on { border-color: var(--ac); }
 }
 
 .tag { position: absolute; z-index: 1; transform: translate(-50%, -50%); max-width: 46%; padding: 2px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; background: var(--acfill); color: var(--ontx); font: 500 11px var(--mono); }
+.tag.busy { background: var(--sold); }
 
 .urow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 16px; border: 1px solid var(--line); background: var(--surf); color: inherit; text-align: left; cursor: pointer; }
 .urow b { font-weight: 600; }
