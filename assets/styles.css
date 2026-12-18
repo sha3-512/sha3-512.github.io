@@ -336,7 +336,11 @@ footer a:hover{color:var(--ac)}
 .floor-nav .btn { flex: 1; justify-content: center; min-width: 0; }
 .apt-side { align-items: stretch; }
 .apt-id { display: flex; align-items: center; gap: 18px; }
+.apt-id h3 .ok { color: var(--ac); }
+.apt-id h3 .sold { color: var(--sold); }
 .apt-id .hrt { width: 36px; height: 36px; border: 0; border-radius: 6px; }
+.apt-id .hrt.sold { color: var(--sold); }
+.apt-id .hrt.sold[aria-pressed=true] { background: var(--sold); color: var(--ontx); }
 .kv { display: grid; grid-template-columns: 1fr 1fr; }
 .kv div { padding: 10px 12px; border: 1px solid var(--line); margin: 0 -1px -1px 0; background: var(--surf); }
 .kv small { display: block; color: var(--tx2); font: 400 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }

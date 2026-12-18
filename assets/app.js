@@ -851,9 +851,7 @@ const Crop = ({ file, unit }) => {
       ctx.restore();
       path();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = unit.status === FREE
-        ? (getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#D4FF3F')
-        : (getComputedStyle(document.documentElement).getPropertyValue('--sold').trim() || '#c98b7b');
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
       ctx.stroke();
       applyRoom(z, stage, z.sig.value.s);
     };
@@ -917,7 +915,7 @@ const AptSide = () => {
   const rows = [['Тип', TYPES[u.type] || unitLabel(u)], ['Стаи', u.rooms ?? '–'], ['Площ', u.area ? `${u.area} м²` : '–'], ['Етаж', levelText]];
   return html`<div class="side apt-side">
     <div class="side-h">
-      <div class="apt-id"><h3>${unitIndex(u)}${fl?.ent ? ` · ${fl.ent}` : ''}</h3><button class="hrt" type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
+      <div class="apt-id"><h3><span class=${u.status === FREE ? 'ok' : 'sold'}>${unitIndex(u)}${fl?.ent ? ` · ${fl.ent}` : ''}</span></h3><button class=${'hrt' + (u.status === FREE ? '' : ' sold')} type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
       <button class="btn o" type="button" onClick=${() => open(e.file)}>← ${floorName(fl?.floor ?? u.floor)}</button>
     </div>
     <span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span>
