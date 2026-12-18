@@ -118,7 +118,6 @@ const faceDx = signal(0);
 const faceDrag = signal(false);
 const idleDx = signal(0);
 const idleDrag = signal(false);
-const toast = signal('');
 const facadeIx = signal(0);
 const facades = computed(() => {
   const d = D.value; if (!d) return [];
@@ -196,7 +195,6 @@ const stepFacade = (dir) => {
   route.value = next;
 };
 const normHash = (s) => { try { return decodeURIComponent(s || '').trim().toLocaleLowerCase('bg'); } catch { return ''; } };
-const hashOf = (u) => '#' + encodeURIComponent(u.identifier || u.id);
 const byHash = (raw) => {
   const all = allUnits.value;
   if (all[raw]) return all[raw];
@@ -309,29 +307,9 @@ const stepUnit = (dir) => {
   pick(us[(i + dir + us.length) % us.length].id);
 };
 const onRoute = () => { route.value = location.hash.replace(/^#/, ''); applyRoute(); };
-const say = (t) => { toast.value = t; setTimeout(() => (toast.value = ''), 2200); };
-const share = async (u) => {
-  const url = `${location.origin}/${slug}${hashOf(u)}`;
-  try { if (navigator.share) return await navigator.share({ title: D.value.title, url }); await navigator.clipboard.writeText(url); say('Връзката е копирана'); } catch {}
-};
 const onKey = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } };
 const clickPoly = (fn) => (e) => { hov.value = ''; fn(); e.currentTarget.blur(); };
 const pointHover = (id) => (e) => { if (e.pointerType === 'touch') return; hov.value = id; };
-const swipeDown = (e) => {
-  if (e.button > 0 || e.target.closest('button, a, .is-crop')) return;
-  e.currentTarget._swipe = { x: e.clientX, y: e.clientY };
-  if (e.target.closest('img')) e.preventDefault();
-  e.currentTarget.setPointerCapture?.(e.pointerId);
-};
-const swipeUp = (onStep) => (e) => {
-  const start = e.currentTarget._swipe;
-  e.currentTarget._swipe = null;
-  if (!start) return;
-  const dx = e.clientX - start.x, dy = e.clientY - start.y;
-  if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-  e.currentTarget._swiped = 1;
-  onStep(dx < 0 ? 1 : -1);
-};
 
 const slideEase = 'transform .55s cubic-bezier(.22,.8,.3,1)';
 const clampN = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -451,7 +429,7 @@ export const Nav = () => html`
     <a class="logo" href="/" aria-label="novasgrada.bg">novasgrada<i></i></a>
     <div class="nav-r">
       <div id="menu" class=${'links' + (menuOpen.value ? ' open' : '')} onClick=${() => (menuOpen.value = false)}>
-        ${buildingPage && html`<button type="button" aria-current=${!planOn.value ? 'page' : undefined} onClick=${showBuilding}>Сградата</button>
+        ${buildingPage && html`<button type="button" aria-current=${!planOn.value ? 'page' : undefined} onClick=${showBuilding}>Сграда</button>
         <button type="button" aria-current=${planOn.value ? 'page' : undefined} onClick=${showPlan}>Разпределение</button>`}
         <a href="/#search">Търсене</a><a href="/#map">Карта</a><a href="/builders">За строители</a></div>
       <button class="ib" aria-label=${`Любими: ${favs.value.length}`} onClick=${() => { panel.value = 'favs'; menuOpen.value = false; }}>♡ ${favs.value.length}</button>
@@ -810,20 +788,6 @@ const Plan = () => {
 };
 
 /* building */
-const Row = (k, v) => v == null || v === '' ? null : html`<div><dt>${k}</dt><dd>${v}</dd></div>`;
-const UnitCard = ({ u }) => {
-  const key = `${slug}#${u.identifier}`, on = favs.value.includes(key);
-  const bits = [unitLabel(u), u.area && `${u.area} м²`, u.floor != null && `ет. ${u.floor}`].filter(Boolean);
-  return html`<div class="ucard" aria-live="polite">
-    <p class="ucard-meta"><span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span>${bits.map((b) => html`<span>${b}</span>`)}</p>
-    <div class="acts">
-      <button class="btn o" aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥ В любими' : '♡ Запази'}</button>
-      <button class="btn o" onClick=${() => share(u)}>Сподели</button>
-      ${D.value.phone && html`<a class="btn" href=${'tel:' + D.value.phone.replace(/\s/g, '')}>Обади се</a>`}
-    </div>
-  </div>`;
-};
-
 const Crop = ({ file, unit }) => {
   const z = zget('crop:' + unit.id);
   const { s, x, y } = z.sig.value;
@@ -845,8 +809,16 @@ const Crop = ({ file, unit }) => {
       const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
       const box = stage.getBoundingClientRect();
       const frameH = box.height > 80 ? box.height : innerHeight * 0.62;
-      const cssH = frameH;
-      const cssW = cssH * (w / h);
+      const frameW = box.width > 80 ? box.width : frameH * (w / h);
+      const gap = 8;
+      const fit = Math.min((frameW - gap * 2) / w, (frameH - gap * 2) / h);
+      const cssW = w * fit;
+      const cssH = h * fit;
+      // const zoom = stage.closest('.aptzoom');
+      // if (zoom && cssH + gap * 2 < frameH - 1) {
+      //   zoom.style.aspectRatio = 'auto';
+      //   zoom.style.height = `${Math.ceil(cssH + gap * 2)}px`;
+      // }
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
@@ -877,28 +849,6 @@ const Crop = ({ file, unit }) => {
   return html`<div class="stage is-crop" ref=${(el) => { if (el) applyRoom(z, el, s); }} style=${`touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {}, dbl: true })}>
     <div class="zin" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
       <canvas class="crop-view" ref=${draw} aria-label=${`План на ${unit.identifier}`} />
-    </div>
-  </div>`;
-};
-
-const UnitOverlay = () => {
-  const e = allUnits.value[sel.value];
-  if (!e) return null;
-  const us = (D.value.shapes[e.file]?.polygons || []).filter((u) => u.kind === 'unit');
-  const i = Math.max(0, us.findIndex((u) => u.id === e.u.id));
-  const fl = floors.value.find((f) => f.file === e.file);
-  return html`<div class="uview" role="dialog" aria-modal="true" aria-label=${`План на ${e.u.identifier}`} onPointerDown=${swipeDown} onPointerUp=${swipeUp(stepUnit)}>
-    <div class="uview-bar">
-      <div><b>${unitIndex(e.u)}</b><div class="meta">${floorName(fl?.floor)}${fl?.ent ? ' · ' + fl.ent : ''} · ${i + 1} / ${us.length}</div></div>
-      <div class="uview-nav">
-        ${us.length > 1 && html`<button class="ib" type="button" aria-label="Предишен" onClick=${() => stepUnit(-1)}>←</button>
-        <button class="ib" type="button" aria-label="Следващ" onClick=${() => stepUnit(1)}>→</button>`}
-        <button class="ib" type="button" aria-label="Затвори" onClick=${closeUnit}>✕</button>
-      </div>
-    </div>
-    <div class="uview-body">
-      <${Crop} key=${e.u.id} file=${e.file} unit=${e.u} />
-      <${UnitCard} u=${e.u} />
     </div>
   </div>`;
 };
@@ -1009,7 +959,7 @@ const Contacts = () => {
   const d = D.value;
   const items = [['Строител', d.builder], ['Адрес на сградата', [d.city, d.address].filter(Boolean).join(', ')], ['Офис на строителя', d.office], ['Телефон', d.phone && html`<a href=${'tel:' + d.phone.replace(/\s/g, '')}>${d.phone}</a>`], ['Имейл', d.email && html`<a href=${'mailto:' + d.email}>${d.email}</a>`]];
   return html`<section class="dark"><${Label} n="04" t="Контакти" /><h2>Свържи се със строителя</h2>
-    <dl class="contacts">${items.map(([k, v]) => Row(k, v))}</dl></section>`;
+    <dl class="contacts">${items.map(([k, v]) => v == null || v === '' ? null : html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></section>`;
 };
 
 /* building */
@@ -1020,7 +970,6 @@ const BuildingPage = () => {
   if (!D.value) return html`<section><p class="meta">Зареждане…</p></section>`;
   const d = D.value;
   const plan = planOn.value;
-  const toastEl = toast.value && html`<div class="toast" role="status">${toast.value}</div>`;
   if (!plan) return html`
     <section class="bhead">
       <${Label} t=${`novasgrada.bg/${slug}`} />
@@ -1029,8 +978,7 @@ const BuildingPage = () => {
       <div class="stats"><span class="st">${stats.value.free} свободни</span><span class="meta">от ${stats.value.total} обекта</span></div>
       <${About} source=${d.about} />
     </section>
-    <${Distribution} /><${Gallery} /><${Contacts} />
-    ${toastEl}`;
+    <${Distribution} /><${Gallery} /><${Contacts} />`;
   const step = sel.value ? 'Апартамент' : !view.value ? 'Фасада' : 'План на етажа';
   return html`
     <section id="explorer" class="expl">
@@ -1039,8 +987,7 @@ const BuildingPage = () => {
         ${sel.value ? html`<${AptMain} />` : !view.value ? html`<${Facade} />` : html`<${Plan} />`}
         ${sel.value ? html`<${AptSide} />` : html`<${Side} />`}
       </div>
-    </section>
-    ${toastEl}`;
+    </section>`;
 };
 
 export const renderBuilding = (root) => {

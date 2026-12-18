@@ -346,9 +346,9 @@ footer a:hover{color:var(--ac)}
 .lb .uview-bar { background: var(--bg); touch-action: manipulation; }
 .lbstage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; }
 .lbtrack { position: absolute; inset: 0; display: flex; }
-.lbslide { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: center; }
-.lbimg { transform-origin: 50% 50%; }
-.lbimg img { display: block; max-width: min(1100px, 100%); max-height: calc(100dvh - 76px); width: auto; height: auto; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.lbslide { flex: 0 0 100%; min-width: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.lbimg { width: max-content; max-width: min(100%, 1100px); min-width: 0; transform-origin: 50% 50%; }
+.lbimg img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 76px); object-fit: contain; user-select: none; -webkit-user-drag: none; }
 body:has(.lb) { overflow: hidden; }
 
 .contacts { display: grid; margin: 28px 0 0; max-width: 640px; }
@@ -356,8 +356,6 @@ body:has(.lb) { overflow: hidden; }
 .contacts dt { color: var(--tx2); font: 400 12px var(--mono); }
 .contacts dd { margin: 0; font-size: 18px; }
 .contacts a:hover { color: var(--ac); }
-
-.toast { position: fixed; left: 50%; bottom: 20px; z-index: 60; transform: translateX(-50%); margin: 0; padding: 10px 16px; background: var(--acfill); color: var(--ontx); font: 500 13px var(--mono); }
 
 .uview { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--bg); color: var(--tx); }
 .uview-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 12px 8px 20px; border-bottom: 1px solid var(--line); background: var(--bg); }
