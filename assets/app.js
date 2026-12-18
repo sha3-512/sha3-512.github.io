@@ -846,10 +846,9 @@ const Crop = ({ file, unit }) => {
       const y1 = Math.min(nh, Math.max(...poly.map((p) => p.y)) + pad);
       const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
       const box = stage.getBoundingClientRect();
-      const maxW = Math.min(w * 3, Math.max(280, (box.width || 680) - 32));
-      const maxH = Math.min(h * 3, Math.max(240, (box.height > 80 ? box.height : innerHeight * 0.46) - 32));
-      let cssW = maxW, cssH = cssW * (h / w);
-      if (cssH > maxH) { cssH = maxH; cssW = cssH * (w / h); }
+      const frameH = box.height > 80 ? box.height : innerHeight * 0.62;
+      const cssH = frameH;
+      const cssW = cssH * (w / h);
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
@@ -926,7 +925,7 @@ const Side = () => {
   const next = at >= 0 && at < list.length - 1 ? list[at + 1] : null;
   const us = (D.value.shapes[view.value]?.polygons || []).filter((u) => u.kind === 'unit');
   return html`<div class="side">
-    <div class="side-h"><h3>${floorName(fl?.floor)}${fl?.ent ? ' · ' + fl.ent : ''}</h3><button class="btn o" type="button" onClick=${() => open('')}>Към фасадата</button></div>
+    <div class="side-h"><h3>${floorName(fl?.floor)}${fl?.ent ? ' · ' + fl.ent : ''}</h3><button class="btn o" type="button" onClick=${() => open('')}>← Към фасадата</button></div>
     <p class="meta">${fl ? `${fl.free} свободни от ${us.length}` : 'Избери обект от плана.'}</p>
     <div class="side-list">${us.map((u) => html`<button class=${'urow' + (sel.value === u.id ? ' on' : '')} onClick=${() => pick(u.id)}>
       <span><b>${unitIndex(u)}</b> <span class="meta"> · ${unitLabel(u)}${u.area ? ' · ' + u.area + ' м²' : ''}</span></span><span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span></button>`)}</div>
@@ -957,8 +956,10 @@ const AptSide = () => {
   const levelText = level == null ? '–' : (total ? `${level} / ${total}` : String(level));
   const rows = [['Тип', TYPES[u.type] || unitLabel(u)], ['Стаи', u.rooms ?? '–'], ['Площ', u.area ? `${u.area} м²` : '–'], ['Етаж', levelText], ...(fl?.ent ? [['Вход', fl.ent]] : [])];
   return html`<div class="side apt-side">
-    <button class="btn o" type="button" onClick=${() => open(e.file)}>← ${floorName(fl?.floor ?? u.floor)}</button>
-    <div class="apt-id"><h3>${unitIndex(u)}</h3><button class="hrt" type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
+    <div class="side-h">
+      <div class="apt-id"><h3>${unitIndex(u)}</h3><button class="hrt" type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
+      <button class="btn o" type="button" onClick=${() => open(e.file)}>← ${floorName(fl?.floor ?? u.floor)}</button>
+    </div>
     <span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span>
     <div class="kv">${rows.map(([k, v]) => html`<div key=${k}><small>${k}</small><b>${v}</b></div>`)}</div>
     ${us.length > 1 && html`<div class="sibs">${us.filter((x) => x.id !== u.id).map((x) => html`<button class="btn o" type="button" key=${x.id} onClick=${() => pick(x.id)}>${unitIndex(x)}</button>`)}</div>`}
