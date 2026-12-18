@@ -769,7 +769,7 @@ const Facade = () => {
   const z = zget('facade');
   const { s, x, y } = z.sig.value;
   const ar = ratios.value[files[i]] || 1.6;
-  return html`<div class="zoom" style=${`--ar:${ar};touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: faceDx, drag: faceDrag, canSwipe: () => files.length > 1, onCommit: stepFacade })}>
+  return html`<div class="zoom" style=${`--ar:${ar};touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: faceDx, drag: faceDrag, canSwipe: () => false, onCommit: () => {} })}>
     <div class="ftrack" style=${trackStyle(i, faceDx.value, faceDrag.value)}>
       ${files.map((ff, k) => {
         const list = floorsOf(ff);
@@ -966,13 +966,22 @@ const AptSide = () => {
 };
 
 /* building */
+const Distribution = () => html`<section class="dark">
+  <${Label} n="02" t="Разпределение" />
+  <h2>Фасада, етажи и апартаменти.</h2>
+  <p class="lead">Интерактивна фасада, етажно разпределение и статус на обектите.</p>
+  <br />
+  <button class="btn" type="button" onClick=${showPlan}>Виж разпределението →</button>
+</section>`;
+
+/* building */
 const Gallery = () => {
   const g = D.value.photos.filter((p) => p.group === 'gallery');
   if (!g.length) return null;
   const i = lb.value;
   const z = zget('lb');
   const { s, x, y } = z.sig.value;
-  return html`<section><${Label} n="02" t="Галерия" /><h2>Снимки</h2>
+  return html`<section><${Label} n="03" t="Галерия" /><h2>Снимки</h2>
     <div class="gal">${g.map((p, k) => html`<button onClick=${() => { lb.value = k; resetZ('lb'); }} aria-label=${`Снимка ${k + 1}`}><img src=${img(p.file)} loading="lazy" alt="" onError=${(e) => (e.target.parentNode.hidden = true)} /></button>`)}</div>
     ${i >= 0 && html`<div class="lb" role="dialog" aria-modal="true" aria-label="Галерия">
       <div class="uview-bar">
@@ -1001,7 +1010,7 @@ const Gallery = () => {
 const Contacts = () => {
   const d = D.value;
   const items = [['Строител', d.builder], ['Адрес на сградата', [d.city, d.address].filter(Boolean).join(', ')], ['Офис на строителя', d.office], ['Телефон', d.phone && html`<a href=${'tel:' + d.phone.replace(/\s/g, '')}>${d.phone}</a>`], ['Имейл', d.email && html`<a href=${'mailto:' + d.email}>${d.email}</a>`]];
-  return html`<section class="dark"><${Label} n="03" t="Контакти" /><h2>Свържи се със строителя</h2>
+  return html`<section class="dark"><${Label} n="04" t="Контакти" /><h2>Свържи се със строителя</h2>
     <dl class="contacts">${items.map(([k, v]) => Row(k, v))}</dl></section>`;
 };
 
@@ -1022,7 +1031,7 @@ const BuildingPage = () => {
       <div class="stats"><span class="st">${stats.value.free} свободни</span><span class="meta">от ${stats.value.total} обекта</span></div>
       <${About} source=${d.about} />
     </section>
-    <${Gallery} /><${Contacts} />
+    <${Distribution} /><${Gallery} /><${Contacts} />
     ${toastEl}`;
   const step = sel.value ? 'Апартамент' : !view.value ? 'Фасада' : 'План на етажа';
   return html`

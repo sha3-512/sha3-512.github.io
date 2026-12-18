@@ -280,6 +280,7 @@ footer a:hover{color:var(--ac)}
 .viewer > .zoom { position: relative; width: 100%; overflow: hidden; overflow-anchor: none; touch-action: pan-y; user-select: none; box-sizing: border-box; aspect-ratio: var(--ar, 1.6); background: var(--surf); border: 1px solid var(--line); }
 .zc { position: absolute; right: 8px; bottom: 8px; z-index: 5; display: flex; gap: 6px; }
 .zc .ib { width: 40px; min-width: 40px; height: 40px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
+@media (max-width: 759px) { .zc { display: none; } }
 .ftrack { position: absolute; inset: 0; display: flex; }
 .fslide { flex: 0 0 100%; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .fslide:not(.on) { pointer-events: none; }
