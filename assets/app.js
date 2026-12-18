@@ -807,18 +807,29 @@ const Crop = ({ file, unit }) => {
       const x1 = Math.min(nw, Math.max(...poly.map((p) => p.x)) + pad);
       const y1 = Math.min(nh, Math.max(...poly.map((p) => p.y)) + pad);
       const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+      const zoom = stage.closest('.aptzoom');
+      if (zoom) {
+        zoom.style.aspectRatio = '';
+        zoom.style.height = '';
+      }
       const box = stage.getBoundingClientRect();
       const frameH = box.height > 80 ? box.height : innerHeight * 0.62;
-      const frameW = box.width > 80 ? box.width : frameH * (w / h);
-      const gap = 8;
-      const fit = Math.min((frameW - gap * 2) / w, (frameH - gap * 2) / h);
-      const cssW = w * fit;
-      const cssH = h * fit;
-      // const zoom = stage.closest('.aptzoom');
-      // if (zoom && cssH + gap * 2 < frameH - 1) {
-      //   zoom.style.aspectRatio = 'auto';
-      //   zoom.style.height = `${Math.ceil(cssH + gap * 2)}px`;
-      // }
+      const desktop = matchMedia('(min-width: 760px)').matches;
+      let cssW, cssH;
+      if (desktop) {
+        const frameW = box.width > 80 ? box.width : frameH * (w / h);
+        const gap = 8;
+        const fit = Math.min((frameW - gap * 2) / w, (frameH - gap * 2) / h);
+        cssW = w * fit;
+        cssH = h * fit;
+        if (zoom && w > h && cssH + gap * 2 < frameH - 1) { // limit stretching if width is greater than height
+          zoom.style.aspectRatio = 'auto';
+          zoom.style.height = `${Math.ceil(cssH + gap * 2)}px`;
+        }
+      } else { // mobile
+        cssH = frameH;
+        cssW = cssH * (w / h);
+      }
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);

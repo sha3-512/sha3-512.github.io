@@ -180,7 +180,7 @@ footer a:hover{color:var(--ac)}
   .hero:has(> svg) > svg{grid-column:2;grid-row:1 / span 2;width:100%;height:auto}
   .cards{grid-template-columns:repeat(3,1fr)}.ben{grid-template-columns:repeat(4,1fr)}
   .steps{grid-template-columns:repeat(3,1fr);gap:32px}.step{flex-direction:column;gap:8px}
-  .mapbox{grid-template-columns:1.2fr 1fr;align-items:stretch}.two{grid-template-columns:320px 1fr;gap:48px}
+  .mapbox,.two{grid-template-columns:1.2fr 1fr;align-items:stretch;gap:20px}
   .mapbox .side-slot{contain:size;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
   .mapbox .side-slot::-webkit-scrollbar{width:6px}
   .mapbox .side-slot::-webkit-scrollbar-button{display:none;width:0;height:0}
