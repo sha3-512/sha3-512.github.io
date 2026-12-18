@@ -51,7 +51,7 @@ nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-con
 .ib{min-width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:none;font:500 18px var(--mono);cursor:pointer}
 .ib:disabled{opacity:.35;cursor:default}
 
-section{position:relative;padding:56px 20px;border-bottom:1px solid var(--line)}
+section{position:relative;border-bottom:1px solid var(--line)}
 .lbl{display:flex;align-items:center;gap:12px;margin-bottom:20px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx2)}
 .lbl::after{content:"";flex:1;max-width:120px;height:1px;background:var(--line)}
 
@@ -92,7 +92,7 @@ a.card:hover{transform:translateY(-4px);border-color:var(--ac)}
 .card svg{display:block;width:100%;height:90px;margin-bottom:12px}
 .card h3{font-size:19px;margin-bottom:4px}.card p{margin:8px 0 0;color:var(--tx2);font-size:15px}
 .card.ghost{border-style:dashed;background:none}
-.st{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;font-weight:500;color:var(--ac)}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--ac)}
 .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acfill);border:1px solid var(--ac)}
 
 .steps{list-style:none;margin:28px 0 0;padding:0;display:grid}
@@ -173,7 +173,8 @@ footer a:hover{color:var(--ac)}
   .sheet{position:static;transform:none;visibility:visible;z-index:auto;max-height:none;overflow:visible;padding:0;border:0;background:none}
   .drawer{left:auto;top:0;width:420px;max-height:none;border-top:0;border-left:1px solid var(--ac);transform:translateX(100%)}
   nav{height:72px;padding:0 48px}
-  section{padding:112px 48px}footer{grid-template-columns:1fr auto;padding:48px}
+  section{padding:56px 48px}
+  footer{grid-template-columns:1fr auto;padding:48px}
   .hero{grid-template-columns:1fr 1.05fr;align-items:center;gap:48px}
   .hero:has(> svg){grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);column-gap:48px;row-gap:20px}
   .hero:has(> svg) > svg{grid-column:2;grid-row:1 / span 2;width:100%;height:auto}
@@ -269,7 +270,7 @@ footer a:hover{color:var(--ac)}
 .st.x::before { background: #c98b7b; border-color: #c98b7b; }
 
 .viewer { display: grid; gap: 20px; align-items: start; margin-top: 8px; overflow-anchor: none; }
-.viewer > .side { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.viewer > .side { display: flex; flex-direction: column; gap: 18px; min-height: 0; }
 .side-list { display: flex; flex-direction: column; gap: 8px; }
 .viewer > .side > .btn { justify-self: start; text-decoration: none; }
 .poly:focus, .poly:focus-visible, .urow:focus, .urow:focus-visible { outline: none; }
@@ -294,14 +295,14 @@ footer a:hover{color:var(--ac)}
 .stage.is-crop .zin, .stage.is-crop canvas { touch-action: inherit; }
 .stage.is-crop canvas { display: block; max-width: none; }
 
-.poly { fill: color-mix(in srgb, var(--acfill) 16%, transparent); stroke-width: 1.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+.poly { fill: color-mix(in srgb, var(--acfill) 2%, transparent); stroke-width: 1.6; vector-effect: non-scaling-stroke; cursor: pointer; }
 .poly:focus-visible { fill: color-mix(in srgb, var(--acfill) 42%, transparent); }
 .poly.sel { fill: color-mix(in srgb, var(--acfill) 58%, transparent); }
-.poly.busy { fill: color-mix(in srgb, #c98b7b 22%, transparent); stroke: #c98b7b; }
+.poly.busy { fill: color-mix(in srgb, #c98b7b 2%, transparent); stroke: #c98b7b; }
 .poly.busy:focus-visible, .poly.busy.sel { fill: color-mix(in srgb, #c98b7b 46%, transparent); }
 @media (hover: hover) and (pointer: fine) {
-  .poly.on, .poly:hover { fill: color-mix(in srgb, var(--acfill) 42%, transparent); }
-  .poly.busy.on, .poly.busy:hover { fill: color-mix(in srgb, #c98b7b 46%, transparent); }
+  .poly.on, .poly:hover { fill: color-mix(in srgb, var(--acfill) 20%, transparent); }
+  .poly.busy.on, .poly.busy:hover { fill: color-mix(in srgb, #c98b7b 20%, transparent); }
   .urow:hover, .urow.on { border-color: var(--ac); }
 }
 
@@ -309,7 +310,7 @@ footer a:hover{color:var(--ac)}
 
 .urow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 16px; border: 1px solid var(--line); background: var(--surf); color: inherit; text-align: left; cursor: pointer; }
 .urow b { font-weight: 600; }
-.urow .st { margin-top: 0; flex: none; }
+.urow .st { margin-top: 0; margin-bottom: 0; flex: none; }
 
 .ucard { padding: 10px 12px; border: 1px solid var(--ac); background: var(--surf); }
 .ucard-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 0; color: var(--tx); font: 500 13px var(--mono); }

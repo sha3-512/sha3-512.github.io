@@ -79,7 +79,7 @@ const total = computed(() => results.value.reduce((n, r) => n + r.us.length, 0))
 const OFFER = [
   ['Интерактивна фасада', 'Купувачът докосва етаж върху рендъра на сградата и отваря чертежа му.'],
   ['Чертежи на етажите', 'Всеки апартамент, паркомясто и мазе е очертано и може да се избере.'],
-  ['Статус на обектите', 'Свободен или зает – купувачът го вижда веднага, без да звъни.'],
+  ['Статус на обектите', 'Свободен или продаден – купувачът го вижда веднага, без да звъни.'],
   ['Собствен адрес', 'novasgrada.bg/име – кратък адрес, който се чете от банера.'],
   ['QR код за банера', 'Готов код, който отваря сградата директно от телефона.'],
   ['Галерия и контакти', 'Снимки, телефон, имейл и адрес на офиса на едно място.'],
@@ -101,7 +101,7 @@ const form = { name: signal(''), bld: signal(''), phone: signal('') };
 
 /* building */
 const aboutTags = new Set(['p', 'br', 'div', 'b', 'strong', 'i', 'em', 'ul', 'ol', 'li']);
-const FREE = 1; // status: 1 = свободен, всичко друго = зает
+const FREE = 1; // status: 1 = свободен, всичко друго = продаден
 const BUILDINGS_PATH = 'sgrada';
 const slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').replace(/\.html$/, '');
 const D = signal(null);    // данните на отворената сграда
@@ -183,7 +183,7 @@ const sanitizeAbout = (value) => {
   });
   return safe.replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ').trim() ? safe : '';
 };
-const statusOf = (u) => (u.status === FREE ? 'Свободен' : 'Зает');
+const statusOf = (u) => (u.status === FREE ? 'Свободен' : 'Продаден');
 const stepFacade = (dir) => {
   const n = facades.value.length;
   if (n < 2) return;
@@ -797,8 +797,9 @@ const Plan = () => {
       <div class="fslide on">
         <div class="zin" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
           <${Stage} file=${file} on=${true}>
-            ${us.map((u) => html`<polygon class=${'poly' + (u.status === FREE ? '' : ' busy') + (sel.value === u.id ? ' sel' : '')} points=${str(pts(file, u))}
-              tabindex="0" role="button" aria-label=${`${u.identifier}, ${statusOf(u)}`} onClick=${clickPoly(() => pick(u.id))} onKeyDown=${onKey(() => pick(u.id))} />`)}
+            ${us.map((u) => html`<polygon class=${'poly' + (u.status === FREE ? '' : ' busy') + (hov.value === u.id ? ' on' : '') + (sel.value === u.id ? ' sel' : '')} points=${str(pts(file, u))}
+              tabindex="0" role="button" aria-label=${`${u.identifier}, ${statusOf(u)}`} onClick=${clickPoly(() => pick(u.id))} onKeyDown=${onKey(() => pick(u.id))}
+              onPointerEnter=${pointHover(u.id)} onPointerLeave=${pointHover('')} />`)}
             ${us.map((u) => { const [tx, ty] = mid(pts(file, u)); return html`<span class="tag" style=${`left:${tx}%;top:${ty}%`}>${unitIndex(u)}</span>`; })}
           <//>
         </div>
@@ -912,7 +913,6 @@ const Side = () => {
         <button class="btn" type="button" aria-label="Предишна фасада" onClick=${() => stepFacade(-1)}>←</button>
         <button class="btn" type="button" aria-label="Следваща фасада" onClick=${() => stepFacade(1)}>→</button>
       </div></div>` : html`<h3>Избери етаж</h3>`}
-      <p class="meta">Докосни етаж от фасадата или го избери от списъка.</p>
       <div class="side-list">${list.map((f) => html`<button class=${'urow' + (hov.value === f.p.id ? ' on' : '')} onClick=${() => open(f.file)} onPointerEnter=${pointHover(f.p.id)} onPointerLeave=${pointHover('')}>
         <span><b>${floorName(f.floor)}</b>${f.ent ? html` <span class="meta">· ${f.ent}</span>` : ''}</span><span class="meta">${f.free} свободни от ${f.units.length}</span></button>`)}</div></div>`;
   }
@@ -924,8 +924,7 @@ const Side = () => {
   const us = (D.value.shapes[view.value]?.polygons || []).filter((u) => u.kind === 'unit');
   return html`<div class="side">
     <div class="side-h"><h3>${floorName(fl?.floor)}${fl?.ent ? ' · ' + fl.ent : ''}</h3><button class="btn o" type="button" onClick=${() => open('')}>← Към фасадата</button></div>
-    <p class="meta">${fl ? `${fl.free} свободни от ${us.length}` : 'Избери обект от плана.'}</p>
-    <div class="side-list">${us.map((u) => html`<button class=${'urow' + (sel.value === u.id ? ' on' : '')} onClick=${() => pick(u.id)}>
+    <div class="side-list">${us.map((u) => html`<button class=${'urow' + (hov.value === u.id || sel.value === u.id ? ' on' : '')} onClick=${() => pick(u.id)} onPointerEnter=${pointHover(u.id)} onPointerLeave=${pointHover('')}>
       <span><b>${unitIndex(u)}</b> <span class="meta"> · ${unitLabel(u)}${u.area ? ' · ' + u.area + ' м²' : ''}</span></span><span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span></button>`)}</div>
     <div class="floor-nav">
       <button class="btn o" type="button" disabled=${!prev} onClick=${() => prev && open(prev.file)}>${prev ? `← ${floorName(prev.floor)}` : '←'}</button>
@@ -952,10 +951,10 @@ const AptSide = () => {
   const level = u.floor ?? fl?.floor;
   const total = list.length || D.value?.floors;
   const levelText = level == null ? '–' : (total ? `${level} / ${total}` : String(level));
-  const rows = [['Тип', TYPES[u.type] || unitLabel(u)], ['Стаи', u.rooms ?? '–'], ['Площ', u.area ? `${u.area} м²` : '–'], ['Етаж', levelText], ...(fl?.ent ? [['Вход', fl.ent]] : [])];
+  const rows = [['Тип', TYPES[u.type] || unitLabel(u)], ['Стаи', u.rooms ?? '–'], ['Площ', u.area ? `${u.area} м²` : '–'], ['Етаж', levelText]];
   return html`<div class="side apt-side">
     <div class="side-h">
-      <div class="apt-id"><h3>${unitIndex(u)}</h3><button class="hrt" type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
+      <div class="apt-id"><h3>${unitIndex(u)}${fl?.ent ? ` · ${fl.ent}` : ''}</h3><button class="hrt" type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
       <button class="btn o" type="button" onClick=${() => open(e.file)}>← ${floorName(fl?.floor ?? u.floor)}</button>
     </div>
     <span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span>
