@@ -29,7 +29,7 @@
   color-scheme:light
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:72px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+html{scroll-behavior:smooth;scroll-padding-top:72px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;touch-action:pan-x pan-y}
 html::-webkit-scrollbar{width:6px;height:6px}
 html::-webkit-scrollbar-button{display:none;width:0;height:0}
 html::-webkit-scrollbar-thumb{background:var(--line)}
@@ -149,11 +149,7 @@ footer a:hover{color:var(--ac)}
 .links button[aria-current=page]{color:var(--ac)}
 .scrim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
 .scrim.on{opacity:1;visibility:visible;transition-delay:0s}
-.drawer,.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ac);transform:translateY(100%);visibility:hidden;transition:transform .3s cubic-bezier(.22,1,.36,1),visibility 0s .3s;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.drawer::-webkit-scrollbar,.sheet::-webkit-scrollbar{width:6px}
-.drawer::-webkit-scrollbar-button,.sheet::-webkit-scrollbar-button{display:none;width:0;height:0}
-.drawer::-webkit-scrollbar-thumb,.sheet::-webkit-scrollbar-thumb{background:var(--line)}
-.drawer::-webkit-scrollbar-track,.sheet::-webkit-scrollbar-track{background:transparent}
+.drawer,.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;max-height:85dvh;overflow:auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ac);transform:translateY(100%);visibility:hidden;transition:transform .3s cubic-bezier(.22,1,.36,1),visibility 0s .3s}
 .drawer.open,.sheet.open{transform:none;visibility:visible;transition-delay:0s}
 html:has(.drawer.open),body:has(.drawer.open){overflow:hidden}
 @media(max-width:759px){
@@ -162,7 +158,6 @@ html:has(.drawer.open),body:has(.drawer.open){overflow:hidden}
 .sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.sh-head h3{font-size:20px}
 .sh-foot{position:sticky;bottom:-20px;padding-top:12px;background:var(--bg)}.sh-foot .btn{width:100%;justify-content:center}
 .fbtns{display:flex;gap:8px;margin-top:20px}.fbtns .btn{flex:1;justify-content:center}
-.reset{margin-top:8px}
 .hits{display:none}
 .hits.open{display:block;position:fixed;inset:0;z-index:50;overflow:auto;background:var(--bg);padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
 .favs{list-style:none;margin:0;padding:0}.favs li{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
@@ -347,6 +342,7 @@ html:has(.drawer.open),body:has(.drawer.open){overflow:hidden}
 .apt-id h3 .ok { color: var(--ac); }
 .apt-id h3 .sold { color: var(--sold); }
 .apt-id .hrt { width: 36px; height: 36px; border: 0; border-radius: 6px; }
+.apt-id .hrt.ok { color: var(--ac); }
 .apt-id .hrt.sold { color: var(--sold); }
 .apt-id .hrt.sold[aria-pressed=true] { background: var(--sold); color: var(--ontx); }
 .kv { display: grid; grid-template-columns: 1fr 1fr; }

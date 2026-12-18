@@ -156,7 +156,6 @@ const unitIndex = (u) => { return `# ${u.identifier}` };
 
 const toggleCmp = (k) => { cmp.value = cmp.value.includes(k) ? cmp.value.filter((x) => x !== k) : cmp.value.length < 3 ? [...cmp.value, k] : cmp.value; };
 
-const resetFilters = () => { filters.city.value = ''; filters.type.value = 'all'; filters.rooms.value = 0; filters.min.value = 30; filters.max.value = 150; };
 const bx = ([lng, lat]) => [(lng - 22) * 48, (44.5 - lat) * 60];
 const mailto = () => {
   const body = `Име: ${form.name.value}\nСграда: ${form.bld.value}\nТелефон: ${form.phone.value}`;
@@ -363,6 +362,8 @@ const blockPinch = (el) => {
   el.addEventListener('gesturestart', (e) => e.preventDefault());
   el.addEventListener('gesturechange', (e) => e.preventDefault());
 };
+addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
+for (const type of ['gesturestart', 'gesturechange']) addEventListener(type, (e) => e.preventDefault(), { passive: false });
 const zoomProps = (z, { dx, drag, canSwipe, onCommit, dbl, stop, resist }) => ({
   onPointerDown: (e) => {
     if (stop) e.stopPropagation();
@@ -460,7 +461,7 @@ export const Footer = () => html`
           <button class="chip sm" aria-pressed=${cmp.value.includes(i.k)} onClick=${() => toggleCmp(i.k)}>Сравни</button>
           <button class="ib" aria-label="Премахни" onClick=${() => { toggleFav(i.k); cmp.value = cmp.value.filter((x) => x !== i.k); }}>✕</button></li>`)}</ul>
         ${pick.length > 1 ? html`<table class="cmp"><tbody>${rows.map(([l, fn]) => html`<tr><th scope="row">${l}</th>${pick.map((i) => html`<td>${fn(i.m)}</td>`)}</tr>`)}</tbody></table>`
-          : html`<p class="meta" style="margin-top:16px">Избери 2–3 обекта с „Сравни", за да ги видиш един до друг.</p>`}`}
+          : html`<p class="meta" style="margin-top:16px">Избери 2 или 3 обекта и ги сравни един до друг.</p>`}`}
     </aside>`;
   };
 
@@ -612,7 +613,6 @@ const Search = () => html`
             <input type="range" min="10" max="200" aria-label="Минимум м²" value=${filters.min.value} onInput=${(e) => (filters.min.value = Math.min(+e.target.value, filters.max.value))} />
             <input type="range" min="10" max="200" aria-label="Максимум м²" value=${filters.max.value} onInput=${(e) => (filters.max.value = Math.max(+e.target.value, filters.min.value))} />
           </div>
-          ${active.value > 0 && html`<button class="btn o reset" onClick=${resetFilters}>Изтрии филтрите</button>`}
         </div>
         <div class="sh-foot"><button class="btn" onClick=${() => (panel.value = 'results')}>Покажи ${total.value} ${total.value === 1 ? 'резултат' : 'резултата'}</button></div>
       </div>
@@ -915,7 +915,7 @@ const AptSide = () => {
   const rows = [['Тип', TYPES[u.type] || unitLabel(u)], ['Стаи', u.rooms ?? '–'], ['Площ', u.area ? `${u.area} м²` : '–'], ['Етаж', levelText]];
   return html`<div class="side apt-side">
     <div class="side-h">
-      <div class="apt-id"><h3><span class=${u.status === FREE ? 'ok' : 'sold'}>${unitIndex(u)}${fl?.ent ? ` · ${fl.ent}` : ''}</span></h3><button class=${'hrt' + (u.status === FREE ? '' : ' sold')} type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
+      <div class="apt-id"><h3><span class=${u.status === FREE ? 'ok' : 'sold'}>${unitIndex(u)}${fl?.ent ? ` · ${fl.ent}` : ''}</span></h3><button class=${'hrt' + (u.status === FREE ? ' ok' : ' sold')} type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFav(key, { b: D.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
       <button class="btn o" type="button" onClick=${() => open(e.file)}>← ${floorName(fl?.floor ?? u.floor)}</button>
     </div>
     <span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span>
