@@ -118,8 +118,6 @@ const faceDx = signal(0);
 const faceDrag = signal(false);
 const idleDx = signal(0);
 const idleDrag = signal(false);
-const cropDx = signal(0);
-const cropDrag = signal(false);
 const toast = signal('');
 const facadeIx = signal(0);
 const facades = computed(() => {
@@ -834,18 +832,6 @@ const Crop = ({ file, unit }) => {
   const draw = (canvas) => {
     if (!canvas || canvas._draw) return;
     canvas._draw = 1;
-    if (!canvas._watch) {
-      canvas._watch = 1;
-      const redraw = () => {
-        if (!canvas.isConnected) { removeEventListener('resize', redraw); return; }
-        const w = canvas.closest('.stage')?.clientWidth || 0;
-        if (w && w === canvas._boxW) return;
-        canvas._boxW = w;
-        canvas._draw = 0;
-        draw(canvas);
-      };
-      addEventListener('resize', redraw);
-    }
     const stage = canvas.closest('.stage');
     const image = new Image();
     image.onload = () => {
@@ -869,7 +855,6 @@ const Crop = ({ file, unit }) => {
       canvas.height = Math.round(cssH * dpr);
       canvas.style.width = `${cssW}px`;
       canvas.style.height = `${cssH}px`;
-      canvas._boxW = stage.clientWidth;
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
@@ -891,7 +876,7 @@ const Crop = ({ file, unit }) => {
     };
     image.src = img(file);
   };
-  return html`<div class="stage is-crop" style=${`touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: cropDx, drag: cropDrag, canSwipe: () => true, onCommit: stepUnit, dbl: true, stop: true })}>
+  return html`<div class="stage is-crop" style=${`touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {}, dbl: true })}>
     <div class="zin" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
       <canvas class="crop-view" style=${`touch-action:${s > 1 ? 'none' : 'pan-y'}`} ref=${draw} aria-label=${`План на ${unit.identifier}`} />
     </div>
