@@ -277,7 +277,7 @@ footer a:hover{color:var(--ac)}
 .stage { position: relative; overflow: hidden; background: var(--surf); border: 1px solid var(--line); }
 .stage img { display: block; width: 100%; height: auto; }
 .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.viewer > .zoom { position: relative; width: 100%; overflow: hidden; overflow-anchor: none; touch-action: pan-y; user-select: none; box-sizing: border-box; aspect-ratio: var(--ar, 1.6); background: var(--surf); border: 1px solid var(--line); }
+.viewer > .zoom { position: relative; width: 100%; overflow: hidden; overflow-anchor: none; touch-action: none; user-select: none; box-sizing: border-box; aspect-ratio: var(--ar, 1.6); background: var(--surf); border: 1px solid var(--line); }
 .zc { position: absolute; right: 8px; bottom: 8px; z-index: 5; display: flex; gap: 6px; }
 .zc .ib { width: 40px; min-width: 40px; height: 40px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
 @media (max-width: 759px) { .zc { display: none; } }
@@ -290,7 +290,7 @@ footer a:hover{color:var(--ac)}
 .stage.nofile { min-height: 240px; }
 .stage.nofile img { display: none; }
 .stage.nofile::after { content: "Няма снимка"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--tx2); font: 500 13px var(--mono); }
-.stage.is-crop { display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: pan-y; background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:32px 32px; }
+.stage.is-crop { display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:32px 32px; }
 .stage.is-crop .zin, .stage.is-crop canvas { touch-action: inherit; }
 .stage.is-crop canvas { display: block; max-width: none; }
 

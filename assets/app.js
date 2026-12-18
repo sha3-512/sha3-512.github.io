@@ -357,11 +357,23 @@ const zBox = (box) => {
   const cw = el?.offsetWidth || bw, ch = el?.offsetHeight || bh;
   return { bw, bh, cw, ch, sMin: clampN(Math.min(1, bw / cw, bh / ch), 0.2, 1) };
 };
+const panRoom = (box, s) => {
+  if (!box) return false;
+  const f = zBox(box);
+  return f.cw * s > f.bw + 1 || f.ch * s > f.bh + 1;
+};
+const applyRoom = (z, box, s) => {
+  const room = panRoom(box, s);
+  z.room = room;
+  if (box) { box.style.touchAction = room ? 'none' : 'pan-y'; blockPinch(box); }
+  return room;
+};
 const setZ = (z, s, x, y, box) => {
   const f = zBox(box);
   s = clampN(s, f.sMin, 5);
   const fitted = s <= f.sMin + 0.001;
   const mx = Math.max(0, (f.cw * s - f.bw) / 2), my = Math.max(0, (f.ch * s - f.bh) / 2);
+  applyRoom(z, box, s);
   z.sig.value = { s, x: fitted ? 0 : clampN(x, -mx, mx), y: fitted ? 0 : clampN(y, -my, my) };
 };
 const trackStyle = (i, dx, drag) => `transform:translateX(calc(${-i * 100}% + ${dx}px));transition:${drag || !motionOk() ? 'none' : slideEase}`;
@@ -381,17 +393,16 @@ const ZoomBtns = ({ z }) => {
 const blockPinch = (el) => {
   if (!el || el._pinch) return;
   el._pinch = 1;
-  const block = (e) => e.preventDefault();
-  el.addEventListener('touchmove', block, { passive: false });
-  el.addEventListener('gesturestart', block);
-  el.addEventListener('gesturechange', block);
+  el.addEventListener('touchmove', (e) => { if (el.style.touchAction === 'none') e.preventDefault(); }, { passive: false });
+  el.addEventListener('gesturestart', (e) => e.preventDefault());
+  el.addEventListener('gesturechange', (e) => e.preventDefault());
 };
 const zoomProps = (z, { dx, drag, canSwipe, onCommit, dbl, stop, resist }) => ({
   onPointerDown: (e) => {
     if (stop) e.stopPropagation();
     if (e.button > 0 || e.target.closest('button, a')) return;
     z.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (z.pts.size === 1) { z.pinched = false; z.moved = 0; }
+    if (z.pts.size === 1) { z.pinched = false; z.moved = 0; applyRoom(z, e.currentTarget, z.sig.value.s); }
     else { z.d0 = zdist(z.pts); z.s0 = z.sig.value.s; dx.value = 0; e.currentTarget.style.touchAction = 'none'; if (!drag.value) drag.value = true; }
   },
   onPointerMove: (e) => {
@@ -402,12 +413,9 @@ const zoomProps = (z, { dx, drag, canSwipe, onCommit, dbl, stop, resist }) => ({
     z.moved += Math.abs(mdx) + Math.abs(mdy);
     const box = e.currentTarget;
     if (z.pts.size === 2) { z.pinched = true; dx.value = 0; setZ(z, z.s0 * zdist(z.pts) / z.d0, v.x, v.y, box); return; }
+    if (panRoom(box, v.s)) { setZ(z, v.s, v.x + mdx, v.y + mdy, box); return; }
     if (z.pinched) return;
-    if (v.s > 1.001) {
-      if (z.moved <= 8) return;
-      if (!drag.value) drag.value = true;
-      setZ(z, v.s, v.x + mdx, v.y + mdy, box);
-    } else if (canSwipe() && z.moved > 8) {
+    if (canSwipe() && z.moved > 8) {
       if (!drag.value) drag.value = true;
       dx.value += mdx * (resist ? resist(mdx) : 1);
     }
@@ -417,7 +425,7 @@ const zoomProps = (z, { dx, drag, canSwipe, onCommit, dbl, stop, resist }) => ({
     z.pts.delete(e.pointerId);
     if (z.pts.size) return;
     if (drag.value) drag.value = false;
-    if (z.sig.value.s <= 1 && (e.currentTarget.classList.contains('zoom') || e.currentTarget.classList.contains('is-crop'))) e.currentTarget.style.touchAction = 'pan-y';
+    applyRoom(z, e.currentTarget, z.sig.value.s);
     const d = dx.value;
     dx.value = 0;
     if (!z.pinched && z.sig.value.s === 1 && canSwipe() && Math.abs(d) > e.currentTarget.clientWidth * .15) onCommit(d < 0 ? 1 : -1);
@@ -769,7 +777,7 @@ const Facade = () => {
   const z = zget('facade');
   const { s, x, y } = z.sig.value;
   const ar = ratios.value[files[i]] || 1.6;
-  return html`<div class="zoom" style=${`--ar:${ar};touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: faceDx, drag: faceDrag, canSwipe: () => false, onCommit: () => {} })}>
+  return html`<div class="zoom" ref=${(el) => { if (el) applyRoom(z, el, s); }} style=${`--ar:${ar};touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: faceDx, drag: faceDrag, canSwipe: () => false, onCommit: () => {} })}>
     <div class="ftrack" style=${trackStyle(i, faceDx.value, faceDrag.value)}>
       ${files.map((ff, k) => {
         const list = floorsOf(ff);
@@ -795,7 +803,7 @@ const Plan = () => {
   const z = zget('plan:' + file);
   const { s, x, y } = z.sig.value;
   const ar = ratios.value[file] || 1376 / 768;
-  return html`<div class="zoom" style=${`--ar:${ar};touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {} })}>
+  return html`<div class="zoom" ref=${(el) => { if (el) applyRoom(z, el, s); }} style=${`--ar:${ar};touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {} })}>
     <div class="ftrack">
       <div class="fslide on">
         <div class="zin" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
@@ -872,12 +880,13 @@ const Crop = ({ file, unit }) => {
       ctx.lineWidth = 2;
       ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--ac').trim() || '#D4FF3F';
       ctx.stroke();
+      applyRoom(z, stage, z.sig.value.s);
     };
     image.src = img(file);
   };
-  return html`<div class="stage is-crop" style=${`touch-action:${s > 1 ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {}, dbl: true })}>
+  return html`<div class="stage is-crop" ref=${(el) => { if (el) applyRoom(z, el, s); }} style=${`touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {}, dbl: true })}>
     <div class="zin" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
-      <canvas class="crop-view" style=${`touch-action:${s > 1 ? 'none' : 'pan-y'}`} ref=${draw} aria-label=${`План на ${unit.identifier}`} />
+      <canvas class="crop-view" ref=${draw} aria-label=${`План на ${unit.identifier}`} />
     </div>
   </div>`;
 };
