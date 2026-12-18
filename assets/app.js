@@ -231,6 +231,7 @@ const syncHash = (h, replace) => {
 const toTop = () => requestAnimationFrame(() => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 const applyRoute = () => {
   if (!D.value) return;
+  if (viewFs.value) closeFs();
   const r = parseRoute(route.value);
   hov.value = '';
   if (r.v === 'home') { view.value = ''; sel.value = ''; return; }
@@ -279,6 +280,7 @@ const showPlan = () => {
 const motionOk = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const open = (file) => {
   hov.value = '';
+  if (viewFs.value) closeFs();
   if (!file) { resetZ('facade'); view.value = ''; sel.value = ''; syncHash('facade-' + facadeIx.value); return; }
   resetZ('plan:' + file);
   facadeIx.value = facadeIndexFor(file);
@@ -288,6 +290,7 @@ const open = (file) => {
 };
 const closeUnit = () => open(view.value);
 const pick = (id) => {
+  if (viewFs.value) closeFs();
   const e = allUnits.value[id];
   if (!e) return;
   resetZ('crop:' + id);
@@ -342,7 +345,7 @@ const setZ = (z, s, x, y, box) => {
   z.sig.value = { s, x: fitted ? 0 : clampN(x, -mx, mx), y: fitted ? 0 : clampN(y, -my, my) };
 };
 const trackStyle = (i, dx, drag) => `transform:translateX(calc(${-i * 100}% + ${dx}px));transition:${drag || !motionOk() ? 'none' : slideEase}`;
-const ZoomBtns = ({ z }) => {
+const ZoomBtns = ({ z, onFull }) => {
   const go = (factor) => (e) => {
     e.stopPropagation();
     const box = e.currentTarget.closest('.zoom, .lbstage');
@@ -353,6 +356,7 @@ const ZoomBtns = ({ z }) => {
     <button class="ib" type="button" aria-label="Намали" onClick=${go(.7)}>−</button>
     <button class="ib" type="button" aria-label="Увеличи" onClick=${go(1.4)}>+</button>
     <button class="ib" type="button" aria-label="Нулирай" onClick=${go(0)}>⟲</button>
+    ${onFull ? html`<button class="ib fs" type="button" aria-label="Цял екран" onClick=${onFull}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>` : null}
   </div>`;
 };
 const blockPinch = (el) => {
@@ -402,6 +406,38 @@ const zoomProps = (z, { dx, drag, canSwipe, onCommit, dbl, stop, resist }) => ({
   onWheel: (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const v = z.sig.value; setZ(z, v.s * (e.deltaY < 0 ? 1.12 : .89), v.x, v.y, e.currentTarget); },
   ...(dbl ? { onDblClick: (e) => { const v = z.sig.value; const { sMin } = zBox(e.currentTarget); setZ(z, v.s > sMin + 0.02 ? sMin : 2.5, 0, 0, e.currentTarget); } } : {}),
 });
+const viewFs = signal('');
+const markZoom = (el) => {
+  if (!el || el.classList.contains('fs')) return;
+  const mobile = matchMedia('(max-width: 759px)').matches;
+  const img = el.querySelector('.fslide.on img');
+  const box = el.querySelector('.crop-view')?._box;
+  const ar = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 0;
+  const frameW = el.clientWidth > 80 ? el.clientWidth : innerWidth;
+  const frameH = el.clientHeight > 80 ? el.clientHeight : innerHeight * 0.62;
+  el.classList.toggle('cover', !!(mobile && ar && ar > frameW / frameH));
+  el.classList.toggle('tall', !!(mobile && (box ? box.h > box.w : ar && ar < 1)));
+};
+const sizeFs = (el) => {
+  const canvas = el?.querySelector('.crop-view');
+  if (!canvas?._box) return;
+  if (!el.classList.contains('fs')) {
+    canvas.style.width = `${canvas._box.w}px`;
+    canvas.style.height = `${canvas._box.h}px`;
+    return;
+  }
+  const ratio = canvas._box.w / canvas._box.h;
+  let width = innerWidth;
+  let height = width / ratio;
+  if (matchMedia('(min-width: 760px)').matches && height > innerHeight) {
+    height = innerHeight;
+    width = height * ratio;
+  }
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+};
+const openFs = (key) => { resetZ(key); viewFs.value = key; };
+const closeFs = () => { if (viewFs.value) resetZ(viewFs.value); viewFs.value = ''; };
 const noteRatio = (file, im) => {
   const r = im.naturalWidth / im.naturalHeight;
   if (!im.naturalWidth || ratios.value[file] === r) return;
@@ -734,7 +770,7 @@ const About = ({ source }) => {
 /* building */
 const Stage = ({ file, on, children }) => html`
   <div class=${'stage' + (on ? ' is-on' : '')} data-file=${file}>
-    <img src=${img(file)} alt="" draggable=${false} style=${ratios.value[file] ? `aspect-ratio:${ratios.value[file]}` : ''} onLoad=${(e) => { noteRatio(file, e.target); e.target.parentNode.classList.add('ok'); }} onError=${(e) => e.target.parentNode.classList.add('nofile')} />
+    <img src=${img(file)} alt="" draggable=${false} style=${ratios.value[file] ? `aspect-ratio:${ratios.value[file]}` : ''} onLoad=${(e) => { noteRatio(file, e.target); markZoom(e.target.closest('.zoom')); e.target.parentNode.classList.add('ok'); }} onError=${(e) => e.target.parentNode.classList.add('nofile')} />
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">${children[0]}</svg>${children[1]}
   </div>`;
 
@@ -744,7 +780,8 @@ const Facade = () => {
   const z = zget('facade');
   const { s, x, y } = z.sig.value;
   const ar = ratios.value[files[i]] || 1.6;
-  return html`<div class="zoom" ref=${(el) => { if (el) applyRoom(z, el, s); }} style=${`--ar:${ar};touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: faceDx, drag: faceDrag, canSwipe: () => false, onCommit: () => {} })}>
+  const fs = viewFs.value === 'facade';
+  return html`<div class=${'zoom' + (fs ? ' fs' : '')} ref=${(el) => { if (!el) return; applyRoom(z, el, s); markZoom(el); }} style=${`--ar:${ar};touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: faceDx, drag: faceDrag, canSwipe: () => false, onCommit: () => {} })}>
     <div class="ftrack" style=${trackStyle(i, faceDx.value, faceDrag.value)}>
       ${files.map((ff, k) => {
         const list = floorsOf(ff);
@@ -760,7 +797,8 @@ const Facade = () => {
         </div>`;
       })}
     </div>
-    <${ZoomBtns} z=${z} />
+    <${ZoomBtns} z=${z} onFull=${() => openFs('facade')} />
+    ${fs ? html`<${FsX} onClose=${closeFs} />` : null}
   </div>`;
 };
 
@@ -770,7 +808,8 @@ const Plan = () => {
   const z = zget('plan:' + file);
   const { s, x, y } = z.sig.value;
   const ar = ratios.value[file] || 1376 / 768;
-  return html`<div class="zoom" ref=${(el) => { if (el) applyRoom(z, el, s); }} style=${`--ar:${ar};touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {} })}>
+  const fs = viewFs.value === 'plan:' + file;
+  return html`<div class=${'zoom' + (fs ? ' fs' : '')} ref=${(el) => { if (!el) return; applyRoom(z, el, s); markZoom(el); }} style=${`--ar:${ar};touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomProps(z, { dx: idleDx, drag: idleDrag, canSwipe: () => false, onCommit: () => {} })}>
     <div class="ftrack">
       <div class="fslide on">
         <div class="zin" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
@@ -783,7 +822,8 @@ const Plan = () => {
         </div>
       </div>
     </div>
-    <${ZoomBtns} z=${z} />
+    <${ZoomBtns} z=${z} onFull=${() => openFs('plan:' + file)} />
+    ${fs ? html`<${FsX} onClose=${closeFs} />` : null}
   </div>`;
 };
 
@@ -826,15 +866,20 @@ const Crop = ({ file, unit }) => {
           zoom.style.aspectRatio = 'auto';
           zoom.style.height = `${Math.ceil(cssH + gap * 2)}px`;
         }
-      } else { // mobile
-        cssH = frameH;
-        cssW = cssH * (w / h);
+      } else { // mobile: wide plans fill the 62svh height and crop on the sides; taller plans fit inside the frame
+        const frameW = box.width > 80 ? box.width : innerWidth;
+        const fit = (w / h > frameW / frameH) ? frameH / h : Math.min(frameW / w, frameH / h);
+        cssW = w * fit;
+        cssH = h * fit;
       }
       const dpr = Math.min(2, devicePixelRatio || 1);
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
       canvas.style.width = `${cssW}px`;
       canvas.style.height = `${cssH}px`;
+      canvas._box = { w: cssW, h: cssH };
+      markZoom(zoom);
+      sizeFs(zoom);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
@@ -894,10 +939,18 @@ const Side = () => {
   </div>`;
 };
 
+const FsX = ({ onClose }) => html`<button class="ib fsx" type="button" aria-label="Затвори" onPointerDown=${(e) => e.stopPropagation()} onClick=${onClose}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>`;
+addEventListener('resize', () => document.querySelectorAll('.viewer > .zoom').forEach((el) => { markZoom(el); sizeFs(el); }));
 const AptMain = () => {
   const e = allUnits.value[sel.value];
   if (!e) return null;
-  return html`<div class="zoom aptzoom"><${Crop} key=${e.u.id} file=${e.file} unit=${e.u} /><${ZoomBtns} z=${zget('crop:' + e.u.id)} /></div>`;
+  const key = 'crop:' + e.u.id;
+  const fs = viewFs.value === key;
+  return html`<div class=${'zoom aptzoom' + (fs ? ' fs' : '')} ref=${(el) => { if (!el) return; markZoom(el); sizeFs(el); }}>
+    <${Crop} key=${e.u.id} file=${e.file} unit=${e.u} />
+    <${ZoomBtns} z=${zget(key)} onFull=${() => openFs(key)} />
+    ${fs ? html`<${FsX} onClose=${closeFs} />` : null}
+  </div>`;
 };
 
 const AptSide = () => {
@@ -1006,6 +1059,7 @@ export const renderBuilding = (root) => {
   addEventListener('popstate', onRoute);
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && (menuOpen.value || panel.value)) return;
+    if (e.key === 'Escape' && viewFs.value) return closeFs();
     if (sel.value && lb.value < 0 && (e.key === 'Escape' || e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       if (e.key === 'Escape') closeUnit();
       if (e.key === 'ArrowRight') stepUnit(1);
