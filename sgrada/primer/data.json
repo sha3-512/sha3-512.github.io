@@ -1428,94 +1428,6 @@
         }
       ]
     },
-    "vh_B_facade.jpeg": {
-      "points": [
-        {
-          "id": "pmxlxux2g1",
-          "x": 81.07,
-          "y": 84.9
-        },
-        {
-          "id": "pmxlxuzb92",
-          "x": 49.8,
-          "y": 91.02
-        },
-        {
-          "id": "pmxlxv57p3",
-          "x": 20.62,
-          "y": 87.13
-        },
-        {
-          "id": "pmxlxv6ql4",
-          "x": 20.52,
-          "y": 64.29
-        },
-        {
-          "id": "pmxlxv96w5",
-          "x": 50.57,
-          "y": 59.3
-        },
-        {
-          "id": "pmxlxvdej6",
-          "x": 81.05,
-          "y": 67.1
-        },
-        {
-          "id": "pmxlxvokf8",
-          "x": 82.25,
-          "y": 67.37
-        },
-        {
-          "id": "pmxlxw7y29",
-          "x": 18.57,
-          "y": 64.55
-        },
-        {
-          "id": "pmxlxw9k2a",
-          "x": 18.49,
-          "y": 37.78
-        },
-        {
-          "id": "pmxlxwbvqb",
-          "x": 50.48,
-          "y": 22.84
-        },
-        {
-          "id": "pmxlxwdvtc",
-          "x": 82.32,
-          "y": 46.39
-        }
-      ],
-      "polygons": [
-        {
-          "id": "umxlxvlql7",
-          "kind": "floor",
-          "pointIds": [
-            "pmxlxux2g1",
-            "pmxlxuzb92",
-            "pmxlxv57p3",
-            "pmxlxv6ql4",
-            "pmxlxv96w5",
-            "pmxlxvdej6"
-          ],
-          "floorImage": "vh_B_et0.jpeg"
-        },
-        {
-          "id": "umxlxwiwed",
-          "kind": "floor",
-          "pointIds": [
-            "pmxlxvokf8",
-            "pmxlxvdej6",
-            "pmxlxv96w5",
-            "pmxlxw7y29",
-            "pmxlxw9k2a",
-            "pmxlxwbvqb",
-            "pmxlxwdvtc"
-          ],
-          "floorImage": "vh_B_et1.jpeg"
-        }
-      ]
-    },
     "vh_B_et0.jpeg": {
       "points": [
         {
@@ -1739,6 +1651,192 @@
           "status": 0
         }
       ]
+    },
+    "vh_B_facade.jpeg": {
+      "points": [
+        {
+          "id": "pmxlxux2g1",
+          "x": 81.07,
+          "y": 84.9
+        },
+        {
+          "id": "pmxlxuzb92",
+          "x": 49.8,
+          "y": 91.02
+        },
+        {
+          "id": "pmxlxv57p3",
+          "x": 20.62,
+          "y": 87.13
+        },
+        {
+          "id": "pmxlxv6ql4",
+          "x": 20.52,
+          "y": 64.29
+        },
+        {
+          "id": "pmxlxv96w5",
+          "x": 50.57,
+          "y": 59.3
+        },
+        {
+          "id": "pmxlxvdej6",
+          "x": 81.05,
+          "y": 67.1
+        },
+        {
+          "id": "pmxlxvokf8",
+          "x": 82.25,
+          "y": 67.37
+        },
+        {
+          "id": "pmxlxw7y29",
+          "x": 18.57,
+          "y": 64.55
+        },
+        {
+          "id": "pmxlxw9k2a",
+          "x": 18.49,
+          "y": 37.78
+        },
+        {
+          "id": "pmxlxwbvqb",
+          "x": 50.48,
+          "y": 22.84
+        },
+        {
+          "id": "pmxlxwdvtc",
+          "x": 82.32,
+          "y": 46.39
+        }
+      ],
+      "polygons": [
+        {
+          "id": "umxlxvlql7",
+          "kind": "floor",
+          "pointIds": [
+            "pmxlxux2g1",
+            "pmxlxuzb92",
+            "pmxlxv57p3",
+            "pmxlxv6ql4",
+            "pmxlxv96w5",
+            "pmxlxvdej6"
+          ],
+          "floorImage": "vh_B_et0.jpeg"
+        },
+        {
+          "id": "umxlxwiwed",
+          "kind": "floor",
+          "pointIds": [
+            "pmxlxvokf8",
+            "pmxlxvdej6",
+            "pmxlxv96w5",
+            "pmxlxw7y29",
+            "pmxlxw9k2a",
+            "pmxlxwbvqb",
+            "pmxlxwdvtc"
+          ],
+          "floorImage": "vh_B_et1.jpeg"
+        }
+      ]
     }
-  }
+  },
+  "components": [
+    {
+      "id": "p1hero",
+      "arrangement": "hero-glass",
+      "eyebrow": "София",
+      "headline": "Примерна сграда",
+      "paragraph": "Светли апартаменти с просторни тераси, на няколко минути от центъра.",
+      "quote": "",
+      "label1": "Виж разпределението",
+      "url1": "#facade-0",
+      "label2": "Към контактите",
+      "url2": "#contacts",
+      "image1": "g0.jpeg",
+      "caption1": "",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p1split",
+      "arrangement": "split-glass",
+      "eyebrow": "Жилища",
+      "headline": "Стая за всеки ритъм",
+      "paragraph": "Двустайни, тристайни и четиристайни жилища с квадратури от 46,5 до 110 м².",
+      "quote": "",
+      "label1": "",
+      "url1": "",
+      "label2": "",
+      "url2": "",
+      "image1": "g1.jpeg",
+      "caption1": "Дворът",
+      "image2": "g2.jpeg",
+      "caption2": "Фасадата вечер"
+    },
+    {
+      "id": "p1rev",
+      "arrangement": "split-glass-reversed",
+      "eyebrow": "Достъп",
+      "headline": "Един вход, асансьор до всеки етаж",
+      "paragraph": "От подземния паркинг до последния етаж, без стъпала по пътя.",
+      "quote": "",
+      "label1": "Избери етаж",
+      "url1": "#facade-0",
+      "label2": "",
+      "url2": "",
+      "image1": "facade.jpeg",
+      "caption1": "Вход А",
+      "image2": "g3.jpeg",
+      "caption2": "Тераса"
+    },
+    {
+      "id": "p1mos",
+      "arrangement": "mosaic-glass",
+      "eyebrow": "4",
+      "headline": "етажа",
+      "paragraph": "20",
+      "quote": "жилища",
+      "label1": "46,5–110 м²",
+      "url1": "квадратури",
+      "label2": "2027",
+      "url2": "въвеждане",
+      "image1": "g4.jpeg",
+      "caption1": "Улицата",
+      "image2": "vh_B_g0.jpeg",
+      "caption2": "Вход Б"
+    },
+    {
+      "id": "p1brut",
+      "arrangement": "split-brut",
+      "eyebrow": "01",
+      "headline": "Тихо кътче до центъра",
+      "paragraph": "Парк, училища и градски транспорт на няколко минути пеша.",
+      "quote": "",
+      "label1": "",
+      "url1": "",
+      "label2": "",
+      "url2": "",
+      "image1": "vh_B_facade.jpeg",
+      "caption1": "Вход Б",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p1row",
+      "arrangement": "row",
+      "eyebrow": "",
+      "headline": "Намери своя етаж",
+      "paragraph": "Разгледай фасадата, влез в етажа и отвори плана.",
+      "quote": "",
+      "label1": "Започни",
+      "url1": "#facade-0",
+      "label2": "",
+      "url2": "",
+      "image1": "",
+      "caption1": "",
+      "image2": "",
+      "caption2": ""
+    }
+  ]
 }

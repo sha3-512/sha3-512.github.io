@@ -1689,5 +1689,103 @@
         }
       ]
     }
-  }
+  },
+  "components": [
+    {
+      "id": "p2hero",
+      "arrangement": "hero-brut",
+      "eyebrow": "Благоевград",
+      "headline": "Примена сграда 2",
+      "paragraph": "Жилищна сграда с тераси, паркинг и всичко необходимо наблизо.",
+      "quote": "Четири етажа светлина и спокойствие.",
+      "label1": "Избери апартамент",
+      "url1": "#facade-0",
+      "label2": "Снимки",
+      "url2": "#gallery",
+      "image1": "facade.jpeg",
+      "caption1": "",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p2rev",
+      "arrangement": "split-brut-reversed",
+      "eyebrow": "02",
+      "headline": "Стаи, които пазят тишина",
+      "paragraph": "Просторни тераси и жилища от 70 до 105 м².",
+      "quote": "Луксът е това, което остава, когато излишното си отиде.",
+      "label1": "",
+      "url1": "",
+      "label2": "",
+      "url2": "",
+      "image1": "g1.jpeg",
+      "caption1": "Изглед 1",
+      "image2": "g2.jpeg",
+      "caption2": "Изглед 2"
+    },
+    {
+      "id": "p2mos",
+      "arrangement": "mosaic-brut",
+      "eyebrow": "Спецификация",
+      "headline": "5 етажа",
+      "paragraph": "25 жилища",
+      "quote": "70–105 м²",
+      "label1": "Груб строеж",
+      "url1": "2027",
+      "label2": "Подземен паркинг",
+      "url2": "",
+      "image1": "g3.jpeg",
+      "caption1": "Сградата",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p2quote",
+      "arrangement": "split-brut-quote",
+      "eyebrow": "",
+      "headline": "",
+      "paragraph": "",
+      "quote": "Тишина, камък и гледка, която не иска нищо.",
+      "label1": "",
+      "url1": "",
+      "label2": "",
+      "url2": "",
+      "image1": "g4.jpeg",
+      "caption1": "Детайл",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p2split",
+      "arrangement": "split-glass",
+      "eyebrow": "Място",
+      "headline": "Близо до всичко нужно",
+      "paragraph": "Училища, магазини и транспорт в рамките на няколко минути.",
+      "quote": "",
+      "label1": "",
+      "url1": "",
+      "label2": "",
+      "url2": "",
+      "image1": "facade.jpeg",
+      "caption1": "Фасада",
+      "image2": "g1.jpeg",
+      "caption2": "Вход"
+    },
+    {
+      "id": "p2row",
+      "arrangement": "row",
+      "eyebrow": "",
+      "headline": "Избери своя етаж",
+      "paragraph": "",
+      "quote": "",
+      "label1": "Към фасадата",
+      "url1": "#facade-0",
+      "label2": "",
+      "url2": "",
+      "image1": "",
+      "caption1": "",
+      "image2": "",
+      "caption2": ""
+    }
+  ]
 }

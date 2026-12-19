@@ -991,5 +991,87 @@
         }
       ]
     }
-  }
+  },
+  "components": [
+    {
+      "id": "p3hero",
+      "arrangement": "hero-glass",
+      "eyebrow": "София",
+      "headline": "Примерна сграда 3",
+      "paragraph": "Нова жилищна сграда на бул. Сливница, с тераси и подземен паркинг.",
+      "quote": "",
+      "label1": "Виж разпределението",
+      "url1": "#facade-0",
+      "label2": "Контакти",
+      "url2": "#contacts",
+      "image1": "facade.jpeg",
+      "caption1": "",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p3brut",
+      "arrangement": "split-brut",
+      "eyebrow": "01",
+      "headline": "Тежестта е луксът",
+      "paragraph": "16 жилища на 4 етажа, с квадратури от 75 до 115 м².",
+      "quote": "",
+      "label1": "",
+      "url1": "",
+      "label2": "",
+      "url2": "",
+      "image1": "g1.jpeg",
+      "caption1": "Фасада",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p3quote",
+      "arrangement": "split-brut-quote",
+      "eyebrow": "",
+      "headline": "",
+      "paragraph": "",
+      "quote": "Стая, която пази тишината на града.",
+      "label1": "",
+      "url1": "",
+      "label2": "",
+      "url2": "",
+      "image1": "g2.jpeg",
+      "caption1": "Детайл",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p3mos",
+      "arrangement": "mosaic-brut",
+      "eyebrow": "Спецификация",
+      "headline": "4 етажа",
+      "paragraph": "16 жилища",
+      "quote": "75–115 м²",
+      "label1": "София",
+      "url1": "2027",
+      "label2": "Асансьор",
+      "url2": "",
+      "image1": "g3.jpeg",
+      "caption1": "Сградата",
+      "image2": "",
+      "caption2": ""
+    },
+    {
+      "id": "p3row",
+      "arrangement": "row",
+      "eyebrow": "",
+      "headline": "Отвори разпределението",
+      "paragraph": "Фасада, етаж и план на избрания апартамент.",
+      "quote": "",
+      "label1": "Към фасадата",
+      "url1": "#facade-0",
+      "label2": "",
+      "url2": "",
+      "image1": "",
+      "caption1": "",
+      "image2": "",
+      "caption2": ""
+    }
+  ]
 }

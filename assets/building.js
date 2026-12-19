@@ -178,7 +178,6 @@ const open = (file) => {
   syncHash('floor-' + encodeURIComponent(file));
   toTop();
 };
-const closeUnit = () => open(view.value);
 const pick = (id) => {
   if (viewFs.value) closeFs();
   const e = allUnits.value[id];
@@ -333,7 +332,7 @@ const noteRatio = (file, im) => {
   if (!im.naturalWidth || ratios.value[file] === r) return;
   ratios.value = { ...ratios.value, [file]: r };
 };
-const lbCount = () => D.value?.photos.filter((p) => p.group === 'gallery').length || 0;
+const lbCount = () => buildingShots().length;
 const closeLb = () => { lb.value = -1; lbDx.value = 0; lbDrag.value = false; resetZ('lb'); };
 const lbStep = (d) => {
   const n = lbCount();
@@ -430,7 +429,7 @@ const Crop = ({ file, unit }) => {
       const nw = image.naturalWidth, nh = image.naturalHeight;
       const poly = pts(file, unit).map((p) => ({ x: (p.x / 100) * nw, y: (p.y / 100) * nh }));
       if (poly.length < 3) return;
-      const pad = 6;
+      const pad = 7; // gap and padding
       const x0 = Math.max(0, Math.min(...poly.map((p) => p.x)) - pad);
       const y0 = Math.max(0, Math.min(...poly.map((p) => p.y)) - pad);
       const x1 = Math.min(nw, Math.max(...poly.map((p) => p.x)) + pad);
@@ -447,7 +446,7 @@ const Crop = ({ file, unit }) => {
       let cssW, cssH;
       if (desktop) {
         const frameW = box.width > 80 ? box.width : frameH * (w / h);
-        const gap = 8;
+        const gap = 7; // gap and padding
         const fit = Math.min((frameW - gap * 2) / w, (frameH - gap * 2) / h);
         cssW = w * fit;
         cssH = h * fit;
@@ -562,7 +561,7 @@ const AptSide = () => {
     </div>
     <span class=${'st' + (u.status === FREE ? '' : ' x')}>${statusOf(u)}</span>
     <div class="kv">${rows.map(([k, v]) => html`<div key=${k}><small>${k}</small><b>${v}</b></div>`)}</div>
-    ${us.length > 1 && html`<div class="sibs">${us.filter((x) => x.id !== u.id).map((x) => html`<button class="btn o" type="button" key=${x.id} onClick=${() => pick(x.id)}>${unitIndex(x)}</button>`)}</div>`}
+    ${us.length > 1 && html`<div class="sibs">${us.filter((x) => x.id !== u.id).map((x) => html`<button class="btn o" type="button" key=${x.id} onClick=${() => pick(x.id)}>${unitIndex(x)} →</button>`)}</div>`}
   </div>`;
 };
 
@@ -577,14 +576,13 @@ const Distribution = () => html`<section class="dark">
 
 /* building */
 const Gallery = () => {
-  const g = D.value.photos.filter((p) => p.group === 'gallery');
+  const g = buildingShots();
   if (!g.length) return null;
   const i = lb.value;
   const z = zget('lb');
   const { s, x, y } = z.sig.value;
-  return html`<section><${Label} n="03" t="Галерия" /><h2>Снимки</h2>
-    <div class="gal">${g.map((p, k) => html`<button onClick=${() => { resetZ('lb'); lb.value = k; }} aria-label=${`Снимка ${k + 1}`}><img src=${img(p.file)} loading="lazy" alt="" onError=${(e) => (e.target.parentNode.hidden = true)} /></button>`)}</div>
-    ${i >= 0 && html`<div class="lb" role="dialog" aria-modal="true" aria-label="Галерия">
+  if (i < 0) return null;
+  return html`<div class="lb" role="dialog" aria-modal="true" aria-label="Галерия">
       <div class="uview-bar">
         <div><b>Снимки</b><div class="meta">${i + 1} / ${g.length}</div></div>
         <div class="uview-nav">
@@ -603,15 +601,14 @@ const Gallery = () => {
         </div>
         <${ZoomBtns} z=${z} />
       </div>
-    </div>`}
-  </section>`;
+    </div>`;
 };
 
 /* building */
 const Contacts = () => {
   const d = D.value;
   const items = [['Строител', d.builder], ['Адрес на сградата', [d.city, d.address].filter(Boolean).join(', ')], ['Офис на строителя', d.office], ['Телефон', d.phone && html`<a href=${'tel:' + d.phone.replace(/\s/g, '')}>${d.phone}</a>`], ['Имейл', d.email && html`<a href=${'mailto:' + d.email}>${d.email}</a>`]];
-  return html`<section class="dark"><${Label} n="04" t="Контакти" /><h2>Свържи се със строителя</h2>
+  return html`<section class="dark" id="contacts"><${Label} n="04" t="Контакти" /><h2>Свържи се със строителя</h2>
     <dl class="contacts">${items.map(([k, v]) => v == null || v === '' ? null : html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></section>`;
 };
 
@@ -621,21 +618,13 @@ const BuildingPage = () => {
     <p class="lead">Адресът <b class="mono">novasgrada.bg/${err.value}</b> не води към сграда. Провери написаното на банера.</p>
     <div class="cta"><a class="btn" href="/#start">Опитай отново →</a></div></div></section>`;
   if (!D.value) return html`<section><p class="meta">Зареждане…</p></section>`;
-  const d = D.value;
   const plan = planOn.value;
   if (!plan) return html`
-    <section class="bhead">
-      <${Label} t=${`novasgrada.bg/${slug}`} />
-      <h2>${d.title}</h2>
-      <p class="lead">${[d.builder, d.city, d.address].filter(Boolean).join(' · ')}</p>
-      <div class="stats"><span class="st">${stats.value.free} свободни</span><span class="meta">от ${stats.value.total} обекта</span></div>
-      <${About} source=${d.about} />
-    </section>
-    <${Distribution} /><${Gallery} /><${Contacts} />`;
-  const step = sel.value ? 'Апартамент' : !view.value ? 'Фасада' : 'План на етажа';
+    <${Home} />
+    <${Gallery} />
+    <${Contacts} />`;
   return html`
     <section id="explorer" class="expl">
-      <${Label} n="01" t=${step} />
       <div class="viewer">
         ${sel.value ? html`<${AptMain} />` : !view.value ? html`<${Facade} />` : html`<${Plan} />`}
         ${sel.value ? html`<${AptSide} />` : html`<${Side} />`}
@@ -649,8 +638,7 @@ export const renderBuilding = (root) => {
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && (menuOpen.value || panel.value)) return;
     if (e.key === 'Escape' && viewFs.value) return closeFs();
-    if (sel.value && lb.value < 0 && (e.key === 'Escape' || e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-      if (e.key === 'Escape') closeUnit();
+    if (sel.value && lb.value < 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
       if (e.key === 'ArrowRight') stepUnit(1);
       if (e.key === 'ArrowLeft') stepUnit(-1);
       return;
@@ -673,3 +661,186 @@ export const renderBuilding = (root) => {
     .catch(() => { err.value = slug; });
   mount(root, BuildingPage);
 }
+
+const buildingVal = (value) => String(value || '').trim();
+const buildingShots = () => {
+  const seen = new Set();
+  const out = [];
+  for (const item of D.value?.components || []) {
+    for (const file of [item?.image1, item?.image2]) {
+      if (!file || seen.has(file)) continue;
+      seen.add(file);
+      out.push({ file });
+    }
+  }
+  return out;
+};
+const buildingOpen = (file) => {
+  const ix = buildingShots().findIndex((shot) => shot.file === file);
+  if (ix < 0) return;
+  resetZ('lb');
+  lb.value = ix;
+};
+const buildingGallery = () => {
+  if (!buildingShots().length) return;
+  resetZ('lb');
+  lb.value = 0;
+};
+const buildingFilled = (item) => {
+  if (!item || !buildingVal(item.arrangement)) return false;
+  return ['eyebrow', 'headline', 'paragraph', 'quote', 'label1', 'url1', 'label2', 'url2', 'image1', 'caption1', 'image2', 'caption2']
+    .some((key) => buildingVal(item[key]));
+};
+const buildingHref = (url) => {
+  const raw = buildingVal(url);
+  if (!raw) return '';
+  if (raw === '#facade' || raw === '#facade-0') return '#facade-0';
+  return raw;
+};
+const Btn = ({ label, url, alt }) => {
+  const text = buildingVal(label);
+  const href = buildingHref(url);
+  if (!text) return null;
+  const cls = 'building-btn' + (alt ? ' building-btn-alt' : '');
+  if (!href) return html`<span class=${cls}>${text}</span>`;
+  if (href === '#facade-0') return html`<a class=${cls} href="#facade-0" onClick=${(e) => { e.preventDefault(); showPlan(); }}>${text}</a>`;
+  if (href === '#gallery') return html`<a class=${cls} href="#gallery" onClick=${(e) => { e.preventDefault(); buildingGallery(); }}>${text}</a>`;
+  return html`<a class=${cls} href=${href}>${text}</a>`;
+};
+const Shot = ({ file, caption, kind }) => {
+  if (!file) return null;
+  return html`<button type="button" class=${'building-shot' + (kind ? ' building-shot-' + kind : '')} onClick=${() => buildingOpen(file)} aria-label=${caption || file}>
+    <img src=${img(file)} alt=${caption || ''} />
+    ${buildingVal(caption) ? html`<span class="building-cap">${caption}</span>` : null}
+  </button>`;
+};
+const HeroGlass = ({ item }) => html`<section class="building-block building-hero-glass">
+  ${item.image1 ? html`<button type="button" class="building-hero-glass-shot" onClick=${() => buildingOpen(item.image1)} aria-label=${item.headline || item.image1}>
+    <img src=${img(item.image1)} alt="" />
+  </button>` : null}
+  <div class="building-hero-glass-card">
+    ${buildingVal(item.eyebrow) ? html`<p class="building-kicker">${item.eyebrow}</p>` : null}
+    ${buildingVal(item.headline) ? html`<h2 class="building-title">${item.headline}</h2>` : null}
+    ${buildingVal(item.paragraph) ? html`<p class="building-copy">${item.paragraph}</p>` : null}
+    <div class="building-actions">
+      <${Btn} label=${item.label1} url=${item.url1} />
+      <${Btn} label=${item.label2} url=${item.url2} alt=${true} />
+    </div>
+  </div>
+</section>`;
+const HeroBrut = ({ item }) => html`<section class="building-block building-hero-brut">
+  <div class="building-hero-brut-head">
+    ${buildingVal(item.eyebrow) ? html`<p class="building-kicker">${item.eyebrow}</p>` : null}
+    ${buildingVal(item.headline) ? html`<h2 class="building-display">${item.headline}</h2>` : null}
+  </div>
+  <div class="building-hero-brut-grid">
+    <div class="building-card">
+      ${buildingVal(item.quote) ? html`<p class="building-quote">${item.quote}</p>` : null}
+      ${buildingVal(item.paragraph) ? html`<p class="building-copy">${item.paragraph}</p>` : null}
+      <div class="building-actions">
+        <${Btn} label=${item.label1} url=${item.url1} />
+        <${Btn} label=${item.label2} url=${item.url2} alt=${true} />
+      </div>
+    </div>
+    <${Shot} file=${item.image1} kind="wide" />
+  </div>
+</section>`;
+const SplitGlass = ({ item }) => html`<section class="building-block building-split-glass">
+  <div class="building-card">
+    ${buildingVal(item.eyebrow) ? html`<p class="building-kicker">${item.eyebrow}</p>` : null}
+    ${buildingVal(item.headline) ? html`<h2 class="building-title">${item.headline}</h2>` : null}
+    ${buildingVal(item.paragraph) ? html`<p class="building-copy">${item.paragraph}</p>` : null}
+  </div>
+  <div class="building-pair">
+    <${Shot} file=${item.image1} caption=${item.caption1} />
+    <${Shot} file=${item.image2} caption=${item.caption2} />
+  </div>
+</section>`;
+const SplitGlassReversed = ({ item }) => html`<section class="building-block building-split-glass-reversed">
+  <div class="building-overlap">
+    <${Shot} file=${item.image1} caption=${item.caption1} kind="wide" />
+    <${Shot} file=${item.image2} caption=${item.caption2} kind="small" />
+  </div>
+  <div class="building-card">
+    ${buildingVal(item.eyebrow) ? html`<p class="building-kicker">${item.eyebrow}</p>` : null}
+    ${buildingVal(item.headline) ? html`<h2 class="building-title">${item.headline}</h2>` : null}
+    ${buildingVal(item.paragraph) ? html`<p class="building-copy">${item.paragraph}</p>` : null}
+    <div class="building-actions">
+      <${Btn} label=${item.label1} url=${item.url1} />
+      <${Btn} label=${item.label2} url=${item.url2} alt=${true} />
+    </div>
+  </div>
+</section>`;
+const SplitBrut = ({ item }) => html`<section class="building-block building-split-brut">
+  <${Shot} file=${item.image1} caption=${item.caption1} kind="tall" />
+  <div class="building-story">
+    ${buildingVal(item.eyebrow) ? html`<p class="building-num">${item.eyebrow}</p>` : null}
+    ${buildingVal(item.headline) ? html`<h2 class="building-display">${item.headline}</h2>` : null}
+    ${buildingVal(item.paragraph) ? html`<p class="building-copy">${item.paragraph}</p>` : null}
+  </div>
+</section>`;
+const SplitBrutReversed = ({ item }) => html`<section class="building-block building-split-brut-reversed">
+  <div class="building-story">
+    ${buildingVal(item.eyebrow) ? html`<p class="building-num">${item.eyebrow}</p>` : null}
+    ${buildingVal(item.headline) ? html`<h2 class="building-display">${item.headline}</h2>` : null}
+    ${buildingVal(item.paragraph) ? html`<p class="building-copy">${item.paragraph}</p>` : null}
+    ${buildingVal(item.quote) ? html`<p class="building-quote">${item.quote}</p>` : null}
+  </div>
+  <div class="building-pair building-pair-tall">
+    <${Shot} file=${item.image1} caption=${item.caption1} kind="tall" />
+    <${Shot} file=${item.image2} caption=${item.caption2} kind="tall" />
+  </div>
+</section>`;
+const SplitBrutQuote = ({ item }) => html`<section class="building-block building-split-brut-quote">
+  <${Shot} file=${item.image1} caption=${item.caption1} />
+  ${buildingVal(item.quote) ? html`<p class="building-quote building-quote-lg">${item.quote}</p>` : null}
+</section>`;
+const Row = ({ item }) => html`<section class=${'building-block building-row' + (buildingVal(item.paragraph) ? '' : ' building-row-plain')}>
+  <div>
+    ${buildingVal(item.headline) ? html`<h2 class=${buildingVal(item.paragraph) ? 'building-title' : 'building-display'}>${item.headline}</h2>` : null}
+    ${buildingVal(item.paragraph) ? html`<p class="building-copy">${item.paragraph}</p>` : null}
+  </div>
+  <${Btn} label=${item.label1} url=${item.url1} />
+</section>`;
+const buildingChip = (value, label) => {
+  if (!buildingVal(value) && !buildingVal(label)) return null;
+  return html`<div class="building-chip">
+    ${buildingVal(value) ? html`<b class="building-chip-val">${value}</b>` : null}
+    ${buildingVal(label) ? html`<span class="building-chip-lbl">${label}</span>` : null}
+  </div>`;
+};
+const MosaicGlass = ({ item }) => html`<section class="building-block building-mosaic-glass">
+  <${Shot} file=${item.image1} caption=${item.caption1} kind="large" />
+  ${buildingChip(item.eyebrow, item.headline)}
+  ${buildingChip(item.paragraph, item.quote)}
+  <${Shot} file=${item.image2} caption=${item.caption2} kind="wide" />
+  ${buildingChip(item.label1, item.url1)}
+  ${buildingChip(item.label2, item.url2)}
+</section>`;
+const MosaicBrut = ({ item }) => {
+  const rows = [item.headline, item.paragraph, item.quote, item.label1, item.url1, item.label2, item.url2].map(buildingVal).filter(Boolean);
+  return html`<section class="building-block building-mosaic-brut">
+    <${Shot} file=${item.image1} caption=${item.caption1} kind="wide" />
+    <div class="building-spec">
+      ${buildingVal(item.eyebrow) ? html`<p class="building-kicker">${item.eyebrow}</p>` : null}
+      ${rows.map((row) => html`<p class="building-spec-row" key=${row}>${row}</p>`)}
+    </div>
+  </section>`;
+};
+const buildingViews = {
+  'hero-glass': HeroGlass,
+  'hero-brut': HeroBrut,
+  'split-glass': SplitGlass,
+  'split-brut': SplitBrut,
+  'split-glass-reversed': SplitGlassReversed,
+  'split-brut-reversed': SplitBrutReversed,
+  'split-brut-quote': SplitBrutQuote,
+  row: Row,
+  'mosaic-glass': MosaicGlass,
+  'mosaic-brut': MosaicBrut,
+};
+const Home = () => html`${(D.value?.components || []).map((item) => {
+  if (!buildingFilled(item)) return null;
+  const View = buildingViews[item.arrangement];
+  return View ? html`<${View} key=${item.id} item=${item} />` : null;
+})}`;
