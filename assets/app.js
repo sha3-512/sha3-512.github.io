@@ -127,8 +127,7 @@ export const Nav = () => html`
     <a class="logo" href="/" aria-label="novasgrada.bg">novasgrada<i></i></a>
     <div class="nav-r">
       <div id="menu" class=${'links' + (menuOpen.value ? ' open' : '')} onClick=${() => (menuOpen.value = false)}>
-        ${extraNav.value ? extraNav.value() : null}
-        <a href="/#search">Търсене</a><a href="/#map">Карта</a><a href="/builders">За строители</a></div>
+        ${extraNav.value ? extraNav.value() : html`<a href="/#search">Търсене</a><a href="/#map">Карта</a><a href="/builders">За строители</a>`}</div>
       <button class="ib" aria-label=${`Любими: ${favs.value.length}`} onClick=${() => { panel.value = 'favs'; menuOpen.value = false; }}>♡ ${favs.value.length}</button>
       <button class="ib" aria-label="Смени темата" onClick=${() => (theme.value = theme.value === 'dark' ? 'light' : 'dark')}>◐</button>
       <button class="ib burger" aria-label="Меню" aria-expanded=${menuOpen.value} aria-controls="menu" onClick=${() => (menuOpen.value = !menuOpen.value)}>${menuOpen.value ? '✕' : '☰'}</button>
@@ -138,7 +137,7 @@ export const Nav = () => html`
 export const Footer = () => html`
   <footer>
     <div><a class="logo" href="/">novasgrada<i></i></a><div class="meta" style="margin-top:8px">Дигитални чертежи за нови сгради.</div></div>
-    <div class="meta"><a href="/#start">Въведи адрес</a> · <a href="/builders">За строители</a> · © 2027</div>
+    <div class="meta"><a href="/#start">Намери сграда</a> · <a href="/builders">За строители</a> · © 2027</div>
   </footer>`;
 
   export const FavPanel = () => {

@@ -166,7 +166,8 @@ const showPlan = () => {
   scrollTo({ top: 0, behavior: motionOk() ? 'smooth' : 'auto' });
 };
 extraNav.value = () => html`<button type="button" aria-current=${!planOn.value ? 'page' : undefined} onClick=${showBuilding}>Сграда</button>
-        <button type="button" aria-current=${planOn.value ? 'page' : undefined} onClick=${showPlan}>Разпределение</button>`;
+        <button type="button" aria-current=${planOn.value ? 'page' : undefined} onClick=${showPlan}>Разпределение</button>
+        <button type="button" onClick=${() => { menuOpen.value = false; buildingGallery(); }}>Галерия</button>`;
 const motionOk = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const open = (file) => {
   hov.value = '';
@@ -608,7 +609,7 @@ const Gallery = () => {
 const Contacts = () => {
   const d = D.value;
   const items = [['Строител', d.builder], ['Адрес на сградата', [d.city, d.address].filter(Boolean).join(', ')], ['Офис на строителя', d.office], ['Телефон', d.phone && html`<a href=${'tel:' + d.phone.replace(/\s/g, '')}>${d.phone}</a>`], ['Имейл', d.email && html`<a href=${'mailto:' + d.email}>${d.email}</a>`]];
-  return html`<section class="dark" id="contacts"><${Label} n="04" t="Контакти" /><h2>Свържи се със строителя</h2>
+  return html`<section class="dark" id="contacts"><h2>Свържи се със строителя</h2>
     <dl class="contacts">${items.map(([k, v]) => v == null || v === '' ? null : html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></section>`;
 };
 
@@ -629,7 +630,8 @@ const BuildingPage = () => {
         ${sel.value ? html`<${AptMain} />` : !view.value ? html`<${Facade} />` : html`<${Plan} />`}
         ${sel.value ? html`<${AptSide} />` : html`<${Side} />`}
       </div>
-    </section>`;
+    </section>
+    <${Gallery} />`;
 };
 
 export const renderBuilding = (root) => {
