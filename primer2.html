@@ -10,7 +10,6 @@
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="apple-touch-icon" href="assets/logo.png" />
   <link rel="stylesheet" href="assets/styles.css" />
-  <link rel="stylesheet" href="assets/building.css" />
   <script type="importmap">
   {
     "imports": {
@@ -25,7 +24,6 @@
   <link rel="modulepreload" href="https://esm.sh/htm@3.1.1/preact?external=preact">
   <link rel="modulepreload" href="https://esm.sh/@preact/signals@2.9.1?external=preact">
   <link rel="modulepreload" href="assets/app.js">
-  <link rel="modulepreload" href="assets/building.js">
   <link rel="modulepreload" href="assets/data.js">
   <link rel="preload" href="assets/Manrope-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/jetbrains-mono-regular.woff" as="font" type="font/woff" crossorigin>
@@ -33,8 +31,7 @@
 <body>
   <div id="app"></div>
   <script type="module">
-    import './assets/app.js';
-    import { renderBuilding } from './assets/building.js';
+    import { renderBuilding } from './assets/app.js';
     renderBuilding(document.getElementById('app'));
   </script>
 </body>
