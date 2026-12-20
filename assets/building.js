@@ -7,7 +7,6 @@ import {
 } from './app.js';
 
 /* building */
-const aboutTags = new Set(['p', 'br', 'div', 'b', 'strong', 'i', 'em', 'ul', 'ol', 'li']);
 const FREE = 1; // status: 1 = свободен, всичко друго = продаден
 const BUILDINGS_PATH = 'sgrada';
 const slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').replace(/\.html$/, '');
@@ -45,29 +44,12 @@ const allUnits = computed(() => {
   for (const [file, s] of Object.entries(D.value?.shapes || {})) for (const p of s.polygons) if (p.kind === 'unit') o[p.id] = { u: p, file };
   return o;
 });
-const stats = computed(() => {
-  const all = Object.values(allUnits.value).map((x) => x.u);
-  return { total: all.length, free: all.filter((u) => u.status === FREE).length };
-});
 const ratios = signal({});
 const img = (f) => `/${BUILDINGS_PATH}/${slug}/${f}`;
 const pts = (file, p) => { const m = new Map(D.value.shapes[file].points.map((q) => [q.id, q])); return p.pointIds.map((i) => m.get(i)).filter(Boolean); };
 const str = (a) => a.map((q) => `${q.x},${q.y}`).join(' ');
 const mid = (a) => [a.reduce((s, q) => s + q.x, 0) / a.length, a.reduce((s, q) => s + q.y, 0) / a.length];
 const floorName = (f) => (f == null ? 'Етаж' : `Етаж ${f}`);
-const sanitizeAbout = (value) => {
-  const raw = String(value || '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<\s*(script|style|iframe|object|embed)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
-    .replace(/<\s*\/?\s*(script|style|iframe|object|embed)\b[^>]*>/gi, '');
-  const safe = raw.replace(/<\/?([a-z0-9]+)(?:\s[^>]*)?>/gi, (match, tag) => {
-    const name = tag.toLowerCase();
-    if (!aboutTags.has(name)) return '';
-    if (name === 'br') return '<br>';
-    return match.startsWith('</') ? `</${name}>` : `<${name}>`;
-  });
-  return safe.replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ').trim() ? safe : '';
-};
 const statusOf = (u) => (u.status === FREE ? 'Свободен' : 'Продаден');
 const stepFacade = (dir) => {
   const n = facades.value.length;
@@ -345,21 +327,9 @@ const lbStep = (d) => {
 };
 
 /* building */
-const About = ({ source }) => {
-  const safe = sanitizeAbout(source);
-  if (!safe) return null;
-  return html`<div class="building-about">
-    <svg class="building-about-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <rect class="building-svg-draw" pathLength="1" x="1" y="1" width="98" height="98" fill="none" stroke="var(--ac)" stroke-width="3" vector-effect="non-scaling-stroke" />
-    </svg>
-    <div class="building-about-text" dangerouslySetInnerHTML=${{ __html: safe }}></div>
-  </div>`;
-};
-
-/* building */
 const Stage = ({ file, on, children }) => html`
-  <div class=${'building-stage' + (on ? ' building-stage-on' : '')} data-file=${file}>
-    <img src=${img(file)} alt="" draggable=${false} style=${ratios.value[file] ? `aspect-ratio:${ratios.value[file]}` : ''} onLoad=${(e) => { noteRatio(file, e.target); markZoom(e.target.closest('.building-zoom')); e.target.parentNode.classList.add('building-loaded'); }} onError=${(e) => e.target.parentNode.classList.add('building-nofile')} />
+  <div class=${'building-stage' + (on ? ' building-stage-on' : '')}>
+    <img src=${img(file)} alt="" draggable=${false} style=${ratios.value[file] ? `aspect-ratio:${ratios.value[file]}` : ''} onLoad=${(e) => { noteRatio(file, e.target); markZoom(e.target.closest('.building-zoom')); }} onError=${(e) => e.target.parentNode.classList.add('building-nofile')} />
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">${children[0]}</svg>${children[1]}
   </div>`;
 
@@ -565,15 +535,6 @@ const AptSide = () => {
     ${us.length > 1 && html`<div class="building-siblings">${us.filter((x) => x.id !== u.id).map((x) => html`<button class="button button-outline" type="button" key=${x.id} onClick=${() => pick(x.id)}>${unitIndex(x)} →</button>`)}</div>`}
   </div>`;
 };
-
-/* building */
-const Distribution = () => html`<section class="dark">
-  <${Label} n="02" t="Разпределение" />
-  <h2>Фасада, етажи и апартаменти.</h2>
-  <p class="lead">Интерактивна фасада, етажно разпределение и статус на обектите.</p>
-  <br />
-  <button class="button" type="button" onClick=${showPlan}>Виж разпределението →</button>
-</section>`;
 
 /* building */
 const Gallery = () => {

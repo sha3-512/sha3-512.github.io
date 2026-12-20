@@ -108,6 +108,18 @@
       "group": "gallery",
       "building": "",
       "floor": null
+    },
+    {
+      "file": "vh_C_facade.jpeg",
+      "group": "facade",
+      "building": "",
+      "floor": null
+    },
+    {
+      "file": "vh_D_facade.jpeg",
+      "group": "facade",
+      "building": "",
+      "floor": null
     }
   ],
   "shapes": {
