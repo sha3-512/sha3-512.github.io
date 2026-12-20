@@ -25,74 +25,74 @@ const planDx = signal(0);
 const planDrag = signal(false);
 const facadeIndex = signal(0);
 const facades = computed(() => {
-  const d = buildingData.value; if (!d) return [];
-  const files = d.photos.filter((p) => p.group === 'facade').map((p) => p.file);
-  return files.length ? files : Object.keys(d.shapes).filter((k) => d.shapes[k].polygons.some((p) => p.kind === 'floor'));
+  const data = buildingData.value; if (!data) return [];
+  const files = data.photos.filter((photo) => photo.group === 'facade').map((photo) => photo.file);
+  return files.length ? files : Object.keys(data.shapes).filter((file) => data.shapes[file].polygons.some((polygon) => polygon.kind === 'floor'));
 });
 const facade = computed(() => facades.value[Math.min(facadeIndex.value, facades.value.length - 1)] || '');
 const floorsOnFacade = (file) => {
-  const d = buildingData.value; if (!d || !file) return [];
-  return (d.shapes[file]?.polygons || []).filter((p) => p.kind === 'floor').map((p) => {
-    const ph = d.photos.find((x) => x.file === p.floorImage) || {};
-    const units = (d.shapes[p.floorImage]?.polygons || []).filter((u) => u.kind === 'unit');
-    return { p, file: p.floorImage, floor: ph.floor, ent: ph.building, units, free: units.filter((u) => u.status === FREE).length };
+  const data = buildingData.value; if (!data || !file) return [];
+  return (data.shapes[file]?.polygons || []).filter((polygon) => polygon.kind === 'floor').map((polygon) => {
+    const photo = data.photos.find((item) => item.file === polygon.floorImage) || {};
+    const units = (data.shapes[polygon.floorImage]?.polygons || []).filter((unit) => unit.kind === 'unit');
+    return { polygon, file: polygon.floorImage, floor: photo.floor, entrance: photo.building, units, free: units.filter((unit) => unit.status === FREE).length };
   });
 };
 const floors = computed(() => floorsOnFacade(facade.value));
 const allUnits = computed(() => {
-  const o = {};
-  for (const [file, s] of Object.entries(buildingData.value?.shapes || {})) for (const p of s.polygons) if (p.kind === 'unit') o[p.id] = { u: p, file };
-  return o;
+  const byId = {};
+  for (const [file, shape] of Object.entries(buildingData.value?.shapes || {})) for (const polygon of shape.polygons) if (polygon.kind === 'unit') byId[polygon.id] = { unit: polygon, file };
+  return byId;
 });
 const imageRatios = signal({});
-const imageUrl = (f) => `/${BUILDINGS_PATH}/${slug}/${f}`;
-const polygonPoints = (file, p) => { const m = new Map(buildingData.value.shapes[file].points.map((q) => [q.id, q])); return p.pointIds.map((i) => m.get(i)).filter(Boolean); };
-const pointsAttr = (a) => a.map((q) => `${q.x},${q.y}`).join(' ');
-const midpoint = (a) => [a.reduce((s, q) => s + q.x, 0) / a.length, a.reduce((s, q) => s + q.y, 0) / a.length];
-const floorName = (f) => (f == null ? 'Етаж' : `Етаж ${f}`);
-const statusOf = (u) => (u.status === FREE ? 'Свободен' : 'Продаден');
-const stepFacade = (dir) => {
-  const n = facades.value.length;
-  if (n < 2) return;
+const imageUrl = (file) => `/${BUILDINGS_PATH}/${slug}/${file}`;
+const polygonPoints = (file, polygon) => { const pointsById = new Map(buildingData.value.shapes[file].points.map((point) => [point.id, point])); return polygon.pointIds.map((id) => pointsById.get(id)).filter(Boolean); };
+const pointsAttr = (points) => points.map((point) => `${point.x},${point.y}`).join(' ');
+const midpoint = (points) => [points.reduce((sum, point) => sum + point.x, 0) / points.length, points.reduce((sum, point) => sum + point.y, 0) / points.length];
+const floorName = (floor) => (floor == null ? 'Етаж' : `Етаж ${floor}`);
+const statusOf = (unit) => (unit.status === FREE ? 'Свободен' : 'Продаден');
+const stepFacade = (direction) => {
+  const count = facades.value.length;
+  if (count < 2) return;
   resetZoom('facade');
   hoveredId.value = '';
   facadeDx.value = 0;
-  facadeIndex.value = (facadeIndex.value + dir + n) % n;
+  facadeIndex.value = (facadeIndex.value + direction + count) % count;
   const next = 'facade-' + facadeIndex.value;
   history.replaceState(null, '', location.pathname + location.search + '#' + next);
   routeHash.value = next;
 };
-const normalizeHash = (s) => { try { return decodeURIComponent(s || '').trim().toLocaleLowerCase('bg'); } catch { return ''; } };
+const normalizeHash = (value) => { try { return decodeURIComponent(value || '').trim().toLocaleLowerCase('bg'); } catch { return ''; } };
 const unitByHash = (raw) => {
-  const all = allUnits.value;
-  if (all[raw]) return all[raw];
-  const want = normalizeHash(raw);
-  return want ? Object.values(all).find((e) => normalizeHash(e.u.identifier) === want) || null : null;
+  const units = allUnits.value;
+  if (units[raw]) return units[raw];
+  const normalized = normalizeHash(raw);
+  return normalized ? Object.values(units).find((entry) => normalizeHash(entry.unit.identifier) === normalized) || null : null;
 };
 const parseRoute = (raw) => {
-  const h = String(raw || '');
-  if (!h || h === 'home') return { v: 'home' };
-  if (h === 'facade' || h.startsWith('facade-')) {
-    const n = Number(h.slice(7));
-    return { v: 'facade', ix: Number.isFinite(n) ? n : 0 };
+  const hash = String(raw || '');
+  if (!hash || hash === 'home') return { view: 'home' };
+  if (hash === 'facade' || hash.startsWith('facade-')) {
+    const index = Number(hash.slice(7));
+    return { view: 'facade', index: Number.isFinite(index) ? index : 0 };
   }
-  if (h.startsWith('floor-')) {
-    let file = h.slice(6);
+  if (hash.startsWith('floor-')) {
+    let file = hash.slice(6);
     try { file = decodeURIComponent(file); } catch {}
-    return { v: 'floor', file };
+    return { view: 'floor', file };
   }
-  let id = h;
-  try { id = decodeURIComponent(h); } catch {}
-  return { v: 'apt', id };
+  let id = hash;
+  try { id = decodeURIComponent(hash); } catch {}
+  return { view: 'apt', id };
 };
 const facadeIndexFor = (file) => {
-  const ix = facades.value.findIndex((ff) => (buildingData.value?.shapes[ff]?.polygons || []).some((p) => p.kind === 'floor' && p.floorImage === file));
-  return ix < 0 ? facadeIndex.value : ix;
+  const index = facades.value.findIndex((facadeFile) => (buildingData.value?.shapes[facadeFile]?.polygons || []).some((polygon) => polygon.kind === 'floor' && polygon.floorImage === file));
+  return index < 0 ? facadeIndex.value : index;
 };
-const syncHash = (h, replace) => {
-  const next = h || 'home';
-  const cur = location.hash.replace(/^#/, '') || 'home';
-  if (cur !== next) {
+const syncHash = (hash, replace) => {
+  const next = hash || 'home';
+  const current = location.hash.replace(/^#/, '') || 'home';
+  if (current !== next) {
     const url = location.pathname + location.search + '#' + next;
     (replace ? history.replaceState : history.pushState).call(history, null, '', url);
   }
@@ -102,34 +102,34 @@ const scrollToTop = () => requestAnimationFrame(() => scrollTo({ top: 0, behavio
 const applyRoute = () => {
   if (!buildingData.value) return;
   if (fullscreenView.value) closeFullscreen();
-  const r = parseRoute(routeHash.value);
+  const route = parseRoute(routeHash.value);
   hoveredId.value = '';
-  if (r.v === 'home') { floorFile.value = ''; selectedUnitId.value = ''; return; }
-  if (r.v === 'facade') {
-    const n = facades.value.length;
-    facadeIndex.value = n ? Math.min(Math.max(0, r.ix || 0), n - 1) : 0;
+  if (route.view === 'home') { floorFile.value = ''; selectedUnitId.value = ''; return; }
+  if (route.view === 'facade') {
+    const count = facades.value.length;
+    facadeIndex.value = count ? Math.min(Math.max(0, route.index || 0), count - 1) : 0;
     resetZoom('facade');
     floorFile.value = ''; selectedUnitId.value = '';
     return;
   }
-  if (r.v === 'floor') {
-    resetZoom('plan:' + r.file);
-    facadeIndex.value = facadeIndexFor(r.file);
-    floorFile.value = r.file; selectedUnitId.value = '';
+  if (route.view === 'floor') {
+    resetZoom('plan:' + route.file);
+    facadeIndex.value = facadeIndexFor(route.file);
+    floorFile.value = route.file; selectedUnitId.value = '';
     scrollToTop();
     return;
   }
-  const e = unitByHash(r.id);
-  if (!e) { floorFile.value = ''; selectedUnitId.value = ''; return; }
-  resetZoom('crop:' + e.u.id);
-  facadeIndex.value = facadeIndexFor(e.file);
-  floorFile.value = e.file; selectedUnitId.value = e.u.id;
+  const entry = unitByHash(route.id);
+  if (!entry) { floorFile.value = ''; selectedUnitId.value = ''; return; }
+  resetZoom('crop:' + entry.unit.id);
+  facadeIndex.value = facadeIndexFor(entry.file);
+  floorFile.value = entry.file; selectedUnitId.value = entry.unit.id;
   scrollToTop();
 };
 const planViewOpen = computed(() => {
-  const r = parseRoute(routeHash.value);
-  if (r.v === 'facade' || r.v === 'floor') return true;
-  return r.v === 'apt' && !!unitByHash(r.id);
+  const route = parseRoute(routeHash.value);
+  if (route.view === 'facade' || route.view === 'floor') return true;
+  return route.view === 'apt' && !!unitByHash(route.id);
 });
 const showBuilding = () => {
   menuOpen.value = false;
@@ -163,142 +163,142 @@ const openFloor = (file) => {
 };
 const selectUnit = (id) => {
   if (fullscreenView.value) closeFullscreen();
-  const e = allUnits.value[id];
-  if (!e) return;
+  const entry = allUnits.value[id];
+  if (!entry) return;
   resetZoom('crop:' + id);
-  facadeIndex.value = facadeIndexFor(e.file);
-  floorFile.value = e.file; selectedUnitId.value = id;
-  syncHash(encodeURIComponent(e.u.identifier || e.u.id));
+  facadeIndex.value = facadeIndexFor(entry.file);
+  floorFile.value = entry.file; selectedUnitId.value = id;
+  syncHash(encodeURIComponent(entry.unit.identifier || entry.unit.id));
   scrollToTop();
 };
-const stepUnit = (dir) => {
-  const e = allUnits.value[selectedUnitId.value];
-  if (!e) return;
-  const us = (buildingData.value?.shapes[e.file]?.polygons || []).filter((u) => u.kind === 'unit');
-  const i = us.findIndex((u) => u.id === e.u.id);
-  if (i < 0 || us.length < 2) return;
-  selectUnit(us[(i + dir + us.length) % us.length].id);
+const stepUnit = (direction) => {
+  const entry = allUnits.value[selectedUnitId.value];
+  if (!entry) return;
+  const units = (buildingData.value?.shapes[entry.file]?.polygons || []).filter((unit) => unit.kind === 'unit');
+  const index = units.findIndex((unit) => unit.id === entry.unit.id);
+  if (index < 0 || units.length < 2) return;
+  selectUnit(units[(index + direction + units.length) % units.length].id);
 };
 const onRoute = () => { routeHash.value = location.hash.replace(/^#/, ''); applyRoute(); };
-const onActivateKey = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } };
-const clickPolygon = (fn) => (e) => { hoveredId.value = ''; fn(); e.currentTarget.blur(); };
-const pointHover = (id) => (e) => { if (e.pointerType === 'touch') return; hoveredId.value = id; };
+const onActivateKey = (action) => (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); action(); } };
+const clickPolygon = (action) => (event) => { hoveredId.value = ''; action(); event.currentTarget.blur(); };
+const pointHover = (id) => (event) => { if (event.pointerType === 'touch') return; hoveredId.value = id; };
 
 const slideEase = 'transform .55s cubic-bezier(.22,.8,.3,1)';
-const clampNumber = (n, a, b) => Math.min(b, Math.max(a, n));
+const clampNumber = (value, min, max) => Math.min(max, Math.max(min, value));
 const zooms = {};
-const getZoom = (k) => zooms[k] ||= { sig: signal({ s: 1, x: 0, y: 0 }), pts: new Map(), d0: 1, s0: 1, moved: 0, pinched: false, block: false };
-const resetZoom = (k) => { const z = zooms[k]; if (z) z.sig.value = { s: 1, x: 0, y: 0 }; };
-const pinchDistance = (pts) => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
-const zoomElement = (box) => box.querySelector('.building-stage.building-stage-on, .building-lightbox-image.is-active, .building-crop-view');
-const zoomBox = (box) => {
-  const el = zoomElement(box);
-  const bw = box.clientWidth || 1, bh = box.clientHeight || 1;
-  const cw = el?.offsetWidth || bw, ch = el?.offsetHeight || bh;
-  return { bw, bh, cw, ch, sMin: clampNumber(Math.min(1, bw / cw, bh / ch), 0.2, 1) };
+const getZoom = (key) => zooms[key] ||= { transform: signal({ scale: 1, panX: 0, panY: 0 }), pointers: new Map(), pinchStartDistance: 1, pinchStartScale: 1, movedDistance: 0, didPinch: false, blockClick: false };
+const resetZoom = (key) => { const zoom = zooms[key]; if (zoom) zoom.transform.value = { scale: 1, panX: 0, panY: 0 }; };
+const pinchDistance = (pointers) => { const [first, second] = [...pointers.values()]; return Math.hypot(first.x - second.x, first.y - second.y) || 1; };
+const zoomElement = (frame) => frame.querySelector('.building-stage.building-stage-on, .building-lightbox-image.is-active, .building-crop-view');
+const zoomBox = (frame) => {
+  const content = zoomElement(frame);
+  const frameWidth = frame.clientWidth || 1, frameHeight = frame.clientHeight || 1;
+  const contentWidth = content?.offsetWidth || frameWidth, contentHeight = content?.offsetHeight || frameHeight;
+  return { frameWidth, frameHeight, contentWidth, contentHeight, minScale: clampNumber(Math.min(1, frameWidth / contentWidth, frameHeight / contentHeight), 0.2, 1) };
 };
-const canPan = (box, s) => {
-  if (!box) return false;
-  const f = zoomBox(box);
-  return f.cw * s > f.bw + 1 || f.ch * s > f.bh + 1;
+const canPan = (frame, scale) => {
+  if (!frame) return false;
+  const metrics = zoomBox(frame);
+  return metrics.contentWidth * scale > metrics.frameWidth + 1 || metrics.contentHeight * scale > metrics.frameHeight + 1;
 };
-const applyPanRoom = (z, box, s) => {
-  const room = canPan(box, s);
-  z.room = room;
-  if (box) { box.style.touchAction = room ? 'none' : 'pan-y'; blockPinch(box); }
-  return room;
+const applyPanRoom = (zoom, frame, scale) => {
+  const panEnabled = canPan(frame, scale);
+  zoom.panEnabled = panEnabled;
+  if (frame) { frame.style.touchAction = panEnabled ? 'none' : 'pan-y'; blockPinch(frame); }
+  return panEnabled;
 };
-const setZoom = (z, s, x, y, box) => {
-  const f = zoomBox(box);
-  s = clampNumber(s, f.sMin, 5);
-  const fitted = s <= f.sMin + 0.001;
-  const mx = Math.max(0, (f.cw * s - f.bw) / 2), my = Math.max(0, (f.ch * s - f.bh) / 2);
-  applyPanRoom(z, box, s);
-  z.sig.value = { s, x: fitted ? 0 : clampNumber(x, -mx, mx), y: fitted ? 0 : clampNumber(y, -my, my) };
+const setZoom = (zoom, scale, panX, panY, frame) => {
+  const metrics = zoomBox(frame);
+  scale = clampNumber(scale, metrics.minScale, 5);
+  const fitted = scale <= metrics.minScale + 0.001;
+  const maxPanX = Math.max(0, (metrics.contentWidth * scale - metrics.frameWidth) / 2), maxPanY = Math.max(0, (metrics.contentHeight * scale - metrics.frameHeight) / 2);
+  applyPanRoom(zoom, frame, scale);
+  zoom.transform.value = { scale, panX: fitted ? 0 : clampNumber(panX, -maxPanX, maxPanX), panY: fitted ? 0 : clampNumber(panY, -maxPanY, maxPanY) };
 };
-const trackStyle = (i, dx, drag) => `transform:translateX(calc(${-i * 100}% + ${dx}px));transition:${drag || !motionAllowed() ? 'none' : slideEase}`;
-const ZoomButtons = ({ z, onFull }) => {
-  const go = (factor) => (e) => {
-    e.stopPropagation();
-    const box = e.currentTarget.closest('.building-zoom, .building-lightbox-stage');
-    const v = z.sig.value;
-    setZoom(z, factor ? v.s * factor : 1, factor ? v.x : 0, factor ? v.y : 0, box);
+const trackStyle = (index, swipeDx, dragging) => `transform:translateX(calc(${-index * 100}% + ${swipeDx}px));transition:${dragging || !motionAllowed() ? 'none' : slideEase}`;
+const ZoomButtons = ({ zoom, onFullscreen }) => {
+  const zoomBy = (factor) => (event) => {
+    event.stopPropagation();
+    const frame = event.currentTarget.closest('.building-zoom, .building-lightbox-stage');
+    const current = zoom.transform.value;
+    setZoom(zoom, factor ? current.scale * factor : 1, factor ? current.panX : 0, factor ? current.panY : 0, frame);
   };
-  return html`<div class="building-zoom-controls" onPointerDown=${(e) => e.stopPropagation()} onClick=${(e) => e.stopPropagation()}>
-    <button class="icon-btn" type="button" aria-label="Намали" onClick=${go(.7)}>−</button>
-    <button class="icon-btn" type="button" aria-label="Увеличи" onClick=${go(1.4)}>+</button>
-    <button class="icon-btn" type="button" aria-label="Нулирай" onClick=${go(0)}>⟲</button>
-    ${onFull ? html`<button class="icon-btn building-fullscreen-toggle" type="button" aria-label="Цял екран" onClick=${onFull}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>` : null}
+  return html`<div class="building-zoom-controls" onPointerDown=${(event) => event.stopPropagation()} onClick=${(event) => event.stopPropagation()}>
+    <button class="icon-btn" type="button" aria-label="Намали" onClick=${zoomBy(.7)}>−</button>
+    <button class="icon-btn" type="button" aria-label="Увеличи" onClick=${zoomBy(1.4)}>+</button>
+    <button class="icon-btn" type="button" aria-label="Нулирай" onClick=${zoomBy(0)}>⟲</button>
+    ${onFullscreen ? html`<button class="icon-btn building-fullscreen-toggle" type="button" aria-label="Цял екран" onClick=${onFullscreen}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>` : null}
   </div>`;
 };
-const blockPinch = (el) => {
-  if (!el || el._pinch) return;
-  el._pinch = 1;
-  el.addEventListener('touchmove', (e) => { if (el.style.touchAction === 'none') e.preventDefault(); }, { passive: false });
-  el.addEventListener('gesturestart', (e) => e.preventDefault());
-  el.addEventListener('gesturechange', (e) => e.preventDefault());
+const blockPinch = (element) => {
+  if (!element || element._pinchBlocked) return;
+  element._pinchBlocked = 1;
+  element.addEventListener('touchmove', (event) => { if (element.style.touchAction === 'none') event.preventDefault(); }, { passive: false });
+  element.addEventListener('gesturestart', (event) => event.preventDefault());
+  element.addEventListener('gesturechange', (event) => event.preventDefault());
 };
-addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
-for (const type of ['gesturestart', 'gesturechange']) addEventListener(type, (e) => e.preventDefault(), { passive: false });
-const zoomHandlers = (z, { dx, drag, canSwipe, onCommit, dbl, stop, resist }) => ({
-  onPointerDown: (e) => {
-    if (stop) e.stopPropagation();
-    if (e.button > 0 || e.target.closest('button, a')) return;
-    z.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (z.pts.size === 1) { z.pinched = false; z.moved = 0; applyPanRoom(z, e.currentTarget, z.sig.value.s); }
-    else { z.d0 = pinchDistance(z.pts); z.s0 = z.sig.value.s; dx.value = 0; e.currentTarget.style.touchAction = 'none'; if (!drag.value) drag.value = true; }
+addEventListener('wheel', (event) => { if (event.ctrlKey || event.metaKey) event.preventDefault(); }, { passive: false });
+for (const type of ['gesturestart', 'gesturechange']) addEventListener(type, (event) => event.preventDefault(), { passive: false });
+const zoomHandlers = (zoom, { swipeDx, dragging, canSwipe, onCommit, doubleClick, stopPropagation, resistSwipe }) => ({
+  onPointerDown: (event) => {
+    if (stopPropagation) event.stopPropagation();
+    if (event.button > 0 || event.target.closest('button, a')) return;
+    zoom.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (zoom.pointers.size === 1) { zoom.didPinch = false; zoom.movedDistance = 0; applyPanRoom(zoom, event.currentTarget, zoom.transform.value.scale); }
+    else { zoom.pinchStartDistance = pinchDistance(zoom.pointers); zoom.pinchStartScale = zoom.transform.value.scale; swipeDx.value = 0; event.currentTarget.style.touchAction = 'none'; if (!dragging.value) dragging.value = true; }
   },
-  onPointerMove: (e) => {
-    if (stop) e.stopPropagation();
-    const p = z.pts.get(e.pointerId); if (!p) return;
-    const mdx = e.clientX - p.x, mdy = e.clientY - p.y, v = z.sig.value;
-    z.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    z.moved += Math.abs(mdx) + Math.abs(mdy);
-    const box = e.currentTarget;
-    if (z.pts.size === 2) { z.pinched = true; dx.value = 0; setZoom(z, z.s0 * pinchDistance(z.pts) / z.d0, v.x, v.y, box); return; }
-    if (canPan(box, v.s)) { setZoom(z, v.s, v.x + mdx, v.y + mdy, box); return; }
-    if (z.pinched) return;
-    if (canSwipe() && z.moved > 8) {
-      if (!drag.value) drag.value = true;
-      dx.value += mdx * (resist ? resist(mdx) : 1);
+  onPointerMove: (event) => {
+    if (stopPropagation) event.stopPropagation();
+    const lastPoint = zoom.pointers.get(event.pointerId); if (!lastPoint) return;
+    const deltaX = event.clientX - lastPoint.x, deltaY = event.clientY - lastPoint.y, current = zoom.transform.value;
+    zoom.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    zoom.movedDistance += Math.abs(deltaX) + Math.abs(deltaY);
+    const frame = event.currentTarget;
+    if (zoom.pointers.size === 2) { zoom.didPinch = true; swipeDx.value = 0; setZoom(zoom, zoom.pinchStartScale * pinchDistance(zoom.pointers) / zoom.pinchStartDistance, current.panX, current.panY, frame); return; }
+    if (canPan(frame, current.scale)) { setZoom(zoom, current.scale, current.panX + deltaX, current.panY + deltaY, frame); return; }
+    if (zoom.didPinch) return;
+    if (canSwipe() && zoom.movedDistance > 8) {
+      if (!dragging.value) dragging.value = true;
+      swipeDx.value += deltaX * (resistSwipe ? resistSwipe(deltaX) : 1);
     }
   },
-  onPointerUp: (e) => {
-    if (stop) e.stopPropagation();
-    z.pts.delete(e.pointerId);
-    if (z.pts.size) return;
-    if (drag.value) drag.value = false;
-    applyPanRoom(z, e.currentTarget, z.sig.value.s);
-    const d = dx.value;
-    dx.value = 0;
-    if (!z.pinched && z.sig.value.s === 1 && canSwipe() && Math.abs(d) > e.currentTarget.clientWidth * .15) onCommit(d < 0 ? 1 : -1);
+  onPointerUp: (event) => {
+    if (stopPropagation) event.stopPropagation();
+    zoom.pointers.delete(event.pointerId);
+    if (zoom.pointers.size) return;
+    if (dragging.value) dragging.value = false;
+    applyPanRoom(zoom, event.currentTarget, zoom.transform.value.scale);
+    const swipeDistance = swipeDx.value;
+    swipeDx.value = 0;
+    if (!zoom.didPinch && zoom.transform.value.scale === 1 && canSwipe() && Math.abs(swipeDistance) > event.currentTarget.clientWidth * .15) onCommit(swipeDistance < 0 ? 1 : -1);
   },
-  onPointerCancel: (e) => { if (stop) e.stopPropagation(); z.pts.delete(e.pointerId); if (!z.pts.size) { drag.value = false; dx.value = 0; } },
-  onClickCapture: (e) => { if (e.target.closest('button, a, .building-zoom-controls')) return; z.block = z.moved > 8; if (z.block) { e.stopPropagation(); e.preventDefault(); } z.moved = 0; },
-  onWheel: (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const v = z.sig.value; setZoom(z, v.s * (e.deltaY < 0 ? 1.12 : .89), v.x, v.y, e.currentTarget); },
-  ...(dbl ? { onDblClick: (e) => { const v = z.sig.value; const { sMin } = zoomBox(e.currentTarget); setZoom(z, v.s > sMin + 0.02 ? sMin : 2.5, 0, 0, e.currentTarget); } } : {}),
+  onPointerCancel: (event) => { if (stopPropagation) event.stopPropagation(); zoom.pointers.delete(event.pointerId); if (!zoom.pointers.size) { dragging.value = false; swipeDx.value = 0; } },
+  onClickCapture: (event) => { if (event.target.closest('button, a, .building-zoom-controls')) return; zoom.blockClick = zoom.movedDistance > 8; if (zoom.blockClick) { event.stopPropagation(); event.preventDefault(); } zoom.movedDistance = 0; },
+  onWheel: (event) => { if (!(event.ctrlKey || event.metaKey)) return; event.preventDefault(); const current = zoom.transform.value; setZoom(zoom, current.scale * (event.deltaY < 0 ? 1.12 : .89), current.panX, current.panY, event.currentTarget); },
+  ...(doubleClick ? { onDblClick: (event) => { const current = zoom.transform.value; const { minScale } = zoomBox(event.currentTarget); setZoom(zoom, current.scale > minScale + 0.02 ? minScale : 2.5, 0, 0, event.currentTarget); } } : {}),
 });
 const fullscreenView = signal('');
-const markZoomLayout = (el) => {
-  if (!el || el.classList.contains('building-fullscreen')) return;
+const markZoomLayout = (element) => {
+  if (!element || element.classList.contains('building-fullscreen')) return;
   const mobile = matchMedia('(max-width: 759px)').matches;
-  const img = el.querySelector('.building-facade-slide.is-active img');
-  const box = el.querySelector('.building-crop-view')?._box;
-  const ar = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 0;
-  const frameW = el.clientWidth > 80 ? el.clientWidth : innerWidth;
-  const frameH = el.clientHeight > 80 ? el.clientHeight : innerHeight * 0.62;
-  el.classList.toggle('building-zoom-cover', !!(mobile && ar && ar > frameW / frameH));
-  el.classList.toggle('building-zoom-tall', !!(mobile && (box ? box.h > box.w : ar && ar < 1)));
+  const image = element.querySelector('.building-facade-slide.is-active img');
+  const cropSize = element.querySelector('.building-crop-view')?._cropSize;
+  const aspectRatio = image?.naturalWidth ? image.naturalWidth / image.naturalHeight : 0;
+  const frameWidth = element.clientWidth > 80 ? element.clientWidth : innerWidth;
+  const frameHeight = element.clientHeight > 80 ? element.clientHeight : innerHeight * 0.62;
+  element.classList.toggle('building-zoom-cover', !!(mobile && aspectRatio && aspectRatio > frameWidth / frameHeight));
+  element.classList.toggle('building-zoom-tall', !!(mobile && (cropSize ? cropSize.height > cropSize.width : aspectRatio && aspectRatio < 1)));
 };
-const sizeFullscreen = (el) => {
-  const canvas = el?.querySelector('.building-crop-view');
-  if (!canvas?._box) return;
-  if (!el.classList.contains('building-fullscreen')) {
-    canvas.style.width = `${canvas._box.w}px`;
-    canvas.style.height = `${canvas._box.h}px`;
+const sizeFullscreen = (element) => {
+  const canvas = element?.querySelector('.building-crop-view');
+  if (!canvas?._cropSize) return;
+  if (!element.classList.contains('building-fullscreen')) {
+    canvas.style.width = `${canvas._cropSize.width}px`;
+    canvas.style.height = `${canvas._cropSize.height}px`;
     return;
   }
-  const ratio = canvas._box.w / canvas._box.h;
+  const ratio = canvas._cropSize.width / canvas._cropSize.height;
   let width = innerWidth;
   let height = width / ratio;
   if (matchMedia('(min-width: 760px)').matches && height > innerHeight) {
@@ -310,17 +310,17 @@ const sizeFullscreen = (el) => {
 };
 const openFullscreen = (key) => { resetZoom(key); fullscreenView.value = key; };
 const closeFullscreen = () => { if (fullscreenView.value) resetZoom(fullscreenView.value); fullscreenView.value = ''; };
-const rememberImageRatio = (file, im) => {
-  const r = im.naturalWidth / im.naturalHeight;
-  if (!im.naturalWidth || imageRatios.value[file] === r) return;
-  imageRatios.value = { ...imageRatios.value, [file]: r };
+const rememberImageRatio = (file, image) => {
+  const ratio = image.naturalWidth / image.naturalHeight;
+  if (!image.naturalWidth || imageRatios.value[file] === ratio) return;
+  imageRatios.value = { ...imageRatios.value, [file]: ratio };
 };
 const galleryCount = () => buildingShots().length;
 const closeGallery = () => { galleryIndex.value = -1; galleryDx.value = 0; galleryDrag.value = false; resetZoom('gallery'); };
-const galleryStep = (d) => {
-  const n = galleryCount();
-  const next = galleryIndex.value + d;
-  if (n < 1 || galleryIndex.value < 0 || next < 0 || next >= n) return;
+const galleryStep = (direction) => {
+  const count = galleryCount();
+  const next = galleryIndex.value + direction;
+  if (count < 1 || galleryIndex.value < 0 || next < 0 || next >= count) return;
   resetZoom('gallery');
   galleryDx.value = 0;
   galleryIndex.value = next;
@@ -329,140 +329,140 @@ const galleryStep = (d) => {
 /* building */
 const Stage = ({ file, on, children }) => html`
   <div class=${'building-stage' + (on ? ' building-stage-on' : '')}>
-    <img src=${imageUrl(file)} alt="" draggable=${false} style=${imageRatios.value[file] ? `aspect-ratio:${imageRatios.value[file]}` : ''} onLoad=${(e) => { rememberImageRatio(file, e.target); markZoomLayout(e.target.closest('.building-zoom')); }} onError=${(e) => e.target.parentNode.classList.add('building-nofile')} />
+    <img src=${imageUrl(file)} alt="" draggable=${false} style=${imageRatios.value[file] ? `aspect-ratio:${imageRatios.value[file]}` : ''} onLoad=${(event) => { rememberImageRatio(file, event.target); markZoomLayout(event.target.closest('.building-zoom')); }} onError=${(event) => event.target.parentNode.classList.add('building-nofile')} />
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">${children[0]}</svg>${children[1]}
   </div>`;
 
 const Facade = () => {
-  const files = facades.value;
-  const i = Math.min(facadeIndex.value, Math.max(0, files.length - 1));
-  const z = getZoom('facade');
-  const { s, x, y } = z.sig.value;
-  const ar = imageRatios.value[files[i]] || 1.6;
-  const fs = fullscreenView.value === 'facade';
-  return html`<div class=${'building-zoom' + (fs ? ' building-fullscreen' : '')} ref=${(el) => { if (!el) return; applyPanRoom(z, el, s); markZoomLayout(el); }} style=${`--ar:${ar};touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomHandlers(z, { dx: facadeDx, drag: facadeDrag, canSwipe: () => false, onCommit: () => {} })}>
-    <div class="building-facade-track" style=${trackStyle(i, facadeDx.value, facadeDrag.value)}>
-      ${files.map((ff, k) => {
-        const list = floorsOnFacade(ff);
-        return html`<div class=${'building-facade-slide' + (k === i ? ' is-active' : '')} key=${ff}>
-          <div class="building-zoom-inner" style=${k === i ? `transform:translate(${x}px,${y}px) scale(${s})` : ''}>
-            <${Stage} file=${ff} on=${k === i}>
-              ${list.map((f) => html`<polygon class=${'building-polygon' + (hoveredId.value === f.p.id ? ' is-active' : '')} points=${pointsAttr(polygonPoints(ff, f.p))} tabindex="0" role="button"
-                aria-label=${`${floorName(f.floor)}${f.ent ? ', ' + f.ent : ''}, свободни: ${f.free}`} onClick=${clickPolygon(() => openFloor(f.file))} onKeyDown=${onActivateKey(() => openFloor(f.file))}
-                onPointerEnter=${pointHover(f.p.id)} onPointerLeave=${pointHover('')} />`)}
-              ${list.map((f) => { if (hoveredId.value !== f.p.id) return null; const [tx, ty] = midpoint(polygonPoints(ff, f.p)); return html`<span class="building-tag" style=${`left:${tx}%;top:${ty}%`}>${floorName(f.floor)}${f.ent ? ' · ' + f.ent : ''}</span>`; })}
+  const facadeFiles = facades.value;
+  const activeIndex = Math.min(facadeIndex.value, Math.max(0, facadeFiles.length - 1));
+  const zoom = getZoom('facade');
+  const { scale, panX, panY } = zoom.transform.value;
+  const aspectRatio = imageRatios.value[facadeFiles[activeIndex]] || 1.6;
+  const fullscreen = fullscreenView.value === 'facade';
+  return html`<div class=${'building-zoom' + (fullscreen ? ' building-fullscreen' : '')} ref=${(element) => { if (!element) return; applyPanRoom(zoom, element, scale); markZoomLayout(element); }} style=${`--ar:${aspectRatio};touch-action:${zoom.panEnabled ? 'none' : 'pan-y'}`} ...${zoomHandlers(zoom, { swipeDx: facadeDx, dragging: facadeDrag, canSwipe: () => false, onCommit: () => {} })}>
+    <div class="building-facade-track" style=${trackStyle(activeIndex, facadeDx.value, facadeDrag.value)}>
+      ${facadeFiles.map((facadeFile, slideIndex) => {
+        const floorList = floorsOnFacade(facadeFile);
+        return html`<div class=${'building-facade-slide' + (slideIndex === activeIndex ? ' is-active' : '')} key=${facadeFile}>
+          <div class="building-zoom-inner" style=${slideIndex === activeIndex ? `transform:translate(${panX}px,${panY}px) scale(${scale})` : ''}>
+            <${Stage} file=${facadeFile} on=${slideIndex === activeIndex}>
+              ${floorList.map((floor) => html`<polygon class=${'building-polygon' + (hoveredId.value === floor.polygon.id ? ' is-active' : '')} points=${pointsAttr(polygonPoints(facadeFile, floor.polygon))} tabindex="0" role="button"
+                aria-label=${`${floorName(floor.floor)}${floor.entrance ? ', ' + floor.entrance : ''}, свободни: ${floor.free}`} onClick=${clickPolygon(() => openFloor(floor.file))} onKeyDown=${onActivateKey(() => openFloor(floor.file))}
+                onPointerEnter=${pointHover(floor.polygon.id)} onPointerLeave=${pointHover('')} />`)}
+              ${floorList.map((floor) => { if (hoveredId.value !== floor.polygon.id) return null; const [labelX, labelY] = midpoint(polygonPoints(facadeFile, floor.polygon)); return html`<span class="building-tag" style=${`left:${labelX}%;top:${labelY}%`}>${floorName(floor.floor)}${floor.entrance ? ' · ' + floor.entrance : ''}</span>`; })}
             <//>
           </div>
         </div>`;
       })}
     </div>
-    <${ZoomButtons} z=${z} onFull=${() => openFullscreen('facade')} />
-    ${fs ? html`<${FullscreenClose} onClose=${closeFullscreen} />` : null}
+    <${ZoomButtons} zoom=${zoom} onFullscreen=${() => openFullscreen('facade')} />
+    ${fullscreen ? html`<${FullscreenClose} onClose=${closeFullscreen} />` : null}
   </div>`;
 };
 
 const Plan = () => {
   const file = floorFile.value;
-  const us = (buildingData.value.shapes[file]?.polygons || []).filter((u) => u.kind === 'unit');
-  const z = getZoom('plan:' + file);
-  const { s, x, y } = z.sig.value;
-  const ar = imageRatios.value[file] || 1376 / 768;
-  const fs = fullscreenView.value === 'plan:' + file;
-  return html`<div class=${'building-zoom' + (fs ? ' building-fullscreen' : '')} ref=${(el) => { if (!el) return; applyPanRoom(z, el, s); markZoomLayout(el); }} style=${`--ar:${ar};touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomHandlers(z, { dx: planDx, drag: planDrag, canSwipe: () => false, onCommit: () => {} })}>
+  const units = (buildingData.value.shapes[file]?.polygons || []).filter((unit) => unit.kind === 'unit');
+  const zoom = getZoom('plan:' + file);
+  const { scale, panX, panY } = zoom.transform.value;
+  const aspectRatio = imageRatios.value[file] || 1376 / 768;
+  const fullscreen = fullscreenView.value === 'plan:' + file;
+  return html`<div class=${'building-zoom' + (fullscreen ? ' building-fullscreen' : '')} ref=${(element) => { if (!element) return; applyPanRoom(zoom, element, scale); markZoomLayout(element); }} style=${`--ar:${aspectRatio};touch-action:${zoom.panEnabled ? 'none' : 'pan-y'}`} ...${zoomHandlers(zoom, { swipeDx: planDx, dragging: planDrag, canSwipe: () => false, onCommit: () => {} })}>
     <div class="building-facade-track">
       <div class="building-facade-slide is-active">
-        <div class="building-zoom-inner" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
+        <div class="building-zoom-inner" style=${`transform:translate(${panX}px,${panY}px) scale(${scale})`}>
           <${Stage} file=${file} on=${true}>
-            ${us.map((u) => html`<polygon class=${'building-polygon' + (u.status === FREE ? ' building-free' : ' building-busy') + (hoveredId.value === u.id ? ' is-active' : '') + (selectedUnitId.value === u.id ? ' building-selected' : '')} points=${pointsAttr(polygonPoints(file, u))}
-              tabindex="0" role="button" aria-label=${`${u.identifier}, ${statusOf(u)}`} onClick=${clickPolygon(() => selectUnit(u.id))} onKeyDown=${onActivateKey(() => selectUnit(u.id))}
-              onPointerEnter=${pointHover(u.id)} onPointerLeave=${pointHover('')} />`)}
-            ${us.map((u) => { const [tx, ty] = midpoint(polygonPoints(file, u)); return html`<span class=${'building-tag' + (u.status === FREE ? '' : ' building-busy')} style=${`left:${tx}%;top:${ty}%`}>${unitIdLabel(u)}</span>`; })}
+            ${units.map((unit) => html`<polygon class=${'building-polygon' + (unit.status === FREE ? ' building-free' : ' building-busy') + (hoveredId.value === unit.id ? ' is-active' : '') + (selectedUnitId.value === unit.id ? ' building-selected' : '')} points=${pointsAttr(polygonPoints(file, unit))}
+              tabindex="0" role="button" aria-label=${`${unit.identifier}, ${statusOf(unit)}`} onClick=${clickPolygon(() => selectUnit(unit.id))} onKeyDown=${onActivateKey(() => selectUnit(unit.id))}
+              onPointerEnter=${pointHover(unit.id)} onPointerLeave=${pointHover('')} />`)}
+            ${units.map((unit) => { const [labelX, labelY] = midpoint(polygonPoints(file, unit)); return html`<span class=${'building-tag' + (unit.status === FREE ? '' : ' building-busy')} style=${`left:${labelX}%;top:${labelY}%`}>${unitIdLabel(unit)}</span>`; })}
           <//>
         </div>
       </div>
     </div>
-    <${ZoomButtons} z=${z} onFull=${() => openFullscreen('plan:' + file)} />
-    ${fs ? html`<${FullscreenClose} onClose=${closeFullscreen} />` : null}
+    <${ZoomButtons} zoom=${zoom} onFullscreen=${() => openFullscreen('plan:' + file)} />
+    ${fullscreen ? html`<${FullscreenClose} onClose=${closeFullscreen} />` : null}
   </div>`;
 };
 
 /* building */
 const Crop = ({ file, unit }) => {
-  const z = getZoom('crop:' + unit.id);
-  const { s, x, y } = z.sig.value;
+  const zoom = getZoom('crop:' + unit.id);
+  const { scale, panX, panY } = zoom.transform.value;
   const draw = (canvas) => {
-    if (!canvas || canvas._draw) return;
-    canvas._draw = 1;
+    if (!canvas || canvas._drawn) return;
+    canvas._drawn = 1;
     const stage = canvas.closest('.building-stage');
     const image = new Image();
     image.onload = () => {
       if (!stage.isConnected) return;
-      const nw = image.naturalWidth, nh = image.naturalHeight;
-      const poly = polygonPoints(file, unit).map((p) => ({ x: (p.x / 100) * nw, y: (p.y / 100) * nh }));
-      if (poly.length < 3) return;
-      const pad = 7; // gap and padding
-      const x0 = Math.max(0, Math.min(...poly.map((p) => p.x)) - pad);
-      const y0 = Math.max(0, Math.min(...poly.map((p) => p.y)) - pad);
-      const x1 = Math.min(nw, Math.max(...poly.map((p) => p.x)) + pad);
-      const y1 = Math.min(nh, Math.max(...poly.map((p) => p.y)) + pad);
-      const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
-      const zoom = stage.closest('.building-apt-zoom');
-      if (zoom) {
-        zoom.style.aspectRatio = '';
-        zoom.style.height = '';
+      const naturalWidth = image.naturalWidth, naturalHeight = image.naturalHeight;
+      const cropPolygon = polygonPoints(file, unit).map((point) => ({ x: (point.x / 100) * naturalWidth, y: (point.y / 100) * naturalHeight }));
+      if (cropPolygon.length < 3) return;
+      const padding = 7; // gap and padding
+      const left = Math.max(0, Math.min(...cropPolygon.map((point) => point.x)) - padding);
+      const top = Math.max(0, Math.min(...cropPolygon.map((point) => point.y)) - padding);
+      const right = Math.min(naturalWidth, Math.max(...cropPolygon.map((point) => point.x)) + padding);
+      const bottom = Math.min(naturalHeight, Math.max(...cropPolygon.map((point) => point.y)) + padding);
+      const cropWidth = Math.max(1, right - left), cropHeight = Math.max(1, bottom - top);
+      const zoomFrame = stage.closest('.building-apt-zoom');
+      if (zoomFrame) {
+        zoomFrame.style.aspectRatio = '';
+        zoomFrame.style.height = '';
       }
-      const box = stage.getBoundingClientRect();
-      const frameH = box.height > 80 ? box.height : innerHeight * 0.62;
+      const stageBox = stage.getBoundingClientRect();
+      const frameHeight = stageBox.height > 80 ? stageBox.height : innerHeight * 0.62;
       const desktop = matchMedia('(min-width: 760px)').matches;
-      let cssW, cssH;
+      let displayWidth, displayHeight;
       if (desktop) {
-        const frameW = box.width > 80 ? box.width : frameH * (w / h);
+        const frameWidth = stageBox.width > 80 ? stageBox.width : frameHeight * (cropWidth / cropHeight);
         const gap = 7; // gap and padding
-        const fit = Math.min((frameW - gap * 2) / w, (frameH - gap * 2) / h);
-        cssW = w * fit;
-        cssH = h * fit;
-        if (zoom && w > h && cssH + gap * 2 < frameH - 1) { // limit stretching if width is greater than height
-          zoom.style.aspectRatio = 'auto';
-          zoom.style.height = `${Math.ceil(cssH + gap * 2)}px`;
+        const fit = Math.min((frameWidth - gap * 2) / cropWidth, (frameHeight - gap * 2) / cropHeight);
+        displayWidth = cropWidth * fit;
+        displayHeight = cropHeight * fit;
+        if (zoomFrame && cropWidth > cropHeight && displayHeight + gap * 2 < frameHeight - 1) { // limit stretching if width is greater than height
+          zoomFrame.style.aspectRatio = 'auto';
+          zoomFrame.style.height = `${Math.ceil(displayHeight + gap * 2)}px`;
         }
       } else { // mobile: wide plans fill the 62svh height and crop on the sides; taller plans fit inside the frame
-        const frameW = box.width > 80 ? box.width : innerWidth;
-        const fit = (w / h > frameW / frameH) ? frameH / h : Math.min(frameW / w, frameH / h);
-        cssW = w * fit;
-        cssH = h * fit;
+        const frameWidth = stageBox.width > 80 ? stageBox.width : innerWidth;
+        const fit = (cropWidth / cropHeight > frameWidth / frameHeight) ? frameHeight / cropHeight : Math.min(frameWidth / cropWidth, frameHeight / cropHeight);
+        displayWidth = cropWidth * fit;
+        displayHeight = cropHeight * fit;
       }
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-      canvas.style.width = `${cssW}px`;
-      canvas.style.height = `${cssH}px`;
-      canvas._box = { w: cssW, h: cssH };
-      markZoomLayout(zoom);
-      sizeFullscreen(zoom);
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cssW, cssH);
-      const sx = cssW / w, sy = cssH / h;
-      const path = () => {
-        ctx.beginPath();
-        poly.forEach((p, i) => { const x = (p.x - x0) * sx, y = (p.y - y0) * sy; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-        ctx.closePath();
+      const pixelRatio = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(displayWidth * pixelRatio);
+      canvas.height = Math.round(displayHeight * pixelRatio);
+      canvas.style.width = `${displayWidth}px`;
+      canvas.style.height = `${displayHeight}px`;
+      canvas._cropSize = { width: displayWidth, height: displayHeight };
+      markZoomLayout(zoomFrame);
+      sizeFullscreen(zoomFrame);
+      const context = canvas.getContext('2d');
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.clearRect(0, 0, displayWidth, displayHeight);
+      const scaleX = displayWidth / cropWidth, scaleY = displayHeight / cropHeight;
+      const traceCropPath = () => {
+        context.beginPath();
+        cropPolygon.forEach((point, index) => { const x = (point.x - left) * scaleX, y = (point.y - top) * scaleY; index ? context.lineTo(x, y) : context.moveTo(x, y); });
+        context.closePath();
       };
-      ctx.save();
-      path();
-      ctx.clip();
-      ctx.drawImage(image, x0, y0, w, h, 0, 0, cssW, cssH);
-      ctx.restore();
-      path();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
-      ctx.stroke();
-      applyPanRoom(z, stage, z.sig.value.s);
+      context.save();
+      traceCropPath();
+      context.clip();
+      context.drawImage(image, left, top, cropWidth, cropHeight, 0, 0, displayWidth, displayHeight);
+      context.restore();
+      traceCropPath();
+      context.lineWidth = 2;
+      context.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+      context.stroke();
+      applyPanRoom(zoom, stage, zoom.transform.value.scale);
     };
     image.src = imageUrl(file);
   };
-  return html`<div class="building-stage building-crop" ref=${(el) => { if (el) applyPanRoom(z, el, s); }} style=${`touch-action:${z.room ? 'none' : 'pan-y'}`} ...${zoomHandlers(z, { dx: planDx, drag: planDrag, canSwipe: () => false, onCommit: () => {}, dbl: true })}>
-    <div class="building-zoom-inner" style=${`transform:translate(${x}px,${y}px) scale(${s})`}>
+  return html`<div class="building-stage building-crop" ref=${(element) => { if (element) applyPanRoom(zoom, element, scale); }} style=${`touch-action:${zoom.panEnabled ? 'none' : 'pan-y'}`} ...${zoomHandlers(zoom, { swipeDx: planDx, dragging: planDrag, canSwipe: () => false, onCommit: () => {}, doubleClick: true })}>
+    <div class="building-zoom-inner" style=${`transform:translate(${panX}px,${panY}px) scale(${scale})`}>
       <canvas class="building-crop-view" ref=${draw} aria-label=${`План на ${unit.identifier}`} />
     </div>
   </div>`;
@@ -471,117 +471,117 @@ const Crop = ({ file, unit }) => {
 /* building */
 const Side = () => {
   if (!floorFile.value) {
-    const list = [...floors.value].sort((a, b) => (a.ent || '').localeCompare(b.ent || '', 'bg') || (a.floor ?? 0) - (b.floor ?? 0));
-    const many = facades.value.length > 1;
+    const floorList = [...floors.value].sort((left, right) => (left.entrance || '').localeCompare(right.entrance || '', 'bg') || (left.floor ?? 0) - (right.floor ?? 0));
+    const hasManyFacades = facades.value.length > 1;
     return html`<div class="building-side">
-      ${many ? html`<div class="building-side-head"><h3>Избери етаж и сграда</h3><div class="building-side-nav">
+      ${hasManyFacades ? html`<div class="building-side-head"><h3>Избери етаж и сграда</h3><div class="building-side-nav">
         <button class="button" type="button" aria-label="Предишна фасада" onClick=${() => stepFacade(-1)}>←</button>
         <button class="button" type="button" aria-label="Следваща фасада" onClick=${() => stepFacade(1)}>→</button>
       </div></div>` : html`<h3>Избери етаж</h3>`}
-      <div class="building-side-list">${list.map((f) => html`<button class=${'building-unit-row' + (hoveredId.value === f.p.id ? ' is-active' : '')} onClick=${() => openFloor(f.file)} onPointerEnter=${pointHover(f.p.id)} onPointerLeave=${pointHover('')}>
-        <span><b>${floorName(f.floor)}</b>${f.ent ? html` <span class="meta">· ${f.ent}</span>` : ''}</span><span class="meta">${f.free} свободни от ${f.units.length}</span></button>`)}</div></div>`;
+      <div class="building-side-list">${floorList.map((floor) => html`<button class=${'building-unit-row' + (hoveredId.value === floor.polygon.id ? ' is-active' : '')} onClick=${() => openFloor(floor.file)} onPointerEnter=${pointHover(floor.polygon.id)} onPointerLeave=${pointHover('')}>
+        <span><b>${floorName(floor.floor)}</b>${floor.entrance ? html` <span class="meta">· ${floor.entrance}</span>` : ''}</span><span class="meta">${floor.free} свободни от ${floor.units.length}</span></button>`)}</div></div>`;
   }
-  const list = [...floors.value].sort((a, b) => (a.ent || '').localeCompare(b.ent || '', 'bg') || (a.floor ?? 0) - (b.floor ?? 0));
-  const fl = list.find((f) => f.file === floorFile.value);
-  const at = list.indexOf(fl);
-  const prev = at > 0 ? list[at - 1] : null;
-  const next = at >= 0 && at < list.length - 1 ? list[at + 1] : null;
-  const us = (buildingData.value.shapes[floorFile.value]?.polygons || []).filter((u) => u.kind === 'unit');
+  const floorList = [...floors.value].sort((left, right) => (left.entrance || '').localeCompare(right.entrance || '', 'bg') || (left.floor ?? 0) - (right.floor ?? 0));
+  const currentFloor = floorList.find((floor) => floor.file === floorFile.value);
+  const currentIndex = floorList.indexOf(currentFloor);
+  const previousFloor = currentIndex > 0 ? floorList[currentIndex - 1] : null;
+  const nextFloor = currentIndex >= 0 && currentIndex < floorList.length - 1 ? floorList[currentIndex + 1] : null;
+  const units = (buildingData.value.shapes[floorFile.value]?.polygons || []).filter((unit) => unit.kind === 'unit');
   return html`<div class="building-side">
-    <div class="building-side-head"><h3>${floorName(fl?.floor)}${fl?.ent ? ' · ' + fl.ent : ''}</h3><button class="button button-outline" type="button" onClick=${() => openFloor('')}>← Към фасадата</button></div>
-    <div class="building-side-list">${us.map((u) => html`<button class=${'building-unit-row' + (hoveredId.value === u.id || selectedUnitId.value === u.id ? ' is-active' : '')} onClick=${() => selectUnit(u.id)} onPointerEnter=${pointHover(u.id)} onPointerLeave=${pointHover('')}>
-      <span><b>${unitIdLabel(u)}</b> <span class="meta"> · ${unitLabel(u)}${u.area ? ' · ' + u.area + ' м²' : ''}</span></span><span class=${'status' + (u.status === FREE ? '' : ' status-sold')}>${statusOf(u)}</span></button>`)}</div>
+    <div class="building-side-head"><h3>${floorName(currentFloor?.floor)}${currentFloor?.entrance ? ' · ' + currentFloor.entrance : ''}</h3><button class="button button-outline" type="button" onClick=${() => openFloor('')}>← Към фасадата</button></div>
+    <div class="building-side-list">${units.map((unit) => html`<button class=${'building-unit-row' + (hoveredId.value === unit.id || selectedUnitId.value === unit.id ? ' is-active' : '')} onClick=${() => selectUnit(unit.id)} onPointerEnter=${pointHover(unit.id)} onPointerLeave=${pointHover('')}>
+      <span><b>${unitIdLabel(unit)}</b> <span class="meta"> · ${unitLabel(unit)}${unit.area ? ' · ' + unit.area + ' м²' : ''}</span></span><span class=${'status' + (unit.status === FREE ? '' : ' status-sold')}>${statusOf(unit)}</span></button>`)}</div>
     <div class="building-floor-nav">
-      <button class="button button-outline" type="button" disabled=${!prev} onClick=${() => prev && openFloor(prev.file)}>${prev ? `← ${floorName(prev.floor)}` : '←'}</button>
-      <button class="button button-outline" type="button" disabled=${!next} onClick=${() => next && openFloor(next.file)}>${next ? `${floorName(next.floor)} →` : '→'}</button>
+      <button class="button button-outline" type="button" disabled=${!previousFloor} onClick=${() => previousFloor && openFloor(previousFloor.file)}>${previousFloor ? `← ${floorName(previousFloor.floor)}` : '←'}</button>
+      <button class="button button-outline" type="button" disabled=${!nextFloor} onClick=${() => nextFloor && openFloor(nextFloor.file)}>${nextFloor ? `${floorName(nextFloor.floor)} →` : '→'}</button>
     </div>
   </div>`;
 };
 
-const FullscreenClose = ({ onClose }) => html`<button class="icon-btn building-fullscreen-close" type="button" aria-label="Затвори" onPointerDown=${(e) => e.stopPropagation()} onClick=${onClose}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>`;
-addEventListener('resize', () => document.querySelectorAll('.building-viewer > .building-zoom').forEach((el) => { markZoomLayout(el); sizeFullscreen(el); }));
+const FullscreenClose = ({ onClose }) => html`<button class="icon-btn building-fullscreen-close" type="button" aria-label="Затвори" onPointerDown=${(event) => event.stopPropagation()} onClick=${onClose}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>`;
+addEventListener('resize', () => document.querySelectorAll('.building-viewer > .building-zoom').forEach((element) => { markZoomLayout(element); sizeFullscreen(element); }));
 const ApartmentMain = () => {
-  const e = allUnits.value[selectedUnitId.value];
-  if (!e) return null;
-  const key = 'crop:' + e.u.id;
-  const fs = fullscreenView.value === key;
-  return html`<div class=${'building-zoom building-apt-zoom' + (fs ? ' building-fullscreen' : '')} ref=${(el) => { if (!el) return; markZoomLayout(el); sizeFullscreen(el); }}>
-    <${Crop} key=${e.u.id} file=${e.file} unit=${e.u} />
-    <${ZoomButtons} z=${getZoom(key)} onFull=${() => openFullscreen(key)} />
-    ${fs ? html`<${FullscreenClose} onClose=${closeFullscreen} />` : null}
+  const entry = allUnits.value[selectedUnitId.value];
+  if (!entry) return null;
+  const key = 'crop:' + entry.unit.id;
+  const fullscreen = fullscreenView.value === key;
+  return html`<div class=${'building-zoom building-apt-zoom' + (fullscreen ? ' building-fullscreen' : '')} ref=${(element) => { if (!element) return; markZoomLayout(element); sizeFullscreen(element); }}>
+    <${Crop} key=${entry.unit.id} file=${entry.file} unit=${entry.unit} />
+    <${ZoomButtons} zoom=${getZoom(key)} onFullscreen=${() => openFullscreen(key)} />
+    ${fullscreen ? html`<${FullscreenClose} onClose=${closeFullscreen} />` : null}
   </div>`;
 };
 
 const ApartmentSide = () => {
-  const e = allUnits.value[selectedUnitId.value];
-  if (!e) return html`<div class="building-side"><p class="meta">Няма такъв обект.</p></div>`;
-  const u = e.u;
-  const list = floorsOnFacade(facades.value[facadeIndexFor(e.file)] || '');
-  const fl = list.find((f) => f.file === e.file);
-  const us = (buildingData.value.shapes[e.file]?.polygons || []).filter((x) => x.kind === 'unit');
-  const key = `${slug}#${u.identifier}`;
-  const on = favorites.value.includes(key);
-  const level = u.floor ?? fl?.floor;
-  const total = list.filter((f) => (f.floor ?? 0) >= 1 && (!fl?.ent || f.ent === fl.ent)).length;
-  const levelText = level == null ? '–' : (total ? `${level} / ${total}` : String(level));
-  const rows = [['Тип', TYPES[u.type] || unitLabel(u)], ['Стаи', u.rooms ?? '–'], ['Площ', u.area ? `${u.area} м²` : '–'], ['Етаж', levelText]];
+  const entry = allUnits.value[selectedUnitId.value];
+  if (!entry) return html`<div class="building-side"><p class="meta">Няма такъв обект.</p></div>`;
+  const unit = entry.unit;
+  const floorList = floorsOnFacade(facades.value[facadeIndexFor(entry.file)] || '');
+  const currentFloor = floorList.find((floor) => floor.file === entry.file);
+  const units = (buildingData.value.shapes[entry.file]?.polygons || []).filter((item) => item.kind === 'unit');
+  const favoriteKey = `${slug}#${unit.identifier}`;
+  const isFavorite = favorites.value.includes(favoriteKey);
+  const floorNumber = unit.floor ?? currentFloor?.floor;
+  const floorCount = floorList.filter((floor) => (floor.floor ?? 0) >= 1 && (!currentFloor?.entrance || floor.entrance === currentFloor.entrance)).length;
+  const levelText = floorNumber == null ? '–' : (floorCount ? `${floorNumber} / ${floorCount}` : String(floorNumber));
+  const rows = [['Тип', TYPES[unit.type] || unitLabel(unit)], ['Стаи', unit.rooms ?? '–'], ['Площ', unit.area ? `${unit.area} м²` : '–'], ['Етаж', levelText]];
   return html`<div class="building-side building-apt-side">
     <div class="building-side-head">
-      <div class="building-apt-id"><h3><span class=${u.status === FREE ? 'building-available' : 'building-sold'}>${unitIdLabel(u)}${fl?.ent ? ` · ${fl.ent}` : ''}</span></h3><button class=${'heart-btn' + (u.status === FREE ? ' building-available' : ' building-sold')} type="button" aria-label=${on ? 'В любими' : 'Добави в любими'} aria-pressed=${on} onClick=${() => toggleFavorite(key, { b: buildingData.value.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>${on ? '♥' : '♡'}</button></div>
-      <button class="button button-outline" type="button" onClick=${() => openFloor(e.file)}>← ${floorName(fl?.floor ?? u.floor)}</button>
+      <div class="building-apt-id"><h3><span class=${unit.status === FREE ? 'building-available' : 'building-sold'}>${unitIdLabel(unit)}${currentFloor?.entrance ? ` · ${currentFloor.entrance}` : ''}</span></h3><button class=${'heart-btn' + (unit.status === FREE ? ' building-available' : ' building-sold')} type="button" aria-label=${isFavorite ? 'В любими' : 'Добави в любими'} aria-pressed=${isFavorite} onClick=${() => toggleFavorite(favoriteKey, { title: buildingData.value.title, type: unit.type, rooms: unit.rooms, floor: unit.floor, area: unit.area })}>${isFavorite ? '♥' : '♡'}</button></div>
+      <button class="button button-outline" type="button" onClick=${() => openFloor(entry.file)}>← ${floorName(currentFloor?.floor ?? unit.floor)}</button>
     </div>
-    <span class=${'status' + (u.status === FREE ? '' : ' status-sold')}>${statusOf(u)}</span>
-    <div class="building-facts">${rows.map(([k, v]) => html`<div key=${k}><small>${k}</small><b>${v}</b></div>`)}</div>
-    ${us.length > 1 && html`<div class="building-siblings">${us.filter((x) => x.id !== u.id).map((x) => html`<button class="button button-outline" type="button" key=${x.id} onClick=${() => selectUnit(x.id)}>${unitIdLabel(x)} →</button>`)}</div>`}
+    <span class=${'status' + (unit.status === FREE ? '' : ' status-sold')}>${statusOf(unit)}</span>
+    <div class="building-facts">${rows.map(([label, value]) => html`<div key=${label}><small>${label}</small><b>${value}</b></div>`)}</div>
+    ${units.length > 1 && html`<div class="building-siblings">${units.filter((item) => item.id !== unit.id).map((item) => html`<button class="button button-outline" type="button" key=${item.id} onClick=${() => selectUnit(item.id)}>${unitIdLabel(item)} →</button>`)}</div>`}
   </div>`;
 };
 
 /* building */
 const Gallery = () => {
-  const g = buildingShots();
-  if (!g.length) return null;
-  const i = galleryIndex.value;
-  const z = getZoom('gallery');
-  const { s, x, y } = z.sig.value;
-  if (i < 0) return null;
+  const shots = buildingShots();
+  if (!shots.length) return null;
+  const index = galleryIndex.value;
+  const zoom = getZoom('gallery');
+  const { scale, panX, panY } = zoom.transform.value;
+  if (index < 0) return null;
   return html`<div class="building-lightbox" role="dialog" aria-modal="true" aria-label="Галерия">
       <div class="building-view-bar">
-        <div><b>Снимки</b><div class="meta">${i + 1} / ${g.length}</div></div>
+        <div><b>Снимки</b><div class="meta">${index + 1} / ${shots.length}</div></div>
         <div class="building-view-nav">
-          ${g.length > 1 && html`<button class="icon-btn" type="button" aria-label="Предишна" disabled=${i === 0} onClick=${(e) => { e.stopPropagation(); galleryStep(-1); }}>←</button>
-          <button class="icon-btn" type="button" aria-label="Следваща" disabled=${i === g.length - 1} onClick=${(e) => { e.stopPropagation(); galleryStep(1); }}>→</button>`}
-          <button class="icon-btn" type="button" aria-label="Затвори" onClick=${(e) => { e.stopPropagation(); closeGallery(); }}>✕</button>
+          ${shots.length > 1 && html`<button class="icon-btn" type="button" aria-label="Предишна" disabled=${index === 0} onClick=${(event) => { event.stopPropagation(); galleryStep(-1); }}>←</button>
+          <button class="icon-btn" type="button" aria-label="Следваща" disabled=${index === shots.length - 1} onClick=${(event) => { event.stopPropagation(); galleryStep(1); }}>→</button>`}
+          <button class="icon-btn" type="button" aria-label="Затвори" onClick=${(event) => { event.stopPropagation(); closeGallery(); }}>✕</button>
         </div>
       </div>
-      <div class="building-lightbox-stage" ...${zoomHandlers(z, { dx: galleryDx, drag: galleryDrag, canSwipe: () => g.length > 1, onCommit: galleryStep, dbl: true, resist: (d) => (i === 0 && d > 0) || (i === g.length - 1 && d < 0) ? .35 : 1 })} onClick=${(e) => { if (z.block || e.target.closest('img, button')) return; closeGallery(); }}>
-        <div class="building-lightbox-track" style=${trackStyle(i, galleryDx.value, galleryDrag.value)}>
-          ${g.map((p, k) => html`<div class="building-lightbox-slide" key=${p.file}>
-            <div class=${'building-lightbox-image' + (k === i ? ' is-active' : '')} style=${k === i ? `transform:translate(${x}px,${y}px) scale(${s})` : ''}>
-              <img src=${imageUrl(p.file)} alt="" draggable=${false} />
+      <div class="building-lightbox-stage" ...${zoomHandlers(zoom, { swipeDx: galleryDx, dragging: galleryDrag, canSwipe: () => shots.length > 1, onCommit: galleryStep, doubleClick: true, resistSwipe: (deltaX) => (index === 0 && deltaX > 0) || (index === shots.length - 1 && deltaX < 0) ? .35 : 1 })} onClick=${(event) => { if (zoom.blockClick || event.target.closest('img, button')) return; closeGallery(); }}>
+        <div class="building-lightbox-track" style=${trackStyle(index, galleryDx.value, galleryDrag.value)}>
+          ${shots.map((shot, slideIndex) => html`<div class="building-lightbox-slide" key=${shot.file}>
+            <div class=${'building-lightbox-image' + (slideIndex === index ? ' is-active' : '')} style=${slideIndex === index ? `transform:translate(${panX}px,${panY}px) scale(${scale})` : ''}>
+              <img src=${imageUrl(shot.file)} alt="" draggable=${false} />
             </div>
           </div>`)}
         </div>
-        <${ZoomButtons} z=${z} />
+        <${ZoomButtons} zoom=${zoom} />
       </div>
     </div>`;
 };
 
 /* building */
 const Contacts = () => {
-  const d = buildingData.value;
-  const items = [['Строител', d.builder], ['Адрес на сградата', [d.city, d.address].filter(Boolean).join(', ')], ['Офис на строителя', d.office], ['Телефон', d.phone && html`<a href=${'tel:' + d.phone.replace(/\s/g, '')}>${d.phone}</a>`], ['Имейл', d.email && html`<a href=${'mailto:' + d.email}>${d.email}</a>`]];
+  const data = buildingData.value;
+  const items = [['Строител', data.builder], ['Адрес на сградата', [data.city, data.address].filter(Boolean).join(', ')], ['Офис на строителя', data.office], ['Телефон', data.phone && html`<a href=${'tel:' + data.phone.replace(/\s/g, '')}>${data.phone}</a>`], ['Имейл', data.email && html`<a href=${'mailto:' + data.email}>${data.email}</a>`]];
   return html`<section class="dark" id="contacts"><h2>Свържи се със строителя</h2>
-    <dl class="building-contacts">${items.map(([k, v]) => v == null || v === '' ? null : html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></section>`;
+    <dl class="building-contacts">${items.map(([label, value]) => value == null || value === '' ? null : html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl></section>`;
 };
 
 /* building */
 const BuildingPage = () => {
-  if (loadError.value) return html`<section class="building-hero"><div><${Label} t="404" /><h2>Не открихме такава сграда.</h2>
+  if (loadError.value) return html`<section class="building-hero"><div><${Label} title="404" /><h2>Не открихме такава сграда.</h2>
     <p class="lead">Адресът <b class="building-mono">novasgrada.bg/${loadError.value}</b> не води към сграда. Провери написаното на банера.</p>
     <div class="building-cta"><a class="button" href="/#start">Опитай отново →</a></div></div></section>`;
   if (!buildingData.value) return html`<section><p class="meta">Зареждане…</p></section>`;
-  const plan = planViewOpen.value;
-  if (!plan) return html`
+  const showPlanView = planViewOpen.value;
+  if (!showPlanView) return html`
     <${Home} />
     <${Gallery} />
     <${Contacts} />`;
@@ -598,27 +598,27 @@ const BuildingPage = () => {
 export const renderBuilding = (root) => {
   addEventListener('hashchange', onRoute);
   addEventListener('popstate', onRoute);
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && (menuOpen.value || panel.value)) return;
-    if (e.key === 'Escape' && fullscreenView.value) return closeFullscreen();
-    if (selectedUnitId.value && galleryIndex.value < 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-      if (e.key === 'ArrowRight') stepUnit(1);
-      if (e.key === 'ArrowLeft') stepUnit(-1);
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && (menuOpen.value || panel.value)) return;
+    if (event.key === 'Escape' && fullscreenView.value) return closeFullscreen();
+    if (selectedUnitId.value && galleryIndex.value < 0 && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+      if (event.key === 'ArrowRight') stepUnit(1);
+      if (event.key === 'ArrowLeft') stepUnit(-1);
       return;
     }
     if (galleryIndex.value < 0) return;
-    if (e.key === 'Escape') closeGallery();
-    if (e.key === 'ArrowRight') galleryStep(1);
-    if (e.key === 'ArrowLeft') galleryStep(-1);
+    if (event.key === 'Escape') closeGallery();
+    if (event.key === 'ArrowRight') galleryStep(1);
+    if (event.key === 'ArrowLeft') galleryStep(-1);
   });
   if (slug) fetch(`/${BUILDINGS_PATH}/${slug}/data.json`)
-    .then((r) => { if (!r.ok) throw 0; return r.json(); })
-    .then((d) => {
-      buildingData.value = d;
+    .then((response) => { if (!response.ok) throw 0; return response.json(); })
+    .then((data) => {
+      buildingData.value = data;
       const remembered = readStorage('addr') || '';
-      const same = buildings.value.find((b) => b.slug === remembered || b.title === remembered);
+      const same = buildings.value.find((building) => building.slug === remembered || building.title === remembered);
       if (same?.slug !== slug) writeStorage('addr', slug);
-      document.title = `${d.title} – novasgrada.bg`;
+      document.title = `${data.title} – novasgrada.bg`;
       applyRoute();
     })
     .catch(() => { loadError.value = slug; });
@@ -628,21 +628,21 @@ export const renderBuilding = (root) => {
 const buildingValue = (value) => String(value || '').trim();
 const buildingShots = () => {
   const seen = new Set();
-  const out = [];
+  const shots = [];
   for (const item of buildingData.value?.components || []) {
     for (const file of [item?.image1, item?.image2]) {
       if (!file || seen.has(file)) continue;
       seen.add(file);
-      out.push({ file });
+      shots.push({ file });
     }
   }
-  return out;
+  return shots;
 };
 const buildingOpen = (file) => {
-  const ix = buildingShots().findIndex((shot) => shot.file === file);
-  if (ix < 0) return;
+  const index = buildingShots().findIndex((shot) => shot.file === file);
+  if (index < 0) return;
   resetZoom('gallery');
-  galleryIndex.value = ix;
+  galleryIndex.value = index;
 };
 const buildingGallery = () => {
   if (!buildingShots().length) return;
@@ -664,11 +664,11 @@ const BuildingButton = ({ label, url, alt }) => {
   const text = buildingValue(label);
   const href = buildingHref(url);
   if (!text) return null;
-  const cls = 'building-btn' + (alt ? ' building-btn-outline' : '');
-  if (!href) return html`<span class=${cls}>${text}</span>`;
-  if (href === '#facade-0') return html`<a class=${cls} href="#facade-0" onClick=${(e) => { e.preventDefault(); showPlan(); }}>${text}</a>`;
-  if (href === '#gallery') return html`<a class=${cls} href="#gallery" onClick=${(e) => { e.preventDefault(); buildingGallery(); }}>${text}</a>`;
-  return html`<a class=${cls} href=${href}>${text}</a>`;
+  const className = 'building-btn' + (alt ? ' building-btn-outline' : '');
+  if (!href) return html`<span class=${className}>${text}</span>`;
+  if (href === '#facade-0') return html`<a class=${className} href="#facade-0" onClick=${(event) => { event.preventDefault(); showPlan(); }}>${text}</a>`;
+  if (href === '#gallery') return html`<a class=${className} href="#gallery" onClick=${(event) => { event.preventDefault(); buildingGallery(); }}>${text}</a>`;
+  return html`<a class=${className} href=${href}>${text}</a>`;
 };
 const Shot = ({ file, caption, kind }) => {
   if (!file) return null;
