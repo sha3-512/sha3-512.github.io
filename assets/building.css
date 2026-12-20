@@ -209,6 +209,91 @@ section.building-block { padding: 28px 20px; }
   .building-overlap .building-shot-small { position: static; width: 100%; margin-top: 12px; }
   .building-hero-glass-card { margin: 12px; }
 }
+
+/* светла стъклена тема */
+:root[data-theme=light] .building-viewer > .building-zoom,
+:root[data-theme=light] .building-unit-row,
+:root[data-theme=light] .building-facts div,
+:root[data-theme=light] .building-card,
+:root[data-theme=light] .building-chip,
+:root[data-theme=light] .building-spec,
+:root[data-theme=light] .building-shot,
+:root[data-theme=light] .building-hero-glass-card,
+:root[data-theme=light] .building-view-bar,
+:root[data-theme=light] .building-zoom-controls .icon-btn,
+:root[data-theme=light] .building-caption {
+  background: var(--glass);
+  border-color: var(--glass-b);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: var(--shadow);
+}
+:root[data-theme=light] .building-viewer > .building-zoom,
+:root[data-theme=light] .building-card,
+:root[data-theme=light] .building-chip,
+:root[data-theme=light] .building-spec,
+:root[data-theme=light] .building-shot,
+:root[data-theme=light] .building-hero-glass-card { border-radius: 24px; }
+:root[data-theme=light] .building-unit-row,
+:root[data-theme=light] .building-facts div { border-radius: 16px; }
+:root[data-theme=light] .building-btn,
+:root[data-theme=light] .building-caption { border-radius: 999px; }
+:root[data-theme=light] .building-caption { left: 12px; bottom: 12px; }
+:root[data-theme=light] .building-view-bar { border-radius: 0 0 22px 22px; }
+:root[data-theme=light] .building-row {
+  background: var(--glass);
+  border: 1px solid var(--glass-b);
+  border-radius: 24px;
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: var(--shadow);
+  margin: 0 20px 20px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+@media (min-width: 760px) {
+  :root[data-theme=light] .building-row { margin: 0 48px 48px; padding-left: 28px; padding-right: 28px; }
+}
+:root[data-theme=light] section.building-block:not(.building-row):not(.building-hero-glass) {
+  padding-top: 0;
+  padding-bottom: 20px;
+}
+:root[data-theme=light] .building-hero-brut { margin-top: 12px; }
+:root[data-theme=light] .building-hero-glass {
+  margin: 12px 20px 20px;
+  padding: 0;
+  border-radius: 24px;
+  min-height: min(72vh, 640px);
+}
+:root[data-theme=light] .building-lightbox {
+  background: var(--glass);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+}
+:root[data-theme=light] .building-lightbox .building-view-bar {
+  margin: 10px 14px 0;
+  border: 1px solid var(--glass-b);
+  border-radius: 28px;
+}
+:root[data-theme=light] .building-viewer > .building-zoom.building-fullscreen {
+  border-radius: 0;
+  background: var(--glass);
+}
+@media (min-width: 760px) {
+  :root[data-theme=light] section.building-block:not(.building-row):not(.building-hero-glass) {
+    padding-bottom: 48px;
+  }
+  :root[data-theme=light] .building-hero-brut { margin-top: 16px; }
+  :root[data-theme=light] .building-hero-glass { margin: 16px 48px 48px; }
+}
+@media (max-width: 759px) {
+  :root[data-theme=light] .building-viewer > .building-zoom:not(.building-fullscreen) {
+    border-radius: 0;
+    margin-top: 12px;
+  }
+}
+/* светла стъклена тема */
+
 @media (prefers-reduced-motion: reduce) {
   .building-facade-track, .building-lightbox-track { transition: none; }
 }
