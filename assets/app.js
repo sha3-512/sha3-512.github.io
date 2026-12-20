@@ -21,42 +21,42 @@ const cities = [
 ];
 
 // Груб контур на България [lng, lat]
-const BG = [
+const bulgariaOutline = [
   [22.36, 43.8], [22.9, 43.2], [22.4, 42.3], [22.9, 41.9], [24.0, 41.5], [25.3, 41.3],
   [26.2, 41.7], [26.1, 42.0], [27.4, 42.1], [28.0, 43.0], [28.6, 43.7], [28.0, 43.9],
   [27.0, 44.15], [26.1, 43.9], [24.7, 43.7], [23.0, 44.0],
 ];
 
 /* ---------- constants ----------*/
-export const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-export const put = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+export const readStorage = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+export const writeStorage = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
 export const CONTACT = { phone: '+359 988 98 2462', email: 'info@novasgrada.bg' };
 export const TYPES = { apartment: 'Апартамент', studio: 'Ателие', shop: 'Магазин', garage: 'Гараж', parking: 'Паркомясто', cellar: 'Мазе' };
 const roomTypes = new Set(['apartment', 'studio', 'shop']);
 
-export const theme = signal(get('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-effect(() => { document.documentElement.dataset.theme = theme.value; put('theme', theme.value); });
+export const theme = signal(readStorage('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+effect(() => { document.documentElement.dataset.theme = theme.value; writeStorage('theme', theme.value); });
 
-export const favs = signal(JSON.parse(get('favs') || '[]'));
-export const favMeta = signal(JSON.parse(get('favMeta') || '{}'));
+export const favorites = signal(JSON.parse(readStorage('favs') || '[]'));
+export const favoriteMeta = signal(JSON.parse(readStorage('favMeta') || '{}'));
 effect(() => { 
-  put('favs', JSON.stringify(favs.value)); 
-  put('favMeta', JSON.stringify(favMeta.value)); 
+  writeStorage('favs', JSON.stringify(favorites.value)); 
+  writeStorage('favMeta', JSON.stringify(favoriteMeta.value)); 
 });
 export const buildings = signal(DATA);
 export const panel = signal('');         // '' | 'favs' | 'filters'
 export const menuOpen = signal(false);
-export const cmp = signal([]);
+export const compareIds = signal([]);
 export const extraNav = signal(null);
 
 /* index */
-const addr = signal(get('addr') || '');
-const found = computed(() => { const q = addr.value; return q && buildings.value.find((b) => b.slug === q || b.title === q); });
-const suggest = computed(() => { const q = addr.value; return q && !found.value ? buildings.value.find((b) => b.slug.startsWith(q) || b.title.startsWith(q)) : null; });
-effect(() => { if (found.value) put('addr', addr.value); });
+const searchAddress = signal(readStorage('addr') || '');
+const foundBuilding = computed(() => { const q = searchAddress.value; return q && buildings.value.find((b) => b.slug === q || b.title === q); });
+const suggestedBuilding = computed(() => { const q = searchAddress.value; return q && !foundBuilding.value ? buildings.value.find((b) => b.slug.startsWith(q) || b.title.startsWith(q)) : null; });
+effect(() => { if (foundBuilding.value) writeStorage('addr', searchAddress.value); });
 const mapCity = signal('');
-const mapB = signal('');
+const mapBuilding = signal('');
 const filters = { city: signal(''), type: signal('all'), rooms: signal(0), min: signal(30), max: signal(150) };
 const results = computed(() => {
   const out = [];
@@ -72,8 +72,8 @@ const results = computed(() => {
   }
   return out;
 });
-const active = computed(() => (filters.city.value ? 1 : 0) + (filters.type.value !== 'all' ? 1 : 0) + (filters.rooms.value ? 1 : 0) + (filters.min.value > 30 || filters.max.value < 150 ? 1 : 0));
-const total = computed(() => results.value.reduce((n, r) => n + r.us.length, 0));
+const activeFilterCount = computed(() => (filters.city.value ? 1 : 0) + (filters.type.value !== 'all' ? 1 : 0) + (filters.rooms.value ? 1 : 0) + (filters.min.value > 30 || filters.max.value < 150 ? 1 : 0));
+const resultCount = computed(() => results.value.reduce((n, r) => n + r.us.length, 0));
 
 /* builders */
 const OFFER = [
@@ -97,23 +97,23 @@ const FAQ = [
   ['Как се променя статусът на обект?', 'Съобщавате ни за промяната и обновяваме страницата на сградата.'],
   ['Какви са условията?', 'Услугата е с абонамент. Свържете се с нас и ще ви изпратим подробности.'],
 ];
-const form = { name: signal(''), bld: signal(''), phone: signal('') };
+const form = { name: signal(''), building: signal(''), phone: signal('') };
 
 /* ---------- utility ---------- */
 
-export const toggleFav = (k, meta) => {
-  if (favs.value.includes(k)) favs.value = favs.value.filter((x) => x !== k);
-  else { favs.value = [...favs.value, k]; favMeta.value = { ...favMeta.value, [k]: meta }; }
+export const toggleFavorite = (k, meta) => {
+  if (favorites.value.includes(k)) favorites.value = favorites.value.filter((x) => x !== k);
+  else { favorites.value = [...favorites.value, k]; favoriteMeta.value = { ...favoriteMeta.value, [k]: meta }; }
 };
-export const close = () => { panel.value = ''; };
+export const closePanel = () => { panel.value = ''; };
 export const unitLabel = (u) => (u.type === 'apartment' ? (u.rooms ? `${u.rooms}-стаен` : 'Апартамент') : TYPES[u.type] || u.type);
-export const unitIndex = (u) => { return `# ${u.identifier}` };
+export const unitIdLabel = (u) => { return `# ${u.identifier}` };
 
-const toggleCmp = (k) => { cmp.value = cmp.value.includes(k) ? cmp.value.filter((x) => x !== k) : cmp.value.length < 3 ? [...cmp.value, k] : cmp.value; };
+const toggleCompare = (k) => { compareIds.value = compareIds.value.includes(k) ? compareIds.value.filter((x) => x !== k) : compareIds.value.length < 3 ? [...compareIds.value, k] : compareIds.value; };
 
-const bx = ([lng, lat]) => [(lng - 22) * 48, (44.5 - lat) * 60];
+const projectMap = ([lng, lat]) => [(lng - 22) * 48, (44.5 - lat) * 60];
 const mailto = () => {
-  const body = `Име: ${form.name.value}\nСграда: ${form.bld.value}\nТелефон: ${form.phone.value}`;
+  const body = `Име: ${form.name.value}\nСграда: ${form.building.value}\nТелефон: ${form.phone.value}`;
   return `mailto:${CONTACT.email}?subject=${encodeURIComponent('Заявка от строител')}&body=${encodeURIComponent(body)}`;
 };
 /* ---------- компоненти ---------- */
@@ -128,7 +128,7 @@ export const Nav = () => html`
     <div class="nav-actions">
       <div id="menu" class=${'nav-links' + (menuOpen.value ? ' is-open' : '')} onClick=${() => (menuOpen.value = false)}>
         ${extraNav.value ? extraNav.value() : html`<a href="/#search">Търсене</a><a href="/#map">Карта</a><a href="/builders">За строители</a>`}</div>
-      <button class="icon-btn" aria-label=${`Любими: ${favs.value.length}`} onClick=${() => { panel.value = 'favs'; menuOpen.value = false; }}>♡ ${favs.value.length}</button>
+      <button class="icon-btn" aria-label=${`Любими: ${favorites.value.length}`} onClick=${() => { panel.value = 'favs'; menuOpen.value = false; }}>♡ ${favorites.value.length}</button>
       <button class="icon-btn" aria-label="Смени темата" onClick=${() => (theme.value = theme.value === 'dark' ? 'light' : 'dark')}>◐</button>
       <button class="icon-btn nav-burger" aria-label="Меню" aria-expanded=${menuOpen.value} aria-controls="menu" onClick=${() => (menuOpen.value = !menuOpen.value)}>${menuOpen.value ? '✕' : '☰'}</button>
     </div>
@@ -140,32 +140,32 @@ export const Footer = () => html`
     <div class="meta"><a href="/#start">Намери сграда</a> · <a href="/builders">За строители</a> · © 2027</div>
   </footer>`;
 
-  export const FavPanel = () => {
-    const items = favs.value.map((k) => {
+  export const FavoritesPanel = () => {
+    const items = favorites.value.map((k) => {
       const [slug, identifier] = k.split('#'); 
-      const m = favMeta.value[k] || {};
+      const m = favoriteMeta.value[k] || {};
       const b = buildings.value.find((x) => x.slug === slug);
       return { k, m, identifier, title: m.b || slug, stale: !!b && !b.units.some((u) => u.identifier === identifier) };
     });
-    const pick = items.filter((i) => cmp.value.includes(i.k));
+    const pick = items.filter((i) => compareIds.value.includes(i.k));
     const rows = [['Сграда', (m) => m.b || '–'], ['Тип', (m) => TYPES[m.type] || '–'], ['Стаи', (m) => m.rooms || '–'], ['Етаж', (m) => m.floor ?? '–'], ['Площ', (m) => (m.area ? m.area + ' м²' : '–')]];
     return html`<aside class=${'fav-drawer' + (panel.value === 'favs' ? ' is-open' : '')} role="dialog" aria-label="Любими">
-      <div class="sheet-head" style="display:flex"><h3>Любими</h3><button class="icon-btn" aria-label="Затвори" onClick=${close}>✕</button></div>
+      <div class="sheet-head" style="display:flex"><h3>Любими</h3><button class="icon-btn" aria-label="Затвори" onClick=${closePanel}>✕</button></div>
       ${!items.length ? html`<p class="lead">Още няма любими. Натисни ♡ до обект в търсачката или в сграда.</p>` : html`
         <ul class="fav-list">${items.map((i) => html`<li>
-          <a href=${'/' + i.k}><b>${i.title}</b><span class="meta">${i.stale ? 'Вече не е свободен' : `${unitLabel(i.m)} · ет. ${i.m.floor ?? '–'} · ${unitIndex({ identifier: i.identifier })}${i.m.area ? ' · ' + i.m.area + ' м²' : ''}`}</span></a>
-          <button class="filter-chip filter-chip-small" aria-pressed=${cmp.value.includes(i.k)} onClick=${() => toggleCmp(i.k)}>Сравни</button>
-          <button class="icon-btn" aria-label="Премахни" onClick=${() => { toggleFav(i.k); cmp.value = cmp.value.filter((x) => x !== i.k); }}>✕</button></li>`)}</ul>
+          <a href=${'/' + i.k}><b>${i.title}</b><span class="meta">${i.stale ? 'Вече не е свободен' : `${unitLabel(i.m)} · ет. ${i.m.floor ?? '–'} · ${unitIdLabel({ identifier: i.identifier })}${i.m.area ? ' · ' + i.m.area + ' м²' : ''}`}</span></a>
+          <button class="filter-chip filter-chip-small" aria-pressed=${compareIds.value.includes(i.k)} onClick=${() => toggleCompare(i.k)}>Сравни</button>
+          <button class="icon-btn" aria-label="Премахни" onClick=${() => { toggleFavorite(i.k); compareIds.value = compareIds.value.filter((x) => x !== i.k); }}>✕</button></li>`)}</ul>
         ${pick.length > 1 ? html`<table class="compare-table"><tbody>${rows.map(([l, fn]) => html`<tr><th scope="row">${l}</th>${pick.map((i) => html`<td>${fn(i.m)}</td>`)}</tr>`)}</tbody></table>`
           : html`<p class="meta" style="margin-top:16px">Избери 2 или 3 обекта и ги сравни един до друг.</p>`}`}
     </aside>`;
   };
 
-const Shell = ({ children }) => html`<${Nav} /><main>${children}</main><${Footer} /><${FavPanel} />
-  <div class=${'overlay-scrim' + (panel.value ? ' is-visible' : '')} onClick=${close}></div>`;
+const Shell = ({ children }) => html`<${Nav} /><main>${children}</main><${Footer} /><${FavoritesPanel} />
+  <div class=${'overlay-scrim' + (panel.value ? ' is-visible' : '')} onClick=${closePanel}></div>`;
 
 export const mount = (root, Page) => {
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); menuOpen.value = false; } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePanel(); menuOpen.value = false; } });
   render(html`<${Shell}><${Page} /><//>`, root);
 }
 
@@ -173,14 +173,14 @@ export const mount = (root, Page) => {
 const Hero = () => {
   const go = (e) => {
     e.preventDefault();
-    if (found.value) return (location.href = '/' + found.value.slug);
-    if (suggest.value) return (location.href = '/' + suggest.value.slug);
-    const q = addr.value.trim().replace(/^\/+/, '').split('/')[0];
+    if (foundBuilding.value) return (location.href = '/' + foundBuilding.value.slug);
+    if (suggestedBuilding.value) return (location.href = '/' + suggestedBuilding.value.slug);
+    const q = searchAddress.value.trim().replace(/^\/+/, '').split('/')[0];
     if (q) location.href = '/' + encodeURIComponent(q);
   };
-  const hint = !addr.value ? 'Напиши името на сградата'
-    : found.value ? html`Намерихме сградата ✓`
-    : suggest.value ? html`Може би: <b onClick=${() => (location.href = '/' + suggest.value.slug)}>${suggest.value.slug}</b>`
+  const hint = !searchAddress.value ? 'Напиши името на сградата'
+    : foundBuilding.value ? html`Намерихме сградата ✓`
+    : suggestedBuilding.value ? html`Може би: <b onClick=${() => (location.href = '/' + suggestedBuilding.value.slug)}>${suggestedBuilding.value.slug}</b>`
     : 'Отвори адреса със стрелката.';
   return html`
   <section class="index-hero" id="start">
@@ -207,8 +207,8 @@ const Hero = () => {
       <form class="index-address" onSubmit=${go}>
         <span>novasgrada.bg/</span>
         <input inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="име"
-          aria-label="Адрес от банера" value=${addr.value} 
-          onInput=${(e) => (addr.value = e.target.value)} />
+          aria-label="Адрес от банера" value=${searchAddress.value} 
+          onInput=${(e) => (searchAddress.value = e.target.value)} />
         <button class="index-go" aria-label="Отвори сградата">→</button>
       </form>
       <div class="index-hint" aria-live="polite">${hint}</div>
@@ -262,63 +262,63 @@ const MapSection = () => {
     <div class="index-map">
       <div class="index-map-frame">
         ${!c ? html`<svg viewBox="0 0 320 200" role="img" aria-label="Карта на България">
-          <path d=${'M' + BG.map((p) => bx(p).join(',')).join('L') + 'Z'} fill="none" stroke="var(--grid)" stroke-width="1.3" />
-          ${cities.map((ct) => { const [x, y] = bx([ct.lng, ct.lat]); return html`<g class="index-map-point" tabindex="0" onClick=${() => (mapCity.value = ct.name)}>
+          <path d=${'M' + bulgariaOutline.map((p) => projectMap(p).join(',')).join('L') + 'Z'} fill="none" stroke="var(--grid)" stroke-width="1.3" />
+          ${cities.map((ct) => { const [x, y] = projectMap([ct.lng, ct.lat]); return html`<g class="index-map-point" tabindex="0" onClick=${() => (mapCity.value = ct.name)}>
             <circle class="index-map-pulse" cx=${x} cy=${y} r="5" fill="var(--acfill)" /><circle cx=${x} cy=${y} r="5" fill="var(--acfill)" stroke="var(--ac)" />
             <text x=${x + (ct.dx ?? 9)} y=${y + (ct.dy ?? 3)} text-anchor=${ct.anchor || 'start'} font-size="10" fill="var(--tx2)" font-family="JetBrains Mono,monospace">${ct.name}</text></g>`; })}</svg>`
         : html`<svg viewBox="0 0 320 200" role="img" aria-label=${'Схема на ' + c.name}>
           <path class="index-svg-grid" d="M0 50H320M0 100H320M0 150H320M80 0V200M160 0V200M240 0V200M0 167L320 33" />
-          ${inCity.filter((b) => Number.isFinite(b.lat) && Number.isFinite(b.lng)).map((b) => { const [x, y] = pos(b); return html`<g class="index-map-point" tabindex="0" onClick=${() => (mapB.value = b.slug)}>
-            <circle cx=${x} cy=${y} r=${b.slug === mapB.value ? 9 : 6} fill="var(--acfill)" stroke="var(--ac)" stroke-width="2" /></g>`; })}</svg>`}
+          ${inCity.filter((b) => Number.isFinite(b.lat) && Number.isFinite(b.lng)).map((b) => { const [x, y] = pos(b); return html`<g class="index-map-point" tabindex="0" onClick=${() => (mapBuilding.value = b.slug)}>
+            <circle cx=${x} cy=${y} r=${b.slug === mapBuilding.value ? 9 : 6} fill="var(--acfill)" stroke="var(--ac)" stroke-width="2" /></g>`; })}</svg>`}
       </div>
       <div class="index-map-side">
-        ${c && html`<div class="index-city-row"><h3 class="index-city-title">${c.name}</h3><button class="button button-outline" onClick=${() => { mapCity.value = ''; mapB.value = ''; }}>← Цяла България</button></div>`}
+        ${c && html`<div class="index-city-row"><h3 class="index-city-title">${c.name}</h3><button class="button button-outline" onClick=${() => { mapCity.value = ''; mapBuilding.value = ''; }}>← Цяла България</button></div>`}
         ${!c ? cities.map((ct) => html`<button class="index-city" onClick=${() => (mapCity.value = ct.name)}><strong>${ct.name}</strong>
           <span class="meta">${buildings.value.filter((b) => b.city === ct.name).length} сгради →</span></button>`)
-        : inCity.map((b) => b.slug === mapB.value
+        : inCity.map((b) => b.slug === mapBuilding.value
           ? html`<a class="button" href=${'/' + b.slug}><strong>${b.title} →</strong><span class="meta">${b.units.length} свободни</span></a>`
-          : html`<button class="index-city" onClick=${() => (mapB.value = b.slug)}><strong>${b.title}</strong><span class="meta">${b.units.length} свободни</span></button>`)}
+          : html`<button class="index-city" onClick=${() => (mapBuilding.value = b.slug)}><strong>${b.title}</strong><span class="meta">${b.units.length} свободни</span></button>`)}
       </div>
     </div>
   </section>`;
 };
 
 /* index */
-const Chip = ({ on, set, children }) => html`<button class="filter-chip" aria-pressed=${on} onClick=${set}>${children}</button>`;
+const FilterChip = ({ on, set, children }) => html`<button class="filter-chip" aria-pressed=${on} onClick=${set}>${children}</button>`;
 const Search = () => html`
   <section id="search">
     <${Label} n="05" t="Намери по параметри" />
     <h2>Какво търсиш?</h2>
     <div class="index-filter-buttons">
-      <button class="button button-outline" onClick=${() => (panel.value = 'filters')}>Филтрирай${active.value ? ` (${active.value})` : ''}</button>
-      <button class="button" onClick=${() => (panel.value = 'results')}>${total.value} ${total.value === 1 ? 'резултат' : 'резултата'}</button>
+      <button class="button button-outline" onClick=${() => (panel.value = 'filters')}>Филтрирай${activeFilterCount.value ? ` (${activeFilterCount.value})` : ''}</button>
+      <button class="button" onClick=${() => (panel.value = 'results')}>${resultCount.value} ${resultCount.value === 1 ? 'резултат' : 'резултата'}</button>
     </div>
     <div class="index-search">
       <div class=${'index-filter-sheet' + (panel.value === 'filters' ? ' is-open' : '')} role="group" aria-label="Филтри">
-        <div class="sheet-head"><h3>Филтри</h3><button class="icon-btn" aria-label="Затвори" onClick=${close}>✕</button></div>
+        <div class="sheet-head"><h3>Филтри</h3><button class="icon-btn" aria-label="Затвори" onClick=${closePanel}>✕</button></div>
         <div class="index-filters">
           <div class="meta">Град</div>
-          <div class="index-chips"><${Chip} on=${!filters.city.value} set=${() => (filters.city.value = '')}>Всички<//>
-            ${cities.map((c) => html`<${Chip} on=${filters.city.value === c.name} set=${() => (filters.city.value = c.name)}>${c.name}<//>`)}</div>
+          <div class="index-chips"><${FilterChip} on=${!filters.city.value} set=${() => (filters.city.value = '')}>Всички<//>
+            ${cities.map((c) => html`<${FilterChip} on=${filters.city.value === c.name} set=${() => (filters.city.value = c.name)}>${c.name}<//>`)}</div>
           <div class="meta">Тип</div>
-          <div class="index-chips">${[['all', 'Всички'], ...Object.entries(TYPES)].map(([v, l]) => html`<${Chip} on=${filters.type.value === v} set=${() => (filters.type.value = v)}>${l}<//>`)}</div>
+          <div class="index-chips">${[['all', 'Всички'], ...Object.entries(TYPES)].map(([v, l]) => html`<${FilterChip} on=${filters.type.value === v} set=${() => (filters.type.value = v)}>${l}<//>`)}</div>
           ${(filters.type.value === 'all' || roomTypes.has(filters.type.value)) && html`<div class="meta">Стаи</div>
-          <div class="index-chips">${[[0, 'Всички'], [1, '1'], [2, '2'], [3, '3+']].map(([v, l]) => html`<${Chip} on=${filters.rooms.value === v} set=${() => (filters.rooms.value = v)}>${l}<//>`)}</div>`}
+          <div class="index-chips">${[[0, 'Всички'], [1, '1'], [2, '2'], [3, '3+']].map(([v, l]) => html`<${FilterChip} on=${filters.rooms.value === v} set=${() => (filters.rooms.value = v)}>${l}<//>`)}</div>`}
           <div class="meta">Квадратура: ${filters.min.value}–${filters.max.value} м²</div>
           <div class="index-range">
             <input type="range" min="10" max="200" aria-label="Минимум м²" value=${filters.min.value} onInput=${(e) => (filters.min.value = Math.min(+e.target.value, filters.max.value))} />
             <input type="range" min="10" max="200" aria-label="Максимум м²" value=${filters.max.value} onInput=${(e) => (filters.max.value = Math.max(+e.target.value, filters.min.value))} />
           </div>
         </div>
-        <div class="sheet-foot"><button class="button" onClick=${() => (panel.value = 'results')}>Покажи ${total.value} ${total.value === 1 ? 'резултат' : 'резултата'}</button></div>
+        <div class="sheet-foot"><button class="button" onClick=${() => (panel.value = 'results')}>Покажи ${resultCount.value} ${resultCount.value === 1 ? 'резултат' : 'резултата'}</button></div>
       </div>
       <div class=${'index-results' + (panel.value === 'results' ? ' is-open' : '')} aria-live="polite">
-        <div class="sheet-head"><h3>Резултати</h3><button class="icon-btn" aria-label="Затвори" onClick=${close}>✕</button></div>
-        <div class="meta">${total.value} ${total.value === 1 ? 'резултат' : 'резултата'}</div>
+        <div class="sheet-head"><h3>Резултати</h3><button class="icon-btn" aria-label="Затвори" onClick=${closePanel}>✕</button></div>
+        <div class="meta">${resultCount.value} ${resultCount.value === 1 ? 'резултат' : 'резултата'}</div>
         ${results.value.map(({ b, us }) => html`<div class="index-result-group"><h4><a href=${'/' + b.slug}>${b.title}</a><span class="meta">${b.city}</span></h4>
-          ${us.map((u) => html`<div class="index-result-row"><a href=${`/${b.slug}#${u.identifier}`}><span>${unitLabel(u)} · ет. ${u.floor} · ${unitIndex(u)}</span>${Number.isFinite(u.area) ? html`<span>${u.area} м²</span>` : null}</a>
-            <button class="heart-btn" aria-label="Любим" aria-pressed=${favs.value.includes(b.slug + '#' + u.identifier)} onClick=${() => toggleFav(b.slug + '#' + u.identifier, { b: b.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>♡</button></div>`)}</div>`)}
-        ${!total.value && html`<p class="lead">Няма свободни обекти с тези филтри. Разшири квадратурата или избери друг град.</p>`}
+          ${us.map((u) => html`<div class="index-result-row"><a href=${`/${b.slug}#${u.identifier}`}><span>${unitLabel(u)} · ет. ${u.floor} · ${unitIdLabel(u)}</span>${Number.isFinite(u.area) ? html`<span>${u.area} м²</span>` : null}</a>
+            <button class="heart-btn" aria-label="Любим" aria-pressed=${favorites.value.includes(b.slug + '#' + u.identifier)} onClick=${() => toggleFavorite(b.slug + '#' + u.identifier, { b: b.title, type: u.type, rooms: u.rooms, floor: u.floor, area: u.area })}>♡</button></div>`)}</div>`)}
+        ${!resultCount.value && html`<p class="lead">Няма свободни обекти с тези филтри. Разшири квадратурата или избери друг град.</p>`}
       </div>
     </div>
   </section>`;
@@ -402,7 +402,7 @@ const BuildersPage = () => html`
     <div class="builders-contact">
       <div class="builders-fields">
         <label>Имена<input value=${form.name.value} onInput=${(e) => (form.name.value = e.target.value)} autocomplete="name" /></label>
-        <label>Сграда<input value=${form.bld.value} onInput=${(e) => (form.bld.value = e.target.value)} /></label>
+        <label>Сграда<input value=${form.building.value} onInput=${(e) => (form.building.value = e.target.value)} /></label>
         <label>Телефон<input type="tel" value=${form.phone.value} onInput=${(e) => (form.phone.value = e.target.value)} autocomplete="tel" /></label>
         <a class="button" href=${mailto()}>Изпрати заявка →</a>
       </div>
