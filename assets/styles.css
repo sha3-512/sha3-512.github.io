@@ -438,9 +438,9 @@ section.building-block { padding: 28px 20px; }
 
 /* светла стъклена тема */
 :root.glass[data-theme=light]{
-  --bg:#eef4fb;
-  --surf:rgba(255,255,255,.55);
-  --line:rgba(20,32,46,.14);
+  --bg:#eef5fb;
+  --surf:rgba(255,255,255,.72);
+  --line:rgba(36,64,92,.16);
   --lineBuilder:rgba(255,255,255,.7);
   --tx:#14202e;
   --tx2:#506074;
@@ -448,18 +448,26 @@ section.building-block { padding: 28px 20px; }
   --acfill:#0b7a66;
   --ontx:#fff;
   --grid:rgba(80,96,116,.28);
-  --glass:rgba(255,255,255,.55);
-  --glass-b:rgba(255,255,255,.85);
-  --shadow:0 24px 50px -28px rgba(20,40,80,.45);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.78),rgba(236,245,252,.58));
+  --glass-b:rgba(92,128,164,.3);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.92),0 18px 40px -22px rgba(28,58,92,.32);
   color-scheme:light;
-  background:
-    radial-gradient(40vmax 40vmax at 10% 8%,rgba(90,220,190,.38),transparent 60%),
-    radial-gradient(45vmax 45vmax at 92% 28%,rgba(120,140,255,.35),transparent 60%),
-    radial-gradient(40vmax 40vmax at 40% 98%,rgba(255,150,120,.32),transparent 60%),
-    linear-gradient(160deg,#e8f0ff,#ffeadf 55%,#d6f3ea);
-  background-attachment:fixed
+  background:#eef5fb
 }
 :root.glass[data-theme=light] body{background:transparent}
+:root.glass[data-theme=light] body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(42vmax 42vmax at 8% 6%,rgba(72,206,186,.34),transparent 62%),
+    radial-gradient(46vmax 46vmax at 94% 18%,rgba(112,148,255,.32),transparent 62%),
+    radial-gradient(38vmax 38vmax at 48% 100%,rgba(120,196,214,.22),transparent 64%),
+    linear-gradient(165deg,#e7f3ff,#f4f8fc 52%,#def3ee)
+}
+:root.glass[data-theme=light] #app{position:relative;z-index:1}
 :root.glass[data-theme=light] section{border-bottom:0}
 :root.glass[data-theme=light] nav,
 :root.glass[data-theme=light] .nav-links.is-open,
@@ -477,17 +485,19 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .sheet-foot{
   background:var(--glass);
   border-color:var(--glass-b);
-  backdrop-filter:blur(22px) saturate(1.5);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5);
   box-shadow:var(--shadow)
 }
 :root.glass[data-theme=light] nav{
   top:10px;
   margin:10px 20px 0;
   border:1px solid var(--glass-b);
-  border-radius:28px
+  border-radius:28px;
+  background:rgba(247,251,254,.90)
 }
-:root.glass[data-theme=light] .nav-links.is-open{border-radius:0 0 22px 22px}
+:root.glass[data-theme=light] .nav-links.is-open{
+  border-radius:0 0 22px 22px;
+  background:rgba(247,251,254,.90)
+}
 :root.glass[data-theme=light] .index-card,
 :root.glass[data-theme=light] .builders-card,
 :root.glass[data-theme=light] .index-map-frame,
@@ -507,16 +517,20 @@ section.building-block { padding: 28px 20px; }
   border-color:var(--acfill)
 }
 :root.glass[data-theme=light] .icon-btn{border-radius:14px}
-:root.glass[data-theme=light] nav .icon-btn{box-shadow:none}
+:root.glass[data-theme=light] nav .icon-btn {box-shadow:none; border-color:var(--line)}
+:root.glass[data-theme=light] .building-lightbox .icon-btn{box-shadow:none; border-color:var(--line)}
 :root.glass[data-theme=light] .index-card-ghost{background:transparent;box-shadow:none}
 :root.glass[data-theme=light] .index-address::before,
 :root.glass[data-theme=light] .index-address::after{display:none}
-:root.glass[data-theme=light] .fav-drawer{border-left-color:var(--glass-b)}
+:root.glass[data-theme=light] .fav-drawer{
+  border-left-color:var(--glass-b);
+  background:rgba(247,251,254,.90)
+}
 :root.glass[data-theme=light] .index-results.is-open{
   background:
-    radial-gradient(40vmax 40vmax at 10% 8%,rgba(90,220,190,.38),transparent 60%),
-    radial-gradient(45vmax 45vmax at 92% 28%,rgba(120,140,255,.35),transparent 60%),
-    linear-gradient(160deg,#e8f0ff,#ffeadf 55%,#d6f3ea)
+    radial-gradient(42vmax 42vmax at 8% 6%,rgba(72,206,186,.34),transparent 62%),
+    radial-gradient(46vmax 46vmax at 94% 18%,rgba(112,148,255,.32),transparent 62%),
+    linear-gradient(165deg,#e7f3ff,#f4f8fc 52%,#def3ee)
 }
 :root.glass[data-theme=light] .dark{
   --tx2:#506074;
@@ -527,10 +541,7 @@ section.building-block { padding: 28px 20px; }
   --ontx:#fff;
   color:var(--tx);
   background:var(--glass);
-  background-image:none;
   border:1px solid var(--glass-b);
-  backdrop-filter:blur(22px) saturate(1.5);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5);
   box-shadow:var(--shadow);
   border-radius:28px;
   margin:20px
@@ -542,8 +553,6 @@ section.building-block { padding: 28px 20px; }
   background:var(--glass);
   color:var(--ac);
   border-radius:16px;
-  backdrop-filter:blur(22px) saturate(1.5);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5)
 }
 :root.glass[data-theme=light] .builders-fields input{
   background:var(--glass);
@@ -556,8 +565,6 @@ section.building-block { padding: 28px 20px; }
   background:var(--glass);
   border-color:var(--glass-b);
   border-radius:22px;
-  backdrop-filter:blur(22px) saturate(1.5);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5);
   box-shadow:var(--shadow)
 }
 :root.glass[data-theme=light] .builders-direct a:hover{border-color:var(--ac)}
@@ -576,8 +583,6 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .building-caption {
   background: var(--glass);
   border-color: var(--glass-b);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
   box-shadow: var(--shadow);
 }
 :root.glass[data-theme=light] .building-viewer > .building-zoom,
@@ -596,8 +601,6 @@ section.building-block { padding: 28px 20px; }
   background: var(--glass);
   border: 1px solid var(--glass-b);
   border-radius: 24px;
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
   box-shadow: var(--shadow);
   margin: 0 20px 20px;
   padding-left: 20px;
@@ -615,9 +618,7 @@ section.building-block { padding: 28px 20px; }
   min-height: min(72vh, 640px);
 }
 :root.glass[data-theme=light] .building-lightbox {
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  background: linear-gradient(180deg,rgba(244,249,255,.94),rgba(232,241,248,.9));
 }
 :root.glass[data-theme=light] .building-lightbox .building-view-bar {
   margin: 10px 14px 0;
@@ -630,8 +631,8 @@ section.building-block { padding: 28px 20px; }
 }
 @media(min-width:760px){
   :root.glass[data-theme=light] nav{margin:12px 48px 0;padding:0 22px}
-  :root.glass[data-theme=light] .nav-links{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-  :root.glass[data-theme=light] .index-filter-sheet{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  :root.glass[data-theme=light] .nav-links{background:none;box-shadow:none}
+  :root.glass[data-theme=light] .index-filter-sheet{background:none;box-shadow:none}
   :root.glass[data-theme=light] footer{margin:0 48px 24px}
   :root.glass[data-theme=light] .dark{margin:48px}
   :root.glass[data-theme=light] #contacts{margin:0 48px 48px}
@@ -646,9 +647,7 @@ section.building-block { padding: 28px 20px; }
   :root.glass[data-theme=light] nav{
     top:auto;
     margin:10px 20px 0;
-    background:rgba(255,255,255,.94);
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none
+    background:rgba(247,251,254,.90);
   }
   :root.glass[data-theme=light] nav:has(.nav-links.is-open){
     border-radius:28px 28px 0 0;
@@ -660,62 +659,32 @@ section.building-block { padding: 28px 20px; }
     border:1px solid var(--glass-b);
     border-top:0;
     border-radius:0 0 28px 28px;
-    background:rgba(255,255,255,.94);
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none
+    background:rgba(247,251,254,.90);
   }
   :root.glass[data-theme=light] .nav-links.is-open>:first-child{border-top:0}
   :root.glass[data-theme=light] nav .icon-btn{
-    border-color:var(--line);
     box-shadow:none;
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none
   }
   :root.glass[data-theme=light] .index-filter-sheet{
-    background:rgba(255,255,255,.94);
+    background:rgba(247,251,254,.90);
     border-color:var(--glass-b);
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none;
     border-radius:22px 22px 0 0
   }
   :root.glass[data-theme=light] .index-filter-sheet .sheet-foot{
-    background:rgba(255,255,255,.94);
+    background:rgba(247,251,254,.90);
     box-shadow:none
   }
   :root.glass[data-theme=light] .building-viewer > .building-zoom:not(.building-fullscreen) {
     border-radius: 0;
     margin-top: 12px;
   }
-  :root.glass[data-theme=light]{
-    --glass:rgba(255,255,255,.9);
-    --surf:rgba(255,255,255,.9);
-    --shadow:0 10px 22px -16px rgba(20,40,80,.32);
-    background:#eef4fb
-  }
-  :root.glass[data-theme=light] body::after{
-    content:"";
-    position:fixed;
-    inset:0;
-    z-index:0;
-    pointer-events:none;
-    background:
-      radial-gradient(40vmax 40vmax at 10% 8%,rgba(90,220,190,.38),transparent 60%),
-      radial-gradient(45vmax 45vmax at 92% 28%,rgba(120,140,255,.35),transparent 60%),
-      radial-gradient(40vmax 40vmax at 40% 98%,rgba(255,150,120,.32),transparent 60%),
-      linear-gradient(160deg,#e8f0ff,#ffeadf 55%,#d6f3ea)
-  }
-  :root.glass[data-theme=light] #app{position:relative;z-index:1}
-  :root.glass[data-theme=light],
-  :root.glass[data-theme=light] *{
-    backdrop-filter:none!important;
-    -webkit-backdrop-filter:none!important
-  }
+  :root.glass[data-theme=light]{--shadow:inset 0 1px 0 rgba(255,255,255,.92),0 10px 22px -16px rgba(28,58,92,.28)}
 }
 
 /* тъмна стъклена тема */
 :root.glass[data-theme=dark]{
   --bg:#0a1124;
-  --surf:rgba(16,22,42,.58);
+  --surf:rgba(14,22,42,.62);
   --line:rgba(255,255,255,.22);
   --lineBuilder:rgba(255,255,255,.12);
   --tx:#eef3fb;
@@ -725,18 +694,26 @@ section.building-block { padding: 28px 20px; }
   --sold:#e0a090;
   --ontx:#062a22;
   --grid:rgba(169,182,201,.32);
-  --glass:rgba(16,22,42,.58);
-  --glass-b:rgba(255,255,255,.22);
-  --shadow:0 24px 50px -28px rgba(0,0,0,.8);
+  --glass:linear-gradient(180deg,rgba(28,40,68,.66),rgba(10,16,34,.5));
+  --glass-b:rgba(255,255,255,.3);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 40px -22px rgba(0,0,0,.72);
   color-scheme:dark;
+  background:#0a1124
+}
+:root.glass[data-theme=dark] body{background:transparent}
+:root.glass[data-theme=dark] body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
   background:
     radial-gradient(40vmax 40vmax at 10% 8%,rgba(90,220,190,.28),transparent 60%),
     radial-gradient(45vmax 45vmax at 92% 28%,rgba(120,140,255,.32),transparent 60%),
     radial-gradient(40vmax 40vmax at 40% 98%,rgba(180,90,220,.24),transparent 60%),
-    linear-gradient(160deg,#0a1124,#2a1636 55%,#0a3a3d);
-  background-attachment:fixed
+    linear-gradient(160deg,#0a1124,#2a1636 55%,#0a3a3d)
 }
-:root.glass[data-theme=dark] body{background:transparent}
+:root.glass[data-theme=dark] #app{position:relative;z-index:1}
 :root.glass[data-theme=dark] section{border-bottom:0}
 :root.glass[data-theme=dark] nav,
 :root.glass[data-theme=dark] .nav-links.is-open,
@@ -754,21 +731,20 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .sheet-foot{
   background:var(--glass);
   border-color:var(--glass-b);
-  backdrop-filter:blur(22px) saturate(1.5);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5);
   box-shadow:var(--shadow)
 }
 :root.glass[data-theme=dark] nav{
   top:10px;
   margin:10px 20px 0;
   border:1px solid var(--glass-b);
-  border-radius:28px
+  border-radius:28px;
+  background:rgba(16,24,44,.90)
 }
 :root.glass[data-theme=dark] .nav-links.is-open{
   border-radius:0 0 22px 22px;
-  background:rgba(10,17,36,.96)
+  background:rgba(16,24,44,.90)
 }
-:root.glass[data-theme=dark] .fav-drawer{background:rgba(10,17,36,.88)}
+:root.glass[data-theme=dark] .fav-drawer{background:rgba(16,24,44,.90)}
 :root.glass[data-theme=dark] .index-card,
 :root.glass[data-theme=dark] .builders-card,
 :root.glass[data-theme=dark] .index-map-frame,
@@ -788,7 +764,8 @@ section.building-block { padding: 28px 20px; }
   border-color:var(--acfill)
 }
 :root.glass[data-theme=dark] .icon-btn{border-radius:14px}
-:root.glass[data-theme=dark] nav .icon-btn{box-shadow:none}
+:root.glass[data-theme=dark] nav .icon-btn {box-shadow:none; border-color:var(--line)}
+:root.glass[data-theme=dark] .building-lightbox .icon-btn{box-shadow:none; border-color:var(--line)}
 :root.glass[data-theme=dark] .index-card-ghost{background:transparent;box-shadow:none}
 :root.glass[data-theme=dark] .index-address::before,
 :root.glass[data-theme=dark] .index-address::after{display:none}
@@ -808,10 +785,7 @@ section.building-block { padding: 28px 20px; }
   --ontx:#062a22;
   color:var(--tx);
   background:var(--glass);
-  background-image:none;
   border:1px solid var(--glass-b);
-  backdrop-filter:blur(22px) saturate(1.5);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5);
   box-shadow:var(--shadow);
   border-radius:28px;
   margin:20px
@@ -823,8 +797,6 @@ section.building-block { padding: 28px 20px; }
   background:var(--glass);
   color:var(--ac);
   border-radius:16px;
-  backdrop-filter:blur(22px) saturate(1.5);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5)
 }
 :root.glass[data-theme=dark] .index-sign text{fill:#062a22}
 :root.glass[data-theme=dark] .index-range input::-webkit-slider-thumb{background:#12182c}
@@ -840,8 +812,6 @@ section.building-block { padding: 28px 20px; }
   background:var(--glass);
   border-color:var(--glass-b);
   border-radius:22px;
-  backdrop-filter:blur(22px) saturate(1.5);
-  -webkit-backdrop-filter:blur(22px) saturate(1.5);
   box-shadow:var(--shadow)
 }
 :root.glass[data-theme=dark] .builders-direct a:hover{border-color:var(--ac)}
@@ -859,8 +829,6 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .building-caption {
   background: var(--glass);
   border-color: var(--glass-b);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
   box-shadow: var(--shadow);
 }
 :root.glass[data-theme=dark] .building-viewer > .building-zoom,
@@ -879,8 +847,6 @@ section.building-block { padding: 28px 20px; }
   background: var(--glass);
   border: 1px solid var(--glass-b);
   border-radius: 24px;
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
   box-shadow: var(--shadow);
   margin: 0 20px 20px;
   padding-left: 20px;
@@ -898,9 +864,7 @@ section.building-block { padding: 28px 20px; }
   min-height: min(72vh, 640px);
 }
 :root.glass[data-theme=dark] .building-lightbox {
-  background: var(--glass);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  background: linear-gradient(180deg,rgba(12,18,36,.94),rgba(8,12,26,.92));
 }
 :root.glass[data-theme=dark] .building-lightbox .building-view-bar {
   margin: 10px 14px 0;
@@ -913,8 +877,8 @@ section.building-block { padding: 28px 20px; }
 }
 @media(min-width:760px){
   :root.glass[data-theme=dark] nav{margin:12px 48px 0;padding:0 22px}
-  :root.glass[data-theme=dark] .nav-links{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-  :root.glass[data-theme=dark] .index-filter-sheet{background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  :root.glass[data-theme=dark] .nav-links{background:none;box-shadow:none}
+  :root.glass[data-theme=dark] .index-filter-sheet{background:none;box-shadow:none}
   :root.glass[data-theme=dark] footer{margin:0 48px 24px}
   :root.glass[data-theme=dark] .dark{margin:48px}
   :root.glass[data-theme=dark] #contacts{margin:0 48px 48px}
@@ -929,9 +893,7 @@ section.building-block { padding: 28px 20px; }
   :root.glass[data-theme=dark] nav{
     top:auto;
     margin:10px 20px 0;
-    background:rgba(10,17,36,.94);
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none
+    background:rgba(16,24,44,.90);
   }
   :root.glass[data-theme=dark] nav:has(.nav-links.is-open){
     border-radius:28px 28px 0 0;
@@ -943,21 +905,15 @@ section.building-block { padding: 28px 20px; }
     border:1px solid var(--glass-b);
     border-top:0;
     border-radius:0 0 28px 28px;
-    background:rgba(10,17,36,.94);
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none
+    background:rgba(16,24,44,.90);
   }
   :root.glass[data-theme=dark] .nav-links.is-open>:first-child{border-top:0}
   :root.glass[data-theme=dark] nav .icon-btn{
     box-shadow:none;
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none
   }
   :root.glass[data-theme=dark] .index-filter-sheet{
     background:rgba(10,17,36,.92);
     border-color:var(--glass-b);
-    backdrop-filter:none;
-    -webkit-backdrop-filter:none;
     border-radius:22px 22px 0 0
   }
   :root.glass[data-theme=dark] .index-filter-sheet .sheet-foot{
@@ -968,30 +924,7 @@ section.building-block { padding: 28px 20px; }
     border-radius: 0;
     margin-top: 12px;
   }
-  :root.glass[data-theme=dark]{
-    --glass:rgba(12,18,36,.9);
-    --surf:rgba(12,18,36,.9);
-    --shadow:0 10px 22px -16px rgba(0,0,0,.7);
-    background:#0a1124
-  }
-  :root.glass[data-theme=dark] body::after{
-    content:"";
-    position:fixed;
-    inset:0;
-    z-index:0;
-    pointer-events:none;
-    background:
-      radial-gradient(40vmax 40vmax at 10% 8%,rgba(90,220,190,.28),transparent 60%),
-      radial-gradient(45vmax 45vmax at 92% 28%,rgba(120,140,255,.32),transparent 60%),
-      radial-gradient(40vmax 40vmax at 40% 98%,rgba(180,90,220,.24),transparent 60%),
-      linear-gradient(160deg,#0a1124,#2a1636 55%,#0a3a3d)
-  }
-  :root.glass[data-theme=dark] #app{position:relative;z-index:1}
-  :root.glass[data-theme=dark],
-  :root.glass[data-theme=dark] *{
-    backdrop-filter:none!important;
-    -webkit-backdrop-filter:none!important
-  }
+  :root.glass[data-theme=dark]{--shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 22px -16px rgba(0,0,0,.68)}
 }
 
 @media(prefers-reduced-motion:reduce){

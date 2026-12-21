@@ -1013,7 +1013,7 @@ const BuildingPage = () => {
 };
 
 export const renderBuilding = (root) => {
-  extraNav.value = () => html`<button type="button" aria-current=${!planViewOpen.value ? 'page' : undefined} onClick=${showBuilding}>Сграда</button>
+  extraNav.value = () => html`<button type="button" aria-current=${!planViewOpen.value ? 'page' : undefined} onClick=${showBuilding}>За сградата</button>
         <button type="button" aria-current=${planViewOpen.value ? 'page' : undefined} onClick=${showPlan}>Разпределение</button>
         <button type="button" onClick=${() => { menuOpen.value = false; buildingGallery(); }}>Галерия</button>`;
   addEventListener('wheel', (event) => { if (event.ctrlKey || event.metaKey) event.preventDefault(); }, { passive: false });
