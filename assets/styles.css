@@ -41,7 +41,7 @@ h2{font-size:clamp(28px,6vw,44px)}
 .meta{font-size:12px;color:var(--tx2)}
 
 /* навигация */
-nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 6px 0 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{position:relative;top:auto;z-index:10;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 6px 0 20px;background:var(--bg);border-bottom:1px solid var(--line)}
 .site-logo{font-weight:500;font-size:16px}.site-logo i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acfill);border:1px solid var(--ac);margin-left:3px}
 .nav-actions{display:flex;gap:6px;align-items:center}
 .icon-btn{min-width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:none;font:500 18px var(--mono);cursor:pointer}
@@ -64,14 +64,16 @@ section{position:relative;border-bottom:1px solid var(--line)}
 .filter-chip-small{min-height:44px;padding:0 12px}
 .status{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--ac)}
 .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acfill);border:1px solid var(--ac)}
-.heart-btn{width:48px;height:52px;border:0;border-left:1px solid var(--line);background:none;cursor:pointer;font-size:18px}
-.heart-btn[aria-pressed=true]{background:var(--acfill);color:var(--ontx)}
+.heart-btn{width:36px;height:36px;margin:0 8px;border:1px solid color-mix(in srgb,var(--ac) 42%,var(--line));border-radius:6px;background:none;color:var(--ac);cursor:pointer;font-size:18px;flex:none}
+.heart-btn[aria-pressed=true]{background:var(--ac);color:var(--ontx);border-color:var(--ac)}
+.heart-btn.building-sold{color:var(--sold);border-color:color-mix(in srgb,var(--sold) 42%,var(--line))}
+.heart-btn.building-sold[aria-pressed=true]{background:var(--sold);color:var(--ontx);border-color:var(--sold)}
 
 /* тъмна секция и футър */
 .dark{--tx2:#9A9C94;--ac:#D4FF3F;--line:rgba(168,170,163,.55);--tx:#ECEBE4;color:#ECEBE4;background-color:#1E201D;
   background-image:linear-gradient(var(--lineBuilder) 1px,transparent 1px),linear-gradient(90deg,var(--lineBuilder) 1px,transparent 1px);background-size:48px 48px}
 .dark .button{color:#1B1D1A}
-footer{display:grid;gap:16px;padding:48px 20px}
+footer{display:grid;gap:16px;padding:48px 20px;border-top:1px solid var(--line)}
 footer a:hover{color:var(--ac)}
 
 /* панели */
@@ -234,14 +236,11 @@ a.index-card:hover{transform:translateY(-4px);border-color:var(--ac)}
 .building-floor-nav { display: flex; gap: 8px; }
 .building-floor-nav .button { flex: 1; justify-content: center; min-width: 0; }
 .building-apt-side { align-items: stretch; }
-.building-apt-id { display: flex; align-items: center; gap: 18px; }
+.building-apt-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .building-apt-id h3 .building-available { color: var(--ac); }
 .building-apt-id h3 .building-sold { color: var(--sold); }
-.building-apt-id .heart-btn { width: 36px; height: 36px; border: 0; border-radius: 6px; }
-.building-apt-id .heart-btn.building-available { color: var(--ac); }
-.building-apt-id .heart-btn.building-sold { color: var(--sold); }
-.building-apt-id .heart-btn.building-available[aria-pressed=true] { background: var(--ac); color: var(--ontx); }
-.building-apt-id .heart-btn.building-sold[aria-pressed=true] { background: var(--sold); color: var(--ontx); }
+.building-apt-id .status { margin-top: 6px; }
+.building-apt-id .heart-btn { width: 36px; height: 36px; margin: 0; border-radius: 6px; }
 .building-facts { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); background: var(--surf); overflow: hidden; }
 .building-facts div { padding: 10px 12px; border: 0; margin: 0; background: transparent; }
 .building-facts div:nth-child(odd) { border-right: 1px solid var(--line); }
@@ -390,7 +389,6 @@ section.building-block { padding: 28px 20px; }
 /* мобилен */
 @media(max-width:759px){
   html:has(.index-filter-sheet.is-open),body:has(.index-filter-sheet.is-open),html:has(.index-results.is-open),body:has(.index-results.is-open){overflow:hidden}
-  nav{position:relative;top:auto}
   .index-benefits{margin-top:20px}
   .index-hero,.builders-hero,.building-hero,.index-map,.index-search,.index-cards,.index-benefits,.builders-cards,.index-steps,.builders-steps{grid-template-columns:minmax(0,1fr)}
   .index-hero>*,.builders-hero>*,.building-hero>*{min-width:0}
@@ -465,6 +463,11 @@ section.building-block { padding: 28px 20px; }
   --c-glow-mint:rgba(72,206,186,.34);
   --c-glow-blue:rgba(112,148,255,.32);
   --c-glow-aqua:rgba(120,196,214,.22);
+  --page-grad:
+    radial-gradient(42vmax 42vmax at 8% 6%,var(--c-glow-mint),transparent 62%),
+    radial-gradient(46vmax 46vmax at 94% 18%,var(--c-glow-blue),transparent 62%),
+    radial-gradient(38vmax 38vmax at 48% 100%,var(--c-glow-aqua),transparent 64%),
+    linear-gradient(165deg,var(--c-wash),var(--c-wash-mid) 52%,var(--c-wash-end));
   --c-lightbox-top:rgba(244,249,255,.94);
   --c-lightbox-bot:rgba(232,241,248,.9);
   --bg:var(--c-bg);
@@ -492,16 +495,10 @@ section.building-block { padding: 28px 20px; }
   inset:0;
   z-index:0;
   pointer-events:none;
-  background:
-    radial-gradient(42vmax 42vmax at 8% 6%,var(--c-glow-mint),transparent 62%),
-    radial-gradient(46vmax 46vmax at 94% 18%,var(--c-glow-blue),transparent 62%),
-    radial-gradient(38vmax 38vmax at 48% 100%,var(--c-glow-aqua),transparent 64%),
-    linear-gradient(165deg,var(--c-wash),var(--c-wash-mid) 52%,var(--c-wash-end))
+  background:var(--page-grad)
 }
 :root.glass[data-theme=light] #app{position:relative;z-index:1}
 :root.glass[data-theme=light] section{border-bottom:0}
-:root.glass[data-theme=light] nav,
-:root.glass[data-theme=light] .nav-links.is-open,
 :root.glass[data-theme=light] .fav-drawer,
 :root.glass[data-theme=light] .index-card,
 :root.glass[data-theme=light] .builders-card,
@@ -512,31 +509,31 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .filter-chip,
 :root.glass[data-theme=light] .icon-btn,
 :root.glass[data-theme=light] .button.button-outline,
-:root.glass[data-theme=light] footer,
 :root.glass[data-theme=light] .sheet-foot{
   background:var(--glass);
   border-color:var(--glass-b);
   box-shadow:var(--shadow)
 }
 :root.glass[data-theme=light] nav{
-  top:10px;
-  margin:10px 20px 0;
-  border:1px solid var(--glass-b);
-  border-radius:28px;
-  background:var(--overlay)
+  margin:0;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none
 }
 :root.glass[data-theme=light] .nav-links.is-open{
-  border-radius:0 0 22px 22px;
-  background:var(--overlay)
+  border-radius:0;
+  background:transparent;
+  box-shadow:none
 }
 :root.glass[data-theme=light] .index-card,
 :root.glass[data-theme=light] .builders-card,
 :root.glass[data-theme=light] .index-map-frame,
 :root.glass[data-theme=light] .index-city,
 :root.glass[data-theme=light] .index-address,
-:root.glass[data-theme=light] .fav-drawer,
-:root.glass[data-theme=light] footer{border-radius:22px}
-:root.glass[data-theme=light] footer{margin:0 20px 20px;border:1px solid var(--glass-b);border-radius:28px;box-shadow:var(--shadow)}
+:root.glass[data-theme=light] .fav-drawer{border-radius:22px}
+:root.glass[data-theme=light] footer{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
 :root.glass[data-theme=light] .index-result-row:first-of-type{border-radius:16px 16px 0 0}
 :root.glass[data-theme=light] .index-result-row:last-of-type{border-radius:0 0 16px 16px}
 :root.glass[data-theme=light] .button,
@@ -662,10 +659,10 @@ section.building-block { padding: 28px 20px; }
   background: var(--overlay);
 }
 @media(min-width:760px){
-  :root.glass[data-theme=light] nav{margin:12px 48px 0;padding:0 22px}
+  :root.glass[data-theme=light] nav{margin:0;padding:0 48px}
   :root.glass[data-theme=light] .nav-links{background:none;box-shadow:none}
   :root.glass[data-theme=light] .index-filter-sheet{background:none;box-shadow:none}
-  :root.glass[data-theme=light] footer{margin:0 48px 24px}
+  :root.glass[data-theme=light] footer{margin:0}
   :root.glass[data-theme=light] .dark{margin:48px}
   :root.glass[data-theme=light] #contacts{margin:0 48px 48px}
   :root.glass[data-theme=light] .building-row { margin: 0 48px 48px; padding-left: 28px; padding-right: 28px; }
@@ -678,20 +675,25 @@ section.building-block { padding: 28px 20px; }
 @media(max-width:759px){
   :root.glass[data-theme=light] nav{
     top:auto;
-    margin:10px 20px 0;
-    background:var(--overlay);
+    margin:0;
+    background:transparent;
   }
   :root.glass[data-theme=light] nav:has(.nav-links.is-open){
-    border-radius:28px 28px 0 0;
-    border-bottom-color:transparent
+    border-radius:0;
+    border-bottom-color:transparent;
+    background-color:var(--c-bg);
+    background-image:var(--page-grad);
+    background-attachment:fixed
   }
   :root.glass[data-theme=light] .nav-links.is-open{
-    left:-1px;
-    right:-1px;
-    border:1px solid var(--glass-b);
-    border-top:0;
-    border-radius:0 0 28px 28px;
-    background:var(--overlay);
+    left:0;
+    right:0;
+    border:0;
+    border-bottom:1px solid var(--line);
+    border-radius:0;
+    background-color:var(--c-bg);
+    background-image:var(--page-grad);
+    background-attachment:fixed
   }
   :root.glass[data-theme=light] .nav-links.is-open>:first-child{border-top:0}
   :root.glass[data-theme=light] nav .icon-btn{
@@ -708,7 +710,6 @@ section.building-block { padding: 28px 20px; }
   }
   :root.glass[data-theme=light] .building-viewer > .building-zoom:not(.building-fullscreen) {
     border-radius: 0;
-    margin-top: 12px;
   }
   :root.glass[data-theme=light]{--shadow:inset 0 1px 0 rgba(var(--white),var(--a-shine)),0 10px 22px -16px rgba(var(--shade),var(--a-shadow-sm))}
 }
@@ -741,6 +742,11 @@ section.building-block { padding: 28px 20px; }
   --c-glow-mint:rgba(90,220,190,.28);
   --c-glow-blue:rgba(120,140,255,.32);
   --c-glow-violet:rgba(180,90,220,.24);
+  --page-grad:
+    radial-gradient(40vmax 40vmax at 10% 8%,var(--c-glow-mint),transparent 60%),
+    radial-gradient(45vmax 45vmax at 92% 28%,var(--c-glow-blue),transparent 60%),
+    radial-gradient(40vmax 40vmax at 40% 98%,var(--c-glow-violet),transparent 60%),
+    linear-gradient(160deg,var(--c-bg),var(--c-wash-mid) 55%,var(--c-wash-end));
   --c-lightbox-top:rgba(12,18,36,.94);
   --c-lightbox-bot:rgba(8,12,26,.92);
   --c-thumb:#12182c;
@@ -770,16 +776,10 @@ section.building-block { padding: 28px 20px; }
   inset:0;
   z-index:0;
   pointer-events:none;
-  background:
-    radial-gradient(40vmax 40vmax at 10% 8%,var(--c-glow-mint),transparent 60%),
-    radial-gradient(45vmax 45vmax at 92% 28%,var(--c-glow-blue),transparent 60%),
-    radial-gradient(40vmax 40vmax at 40% 98%,var(--c-glow-violet),transparent 60%),
-    linear-gradient(160deg,var(--c-bg),var(--c-wash-mid) 55%,var(--c-wash-end))
+  background:var(--page-grad)
 }
 :root.glass[data-theme=dark] #app{position:relative;z-index:1}
 :root.glass[data-theme=dark] section{border-bottom:0}
-:root.glass[data-theme=dark] nav,
-:root.glass[data-theme=dark] .nav-links.is-open,
 :root.glass[data-theme=dark] .fav-drawer,
 :root.glass[data-theme=dark] .index-card,
 :root.glass[data-theme=dark] .builders-card,
@@ -790,22 +790,23 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .filter-chip,
 :root.glass[data-theme=dark] .icon-btn,
 :root.glass[data-theme=dark] .button.button-outline,
-:root.glass[data-theme=dark] footer,
 :root.glass[data-theme=dark] .sheet-foot{
   background:var(--glass);
   border-color:var(--glass-b);
   box-shadow:var(--shadow)
 }
 :root.glass[data-theme=dark] nav{
-  top:10px;
-  margin:10px 20px 0;
-  border:1px solid var(--glass-b);
-  border-radius:28px;
-  background:var(--overlay)
+  margin:0;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none
 }
 :root.glass[data-theme=dark] .nav-links.is-open{
-  border-radius:0 0 22px 22px;
-  background:var(--overlay)
+  border-radius:0;
+  background:transparent;
+  box-shadow:none
 }
 :root.glass[data-theme=dark] .fav-drawer{background:var(--overlay)}
 :root.glass[data-theme=dark] .index-card,
@@ -813,9 +814,8 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .index-map-frame,
 :root.glass[data-theme=dark] .index-city,
 :root.glass[data-theme=dark] .index-address,
-:root.glass[data-theme=dark] .fav-drawer,
-:root.glass[data-theme=dark] footer{border-radius:22px}
-:root.glass[data-theme=dark] footer{margin:0 20px 20px;border:1px solid var(--glass-b);border-radius:28px;box-shadow:var(--shadow)}
+:root.glass[data-theme=dark] .fav-drawer{border-radius:22px}
+:root.glass[data-theme=dark] footer{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
 :root.glass[data-theme=dark] .index-result-row:first-of-type{border-radius:16px 16px 0 0}
 :root.glass[data-theme=dark] .index-result-row:last-of-type{border-radius:0 0 16px 16px}
 :root.glass[data-theme=dark] .button,
@@ -940,10 +940,10 @@ section.building-block { padding: 28px 20px; }
   background: var(--c-filter);
 }
 @media(min-width:760px){
-  :root.glass[data-theme=dark] nav{margin:12px 48px 0;padding:0 22px}
+  :root.glass[data-theme=dark] nav{margin:0;padding:0 48px}
   :root.glass[data-theme=dark] .nav-links{background:none;box-shadow:none}
   :root.glass[data-theme=dark] .index-filter-sheet{background:none;box-shadow:none}
-  :root.glass[data-theme=dark] footer{margin:0 48px 24px}
+  :root.glass[data-theme=dark] footer{margin:0}
   :root.glass[data-theme=dark] .dark{margin:48px}
   :root.glass[data-theme=dark] #contacts{margin:0 48px 48px}
   :root.glass[data-theme=dark] .building-row { margin: 0 48px 48px; padding-left: 28px; padding-right: 28px; }
@@ -956,20 +956,25 @@ section.building-block { padding: 28px 20px; }
 @media(max-width:759px){
   :root.glass[data-theme=dark] nav{
     top:auto;
-    margin:10px 20px 0;
-    background:var(--overlay);
+    margin:0;
+    background:transparent;
   }
   :root.glass[data-theme=dark] nav:has(.nav-links.is-open){
-    border-radius:28px 28px 0 0;
-    border-bottom-color:transparent
+    border-radius:0;
+    border-bottom-color:transparent;
+    background-color:var(--c-bg);
+    background-image:var(--page-grad);
+    background-attachment:fixed
   }
   :root.glass[data-theme=dark] .nav-links.is-open{
-    left:-1px;
-    right:-1px;
-    border:1px solid var(--glass-b);
-    border-top:0;
-    border-radius:0 0 28px 28px;
-    background:var(--overlay);
+    left:0;
+    right:0;
+    border:0;
+    border-bottom:1px solid var(--line);
+    border-radius:0;
+    background-color:var(--c-bg);
+    background-image:var(--page-grad);
+    background-attachment:fixed
   }
   :root.glass[data-theme=dark] .nav-links.is-open>:first-child{border-top:0}
   :root.glass[data-theme=dark] nav .icon-btn{
@@ -986,7 +991,6 @@ section.building-block { padding: 28px 20px; }
   }
   :root.glass[data-theme=dark] .building-viewer > .building-zoom:not(.building-fullscreen) {
     border-radius: 0;
-    margin-top: 12px;
   }
   :root.glass[data-theme=dark]{--shadow:inset 0 1px 0 rgba(var(--white),var(--a-shine-sm)),0 10px 22px -16px rgba(var(--black),var(--a-shadow-sm))}
 }

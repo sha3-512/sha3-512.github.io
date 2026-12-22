@@ -101,8 +101,9 @@ const form = { name: signal(''), building: signal(''), phone: signal('') };
 
 /* ---------- utility ---------- */
 
+export const isFavorite = (key) => favorites.value.includes(key);
 export const toggleFavorite = (key, meta) => {
-  if (favorites.value.includes(key)) favorites.value = favorites.value.filter((id) => id !== key);
+  if (isFavorite(key)) favorites.value = favorites.value.filter((id) => id !== key);
   else { favorites.value = [...favorites.value, key]; favoriteMeta.value = { ...favoriteMeta.value, [key]: meta }; }
 };
 export const closePanel = () => { panel.value = ''; };
@@ -153,7 +154,7 @@ export const Footer = () => html`
       <div class="sheet-head" style="display:flex"><h3>Любими</h3><button class="icon-btn" aria-label="Затвори" onClick=${closePanel}>✕</button></div>
       ${!items.length ? html`<p class="lead">Още няма любими. Натисни ♡ до обект в търсачката или в сграда.</p>` : html`
         <ul class="fav-list">${items.map((item) => html`<li>
-          <a href=${'/' + item.key}><b>${item.title}</b><span class="meta">${item.stale ? 'Вече не е свободен' : `${unitLabel(item.meta)} · ет. ${item.meta.floor ?? '–'} · ${unitIdLabel({ identifier: item.identifier })}${item.meta.area ? ' · ' + item.meta.area + ' м²' : ''}`}</span></a>
+          <a href=${'/' + item.key}><b>${item.title}</b><span class="meta">${item.stale ? 'Вече не е свободен' : `${unitLabel(item.meta)} · ет. ${item.meta.floor ?? '–'} · ${unitIdLabel({ identifier: item.identifier })}${item.meta.entrance ? ' · ' + item.meta.entrance : ''}${item.meta.area ? ' · ' + item.meta.area + ' м²' : ''}`}</span></a>
           <button class="filter-chip filter-chip-small" aria-pressed=${compareIds.value.includes(item.key)} onClick=${() => toggleCompare(item.key)}>Сравни</button>
           <button class="icon-btn" aria-label="Премахни" onClick=${() => { toggleFavorite(item.key); compareIds.value = compareIds.value.filter((id) => id !== item.key); }}>✕</button></li>`)}</ul>
         ${comparedItems.length > 1 ? html`<table class="compare-table"><tbody>${rows.map(([label, read]) => html`<tr><th scope="row">${label}</th>${comparedItems.map((item) => html`<td>${read(item.meta)}</td>`)}</tr>`)}</tbody></table>`
@@ -316,8 +317,18 @@ const Search = () => html`
         <div class="sheet-head"><h3>Резултати</h3><button class="icon-btn" aria-label="Затвори" onClick=${closePanel}>✕</button></div>
         <div class="meta">${resultCount.value} ${resultCount.value === 1 ? 'резултат' : 'резултата'}</div>
         ${results.value.map(({ building, units }) => html`<div class="index-result-group"><h4><a href=${'/' + building.slug}>${building.title}</a><span class="meta">${building.city}</span></h4>
-          ${units.map((unit) => html`<div class="index-result-row"><a href=${`/${building.slug}#${unit.identifier}`}><span>${unitLabel(unit)} · ет. ${unit.floor} · ${unitIdLabel(unit)}</span>${Number.isFinite(unit.area) ? html`<span>${unit.area} м²</span>` : null}</a>
-            <button class="heart-btn" aria-label="Любим" aria-pressed=${favorites.value.includes(building.slug + '#' + unit.identifier)} onClick=${() => toggleFavorite(building.slug + '#' + unit.identifier, { title: building.title, type: unit.type, rooms: unit.rooms, floor: unit.floor, area: unit.area })}>♡</button></div>`)}</div>`)}
+          ${units.map((unit) => {
+            const favoriteKey = building.slug + '#' + unit.identifier;
+            return html`<div class="index-result-row">
+              <a href=${`/${building.slug}#${unit.identifier}`}>
+                <span>${unitLabel(unit)} · ет. ${unit.floor} · ${unitIdLabel(unit)}${unit.entrance ? ` · ${unit.entrance}` : ''}</span>
+                ${Number.isFinite(unit.area) ? html`<span>${unit.area} м²</span>` : null}
+              </a>
+              <button class="heart-btn" aria-label="Любим" aria-pressed=${isFavorite(favoriteKey)}
+                onClick=${() => toggleFavorite(favoriteKey, { title: building.title, type: unit.type, rooms: unit.rooms, floor: unit.floor, area: unit.area, entrance: unit.entrance })}
+              >${isFavorite(favoriteKey) ? '♥' : '♡'}</button>
+            </div>`;
+          })}</div>`)}
         ${!resultCount.value && html`<p class="lead">Няма свободни обекти с тези филтри. Разшири квадратурата или избери друг град.</p>`}
       </div>
     </div>
@@ -937,17 +948,24 @@ const ApartmentSide = () => {
   const currentFloor = floorList.find((floor) => floor.file === entry.file);
   const units = (buildingData.value.shapes[entry.file]?.polygons || []).filter((item) => item.kind === 'unit');
   const favoriteKey = `${slug}#${unit.identifier}`;
-  const isFavorite = favorites.value.includes(favoriteKey);
   const floorNumber = unit.floor ?? currentFloor?.floor;
   const floorCount = floorList.filter((floor) => (floor.floor ?? 0) >= 1 && (!currentFloor?.entrance || floor.entrance === currentFloor.entrance)).length;
   const levelText = floorNumber == null ? '–' : (floorCount ? `${floorNumber} / ${floorCount}` : String(floorNumber));
   const rows = [['Тип', TYPES[unit.type] || unitLabel(unit)], ['Стаи', unit.rooms ?? '–'], ['Площ', unit.area ? `${unit.area} м²` : '–'], ['Етаж', levelText]];
   return html`<div class="building-side building-apt-side">
     <div class="building-side-head">
-      <div class="building-apt-id"><h3><span class=${unit.status === FREE ? 'building-available' : 'building-sold'}>${unitIdLabel(unit)}${currentFloor?.entrance ? ` · ${currentFloor.entrance}` : ''}</span></h3><button class=${'heart-btn' + (unit.status === FREE ? ' building-available' : ' building-sold')} type="button" aria-label=${isFavorite ? 'В любими' : 'Добави в любими'} aria-pressed=${isFavorite} onClick=${() => toggleFavorite(favoriteKey, { title: buildingData.value.title, type: unit.type, rooms: unit.rooms, floor: unit.floor, area: unit.area })}>${isFavorite ? '♥' : '♡'}</button></div>
+      <div class="building-apt-id">
+        <div>
+          <h3><span class=${unit.status === FREE ? 'building-available' : 'building-sold'}>${unitIdLabel(unit)}${currentFloor?.entrance ? ` · ${currentFloor.entrance}` : ''}</span></h3>
+          <span class=${'status' + (unit.status === FREE ? '' : ' status-sold')}>${statusOf(unit)}</span>
+        </div>
+        <button type="button" aria-pressed=${isFavorite(favoriteKey)} aria-label=${isFavorite(favoriteKey) ? 'В любими' : 'Добави в любими'}
+          class=${'heart-btn' + (unit.status === FREE ? ' building-available' : ' building-sold')}
+          onClick=${() => toggleFavorite(favoriteKey, { title: buildingData.value.title, type: unit.type, rooms: unit.rooms, floor: unit.floor, area: unit.area, entrance: currentFloor?.entrance })}
+        >${isFavorite(favoriteKey) ? '♥' : '♡'}</button>
+      </div>
       <button class="button button-outline" type="button" onClick=${() => openFloor(entry.file)}>← ${floorName(currentFloor?.floor ?? unit.floor)}</button>
     </div>
-    <span class=${'status' + (unit.status === FREE ? '' : ' status-sold')}>${statusOf(unit)}</span>
     <div class="building-facts">${rows.map(([label, value]) => html`<div key=${label}><small>${label}</small><b>${value}</b></div>`)}</div>
     ${units.length > 1 && html`<div class="building-siblings">${units.filter((item) => item.id !== unit.id).map((item) => html`<button class="button button-outline" type="button" key=${item.id} onClick=${() => selectUnit(item.id)}>${unitIdLabel(item)} →</button>`)}</div>`}
   </div>`;

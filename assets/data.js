@@ -8,8 +8,8 @@ export const DATA = [
       { identifier: '5', type: 'apartment', rooms: 3, area: 90, floor: 2 },
       { identifier: '12', type: 'apartment', rooms: 2, area: 60, floor: 3 },
       { identifier: '15', type: 'apartment', rooms: 3, area: 80, floor: 4 },
-      { identifier: 'Б2', type: 'shop', rooms: 1, area: 46.5, floor: 0 },
-      { identifier: 'Б3', type: 'apartment', rooms: 2, area: 61, floor: 1 },
+      { identifier: 'Б2', type: 'shop', rooms: 1, area: 46.5, floor: 0, entrance: 'вх Б' },
+      { identifier: 'Б3', type: 'apartment', rooms: 2, area: 61, floor: 1, entrance: 'вх Б' },
     ],
   },
   {
