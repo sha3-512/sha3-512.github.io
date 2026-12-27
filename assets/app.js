@@ -356,7 +356,7 @@ const Why = () => html`
 
 /* index */
 const BuildersPitch = () => html`
-  <section class="dark" id="builders">
+  <section id="builders">
     <${Label} number="07" title="За строители" />
     <h2>Вашата сграда заслужава повече от снимка.</h2>
     <p class="lead">Интерактивна фасада, етажно разпределение и статус на обектите, достъпни на един адрес.</p>
@@ -415,20 +415,14 @@ const BuildersPage = () => html`
     <div class="builders-faq">${FAQ.map(([question, answer]) => html`<details><summary>${question}</summary><p>${answer}</p></details>`)}</div>
   </section>
 
-  <section class="dark" id="contact">
+  <section id="contact">
     <${Label} number="05" title="Контакти" />
     <h2>Свържете се с нас да публикуваме вашата сграда.</h2>
-    <p class="lead">Оставете данни или се обадете директно.</p>
+    <p class="lead">Изпратете имейл или се обадете директно.</p>
     <div class="builders-contact">
-      <div class="builders-fields">
-        <label>Имена<input value=${form.name.value} onInput=${(event) => (form.name.value = event.target.value)} autocomplete="name" /></label>
-        <label>Сграда<input value=${form.building.value} onInput=${(event) => (form.building.value = event.target.value)} /></label>
-        <label>Телефон<input type="tel" value=${form.phone.value} onInput=${(event) => (form.phone.value = event.target.value)} autocomplete="tel" /></label>
-        <a class="button" href=${mailto()}>Изпрати заявка →</a>
-      </div>
       <div class="builders-direct">
-        <a href=${'tel:' + CONTACT.phone.replace(/\s/g, '')}><span class="meta">Телефон</span><b>${CONTACT.phone}</b></a>
         <a href=${'mailto:' + CONTACT.email}><span class="meta">Имейл</span><b>${CONTACT.email}</b></a>
+        <a href=${'tel:' + CONTACT.phone.replace(/\s/g, '')}><span class="meta">Телефон</span><b>${CONTACT.phone}</b></a>
       </div>
     </div>
   </section>`;

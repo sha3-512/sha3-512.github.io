@@ -539,15 +539,16 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .index-address,
 :root.glass[data-theme=light] .fav-drawer{border-radius:22px}
 :root.glass[data-theme=light] footer{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
-:root.glass[data-theme=light] .index-result-row:first-of-type{border-radius:16px 16px 0 0}
-:root.glass[data-theme=light] .index-result-row:last-of-type{border-radius:0 0 16px 16px}
+:root.glass[data-theme=light] .index-result-row:first-of-type{border-radius:14px 14px 0 0}
+:root.glass[data-theme=light] .index-result-row:last-of-type{border-radius:0 0 14px 14px}
 :root.glass[data-theme=light] .button,
 :root.glass[data-theme=light] .filter-chip,
-:root.glass[data-theme=light] .index-go{border-radius:999px}
+:root.glass[data-theme=light] .index-go{border-radius: 14px}
 :root.glass[data-theme=light] .filter-chip[aria-pressed=true]{
   background:var(--acfill);
   color:var(--ontx);
-  border-color:var(--acfill)
+  border-color:var(--acfill);
+  box-shadow:none
 }
 :root.glass[data-theme=light] .icon-btn{border-radius:14px}
 :root.glass[data-theme=light] nav .icon-btn {box-shadow:none; border-color:var(--line)}
@@ -585,13 +586,13 @@ section.building-block { padding: 28px 20px; }
   border:1px dashed var(--ac);
   background:var(--glass);
   color:var(--ac);
-  border-radius:16px;
+  border-radius:14px;
 }
 :root.glass[data-theme=light] .builders-fields input{
   background:var(--glass);
   color:var(--tx);
   border-color:var(--glass-b);
-  border-radius:16px
+  border-radius:14px
 }
 :root.glass[data-theme=light] .builders-fields input:focus{outline-color:var(--ac)}
 :root.glass[data-theme=light] .builders-direct a{
@@ -625,10 +626,10 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .building-shot,
 :root.glass[data-theme=light] .building-hero-glass-card { border-radius: 24px; }
 :root.glass[data-theme=light] .building-unit-row,
-:root.glass[data-theme=light] .building-facts { border-radius: 16px; }
+:root.glass[data-theme=light] .building-facts { border-radius: 14px; }
 :root.glass[data-theme=light] .building-facts div { background: transparent; border-color: var(--glass-b); box-shadow: none; border-radius: 0; }
 :root.glass[data-theme=light] .building-btn,
-:root.glass[data-theme=light] .building-caption { border-radius: 999px; }
+:root.glass[data-theme=light] .building-caption { border-radius: 14px; }
 :root.glass[data-theme=light] .building-caption { left: 12px; bottom: 12px; }
 :root.glass[data-theme=light] .building-view-bar { border-radius: 0 0 22px 22px; }
 :root.glass[data-theme=light] .building-row {
@@ -669,7 +670,7 @@ section.building-block { padding: 28px 20px; }
   :root.glass[data-theme=light] .index-filter-sheet{background:none;box-shadow:none}
   :root.glass[data-theme=light] footer{margin:0}
   :root.glass[data-theme=light] .dark{margin:48px}
-  :root.glass[data-theme=light] #contacts{margin:0 48px 48px}
+  :root.glass[data-theme=light] #contacts{ margin: 0 48px 48px; padding-left: 28px; padding-right: 28px; }
   :root.glass[data-theme=light] .building-row { margin: 0 48px 48px; padding-left: 28px; padding-right: 28px; }
   :root.glass[data-theme=light] section.building-block:not(.building-row):not(.building-hero-glass) {
     padding-bottom: 48px;
@@ -820,15 +821,16 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .index-address,
 :root.glass[data-theme=dark] .fav-drawer{border-radius:22px}
 :root.glass[data-theme=dark] footer{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
-:root.glass[data-theme=dark] .index-result-row:first-of-type{border-radius:16px 16px 0 0}
-:root.glass[data-theme=dark] .index-result-row:last-of-type{border-radius:0 0 16px 16px}
+:root.glass[data-theme=dark] .index-result-row:first-of-type{border-radius:14px 14px 0 0}
+:root.glass[data-theme=dark] .index-result-row:last-of-type{border-radius:0 0 14px 14px}
 :root.glass[data-theme=dark] .button,
 :root.glass[data-theme=dark] .filter-chip,
-:root.glass[data-theme=dark] .index-go{border-radius:999px}
+:root.glass[data-theme=dark] .index-go{border-radius: 14px}
 :root.glass[data-theme=dark] .filter-chip[aria-pressed=true]{
   background:var(--acfill);
   color:var(--ontx);
-  border-color:var(--acfill)
+  border-color:var(--acfill);
+  box-shadow:none
 }
 :root.glass[data-theme=dark] .icon-btn{border-radius:14px}
 :root.glass[data-theme=dark] nav .icon-btn {box-shadow:none; border-color:var(--line)}
@@ -866,7 +868,7 @@ section.building-block { padding: 28px 20px; }
   border:1px dashed var(--ac);
   background:var(--glass);
   color:var(--ac);
-  border-radius:16px;
+  border-radius:14px;
 }
 :root.glass[data-theme=dark] .index-sign text{fill:var(--c-ontx)}
 :root.glass[data-theme=dark] .index-range input::-webkit-slider-thumb{background:var(--c-thumb)}
@@ -875,7 +877,7 @@ section.building-block { padding: 28px 20px; }
   background:var(--glass);
   color:var(--tx);
   border-color:var(--glass-b);
-  border-radius:16px
+  border-radius:14px
 }
 :root.glass[data-theme=dark] .builders-fields input:focus{outline-color:var(--ac)}
 :root.glass[data-theme=dark] .builders-direct a{
@@ -908,10 +910,10 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .building-shot,
 :root.glass[data-theme=dark] .building-hero-glass-card { border-radius: 24px; }
 :root.glass[data-theme=dark] .building-unit-row,
-:root.glass[data-theme=dark] .building-facts { border-radius: 16px; }
+:root.glass[data-theme=dark] .building-facts { border-radius: 14px; }
 :root.glass[data-theme=dark] .building-facts div { background: transparent; border-color: var(--glass-b); box-shadow: none; border-radius: 0; }
 :root.glass[data-theme=dark] .building-btn,
-:root.glass[data-theme=dark] .building-caption { border-radius: 999px; }
+:root.glass[data-theme=dark] .building-caption { border-radius: 14px; }
 :root.glass[data-theme=dark] .building-caption { left: 12px; bottom: 12px; }
 :root.glass[data-theme=dark] .building-view-bar { border-radius: 0 0 22px 22px; }
 :root.glass[data-theme=dark] .building-row {
@@ -952,7 +954,7 @@ section.building-block { padding: 28px 20px; }
   :root.glass[data-theme=dark] .index-filter-sheet{background:none;box-shadow:none}
   :root.glass[data-theme=dark] footer{margin:0}
   :root.glass[data-theme=dark] .dark{margin:48px}
-  :root.glass[data-theme=dark] #contacts{margin:0 48px 48px}
+  :root.glass[data-theme=dark] #contacts{ margin: 0 48px 48px; padding-left: 28px; padding-right: 28px; }
   :root.glass[data-theme=dark] .building-row { margin: 0 48px 48px; padding-left: 28px; padding-right: 28px; }
   :root.glass[data-theme=dark] section.building-block:not(.building-row):not(.building-hero-glass) {
     padding-bottom: 48px;
