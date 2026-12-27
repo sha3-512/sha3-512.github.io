@@ -251,9 +251,13 @@ const How = () => html`
   </section>`;
 
 /* index */
+const openCities = () => { if (matchMedia('(max-width: 759px)').matches) panel.value = 'cities'; };
+const selectCity = (name) => { mapCity.value = name; mapBuilding.value = ''; openCities(); };
+
 const MapSection = () => {
   const city = cities.find((item) => item.name === mapCity.value);
   const cityBuildings = buildings.value.filter((building) => building.city === mapCity.value);
+  const sheetOpen = panel.value === 'cities';
   const lngSpan = 0.07, latSpan = 0.045;
   const cityPosition = (building) => [((building.lng - (city.lng - lngSpan)) / (2 * lngSpan)) * 320, (((city.lat + latSpan) - building.lat) / (2 * latSpan)) * 200];
   return html`
@@ -264,21 +268,26 @@ const MapSection = () => {
       <div class="index-map-frame">
         ${!city ? html`<svg viewBox="0 0 320 200" role="img" aria-label="Карта на България">
           <path d=${'M' + bulgariaOutline.map((point) => projectMap(point).join(',')).join('L') + 'Z'} fill="none" stroke="var(--grid)" stroke-width="1.3" />
-          ${cities.map((item) => { const [x, y] = projectMap([item.lng, item.lat]); return html`<g class="index-map-point" tabindex="0" onClick=${() => (mapCity.value = item.name)}>
+          ${cities.map((item) => { const [x, y] = projectMap([item.lng, item.lat]); return html`<g class="index-map-point" tabindex="0" onClick=${() => selectCity(item.name)}>
             <circle class="index-map-pulse" cx=${x} cy=${y} r="5" fill="var(--acfill)" /><circle cx=${x} cy=${y} r="5" fill="var(--acfill)" stroke="var(--ac)" />
             <text x=${x + (item.dx ?? 9)} y=${y + (item.dy ?? 3)} text-anchor=${item.anchor || 'start'} font-size="10" fill="var(--tx2)" font-family="JetBrains Mono,monospace">${item.name}</text></g>`; })}</svg>`
         : html`<svg viewBox="0 0 320 200" role="img" aria-label=${'Схема на ' + city.name}>
           <path class="index-svg-grid" d="M0 50H320M0 100H320M0 150H320M80 0V200M160 0V200M240 0V200M0 167L320 33" />
-          ${cityBuildings.filter((building) => Number.isFinite(building.lat) && Number.isFinite(building.lng)).map((building) => { const [x, y] = cityPosition(building); return html`<g class="index-map-point" tabindex="0" onClick=${() => (mapBuilding.value = building.slug)}>
+          ${cityBuildings.filter((building) => Number.isFinite(building.lat) && Number.isFinite(building.lng)).map((building) => { const [x, y] = cityPosition(building); return html`<g class="index-map-point" tabindex="0" onClick=${() => { mapBuilding.value = building.slug; openCities(); }}>
             <circle cx=${x} cy=${y} r=${building.slug === mapBuilding.value ? 9 : 6} fill="var(--acfill)" stroke="var(--ac)" stroke-width="2" /></g>`; })}</svg>`}
       </div>
-      <div class="index-map-side">
+      <div class="index-filter-buttons">
+        <button class="button button-outline" onClick=${() => (panel.value = 'cities')}>${city ? `${city.name} (${cityBuildings.length})` : 'Избери град'}</button>
+      </div>
+      <div class=${'index-map-side' + (sheetOpen ? ' is-open' : '')}>
+        <div class="sheet-head"><h3>${city ? 'Сгради' : 'Градове'}</h3><button class="icon-btn" aria-label="Затвори" onClick=${closePanel}>✕</button></div>
         ${city && html`<div class="index-city-row"><h3 class="index-city-title">${city.name}</h3><button class="button button-outline" onClick=${() => { mapCity.value = ''; mapBuilding.value = ''; }}>← Цяла България</button></div>`}
         ${!city ? cities.map((item) => html`<button class="index-city" onClick=${() => (mapCity.value = item.name)}><strong>${item.name}</strong>
           <span class="meta">${buildings.value.filter((building) => building.city === item.name).length} сгради →</span></button>`)
         : cityBuildings.map((building) => building.slug === mapBuilding.value
           ? html`<a class="button" href=${'/' + building.slug}><strong>${building.title} →</strong><span class="meta">${building.units.length} свободни</span></a>`
-          : html`<button class="index-city" onClick=${() => (mapBuilding.value = building.slug)}><strong>${building.title}</strong><span class="meta">${building.units.length} свободни</span></button>`)}
+          : html`<button class="index-city" onClick=${() => (sheetOpen ? (location.href = '/' + building.slug) : (mapBuilding.value = building.slug))}><strong>${building.title}</strong><span class="meta">${building.units.length} свободни</span></button>`)}
+        ${city && !cityBuildings.length && html`<p class="lead">Още няма сгради в този град.</p>`}
       </div>
     </div>
   </section>`;
