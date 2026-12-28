@@ -125,7 +125,7 @@ export const Label = ({ number, title }) => html`<div class="section-label">${nu
 /* index, builders, building */
 export const Nav = () => html`
   <nav>
-    <a class="site-logo" href="/" aria-label="novasgrada.bg">novasgrada<i></i></a>
+    <a class="site-logo" href="/" aria-label="novasgrada.bg">novasgrada<i></i>bg</a>
     <div class="nav-actions">
       <div id="menu" class=${'nav-links' + (menuOpen.value ? ' is-open' : '')} onClick=${() => (menuOpen.value = false)}>
         ${extraNav.value ? extraNav.value() : html`<a href="/#search">Търсене</a><a href="/#map">Карта</a><a href="/builders">За строители</a>`}</div>
@@ -137,7 +137,7 @@ export const Nav = () => html`
 
 export const Footer = () => html`
   <footer>
-    <div><a class="site-logo" href="/">novasgrada<i></i></a><div class="meta" style="margin-top:8px">Дигитални чертежи за нови сгради.</div></div>
+    <div><a class="site-logo" href="/">novasgrada<i></i>bg</a><div class="meta" style="margin-top:8px">Дигитални чертежи за нови сгради.</div></div>
     <div class="meta"><a href="/#start">Намери сграда</a> · <a href="/builders">За строители</a> · © 2027</div>
   </footer>`;
 
@@ -163,7 +163,7 @@ export const Footer = () => html`
   };
 
 const Shell = ({ children }) => html`<${Nav} /><main>${children}</main><${Footer} /><${FavoritesPanel} />
-  <div class=${'overlay-scrim' + (panel.value ? ' is-visible' : '')} onClick=${closePanel}></div>`;
+ <div class=${'overlay-scrim' + (panel.value || menuOpen.value ? ' is-visible' : '')} onClick=${() => { closePanel(); menuOpen.value = false; }}></div>`;
 
 export const mount = (root, Page) => {
   addEventListener('keydown', (event) => { if (event.key === 'Escape') { closePanel(); menuOpen.value = false; } });

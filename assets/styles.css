@@ -42,7 +42,7 @@ h2{font-size:clamp(28px,6vw,44px)}
 
 /* навигация */
 nav{position:relative;top:auto;z-index:10;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 6px 0 20px;background:var(--bg);border-bottom:1px solid var(--line)}
-.site-logo{font-weight:500;font-size:16px}.site-logo i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acfill);border:1px solid var(--ac);margin-left:3px}
+.site-logo{font-weight:500;font-size:16px}.site-logo i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acfill);border:1px solid var(--ac);margin-left:3px;margin-right:3px}
 .nav-actions{display:flex;gap:6px;align-items:center}
 .icon-btn{min-width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:none;font:500 18px var(--mono);cursor:pointer}
 nav .icon-btn{box-shadow:none}
@@ -434,6 +434,11 @@ section.building-block { padding: 28px 20px; }
   .building-hero-glass-card { margin: 12px; }
   html{scroll-behavior:auto}
   /* .index-sign,.index-map-pulse{animation:none} */
+  nav:has(.nav-links.is-open){z-index:40}
+  html:has(.nav-links.is-open),body:has(.nasv-links.is-open){overflow:hidden}
+  html:has(.index-results.is-open),
+  body:has(.index-results.is-open){overscroll-behavior:none}
+  .index-results.is-open{overscroll-behavior:contain}
 }
 @media (hover: hover) and (pointer: fine) {
   .building-polygon.is-active, .building-polygon:hover { fill: color-mix(in srgb, var(--acfill) 20%, transparent); }
@@ -537,7 +542,7 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .index-map-frame,
 :root.glass[data-theme=light] .index-city,
 :root.glass[data-theme=light] .index-address,
-:root.glass[data-theme=light] .fav-drawer{border-radius:22px}
+:root.glass[data-theme=light] .fav-drawer{border-radius:14px}
 :root.glass[data-theme=light] footer{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
 :root.glass[data-theme=light] .index-result-row:first-of-type{border-radius:14px 14px 0 0}
 :root.glass[data-theme=light] .index-result-row:last-of-type{border-radius:0 0 14px 14px}
@@ -695,8 +700,10 @@ section.building-block { padding: 28px 20px; }
     left:0;
     right:0;
     border:0;
-    border-bottom:1px solid var(--line);
-    border-radius:0;
+    border-radius:0 0 22px 22px;
+    border-bottom:1px solid var(--glass-b);
+    box-shadow:0 18px 40px -22px var(--line);
+    border-top:1px solid var(--line);
     background-color:var(--c-bg);
     background-image:var(--page-grad);
     background-attachment:fixed
@@ -819,7 +826,7 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .index-map-frame,
 :root.glass[data-theme=dark] .index-city,
 :root.glass[data-theme=dark] .index-address,
-:root.glass[data-theme=dark] .fav-drawer{border-radius:22px}
+:root.glass[data-theme=dark] .fav-drawer{border-radius:14px}
 :root.glass[data-theme=dark] footer{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
 :root.glass[data-theme=dark] .index-result-row:first-of-type{border-radius:14px 14px 0 0}
 :root.glass[data-theme=dark] .index-result-row:last-of-type{border-radius:0 0 14px 14px}
@@ -979,8 +986,9 @@ section.building-block { padding: 28px 20px; }
     left:0;
     right:0;
     border:0;
-    border-bottom:1px solid var(--line);
-    border-radius:0;
+    border-radius:0 0 22px 22px;
+    border-bottom:1px solid var(--glass-b);
+    box-shadow:var(--shadow);
     background-color:var(--c-bg);
     background-image:var(--page-grad);
     background-attachment:fixed
