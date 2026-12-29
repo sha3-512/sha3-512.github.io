@@ -609,7 +609,6 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .builders-direct a:hover{border-color:var(--ac)}
 :root.glass[data-theme=light] .builders-direct b{color:var(--ac)}
 :root.glass[data-theme=light] .index-sign text{fill:var(--c-ontx)}
-:root.glass[data-theme=light] .building-viewer > .building-zoom,
 :root.glass[data-theme=light] .building-unit-row,
 :root.glass[data-theme=light] .building-facts,
 :root.glass[data-theme=light] .building-card,
@@ -620,10 +619,12 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .building-view-bar,
 :root.glass[data-theme=light] .building-zoom-controls .icon-btn,
 :root.glass[data-theme=light] .building-caption {
-  /* background: var(--glass);
+  background: var(--glass);
   border-color: var(--glass-b);
-  box-shadow: var(--shadow); */
-  background: transparent; /*application overlay*/
+  box-shadow: var(--shadow);
+}
+:root.glass[data-theme=light] .building-viewer > .building-zoom {
+  background: var(--page-grad); /*application overlay*/
   border-bottom: 1px solid var(--line);
 }
 :root.glass[data-theme=light] .building-viewer > .building-zoom,
@@ -898,7 +899,6 @@ section.building-block { padding: 28px 20px; }
 }
 :root.glass[data-theme=dark] .builders-direct a:hover{border-color:var(--ac)}
 :root.glass[data-theme=dark] .builders-direct b{color:var(--ac)}
-:root.glass[data-theme=dark] .building-viewer > .building-zoom,
 :root.glass[data-theme=dark] .building-unit-row,
 :root.glass[data-theme=dark] .building-facts,
 :root.glass[data-theme=dark] .building-card,
@@ -909,10 +909,12 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .building-view-bar,
 :root.glass[data-theme=dark] .building-zoom-controls .icon-btn,
 :root.glass[data-theme=dark] .building-caption {
-  /* background: var(--glass);
+  background: var(--glass);
   border-color: var(--glass-b);
-  box-shadow: var(--shadow); */
-  background: transparent; /*application overlay*/
+  box-shadow: var(--shadow);
+}
+:root.glass[data-theme=dark] .building-viewer > .building-zoom {
+  background: var(--page-grad); /*application overlay*/
   border-bottom: 1px solid var(--line);
 }
 :root.glass[data-theme=dark] .building-viewer > .building-zoom,
