@@ -417,7 +417,7 @@ const BuildersPage = () => html`
 
   <section id="contact">
     <${Label} number="05" title="Контакти" />
-    <h2>Свържете се с нас да публикуваме вашата сграда.</h2>
+    <h2>Искате да публикуваме вашата сграда?</h2>
     <p class="lead">Изпратете имейл или се обадете директно.</p>
     <div class="builders-contact">
       <div class="builders-direct">

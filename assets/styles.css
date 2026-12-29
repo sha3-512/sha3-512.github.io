@@ -70,7 +70,7 @@ section{position:relative;border-bottom:1px solid var(--line)}
 .heart-btn.building-sold[aria-pressed=true]{background:var(--sold);color:var(--ontx);border-color:var(--sold)}
 
 /* тъмна секция и футър */
-.dark{--tx2:#9A9C94;--ac:#D4FF3F;--line:rgba(168,170,163,.55);--tx:#ECEBE4;color:#ECEBE4;background-color:#1E201D;
+.dark{--tx2:#9A9C94;--ac:#D4FF3F;--tx:#ECEBE4;color:#ECEBE4;background-color:#1E201D;
   background-image:linear-gradient(var(--lineBuilder) 1px,transparent 1px),linear-gradient(90deg,var(--lineBuilder) 1px,transparent 1px);background-size:48px 48px}
 .dark .button{color:#1B1D1A}
 footer{display:grid;gap:16px;padding:48px 20px;border-top:1px solid var(--line)}
@@ -461,7 +461,7 @@ section.building-block { padding: 28px 20px; }
   --c-tx2:#506074;
   --c-ac:#0b7a66;
   --c-ontx:#fff;
-  --c-line:rgba(36,64,92,.16);
+  --c-line:rgba(36,64,92,.24);
   --c-line-soft:rgba(20,32,46,.14);
   --c-glass-b:rgba(92,128,164,.3);
   --c-grid:rgba(80,96,116,.28);
@@ -620,9 +620,11 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=light] .building-view-bar,
 :root.glass[data-theme=light] .building-zoom-controls .icon-btn,
 :root.glass[data-theme=light] .building-caption {
-  background: var(--glass);
+  /* background: var(--glass);
   border-color: var(--glass-b);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow); */
+  background: transparent; /*application overlay*/
+  border-bottom: 1px solid var(--line);
 }
 :root.glass[data-theme=light] .building-viewer > .building-zoom,
 :root.glass[data-theme=light] .building-card,
@@ -667,7 +669,7 @@ section.building-block { padding: 28px 20px; }
 }
 :root.glass[data-theme=light] .building-viewer > .building-zoom.building-fullscreen {
   border-radius: 0;
-  background: var(--overlay);
+  background: var(--page-grad); /*application overlay*/
 }
 @media(min-width:760px){
   :root.glass[data-theme=light] nav{margin:0;padding:0 48px}
@@ -718,8 +720,9 @@ section.building-block { padding: 28px 20px; }
     border-radius:22px 22px 0 0
   }
   :root.glass[data-theme=light] .index-filter-sheet .sheet-foot{
-    background:var(--overlay);
-    box-shadow:none
+    background:transparent;
+    box-shadow:none;
+    padding-top:0
   }
   :root.glass[data-theme=light] .building-viewer > .building-zoom:not(.building-fullscreen) {
     border-radius: 0;
@@ -906,9 +909,11 @@ section.building-block { padding: 28px 20px; }
 :root.glass[data-theme=dark] .building-view-bar,
 :root.glass[data-theme=dark] .building-zoom-controls .icon-btn,
 :root.glass[data-theme=dark] .building-caption {
-  background: var(--glass);
+  /* background: var(--glass);
   border-color: var(--glass-b);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow); */
+  background: transparent; /*application overlay*/
+  border-bottom: 1px solid var(--line);
 }
 :root.glass[data-theme=dark] .building-viewer > .building-zoom,
 :root.glass[data-theme=dark] .building-card,
@@ -953,7 +958,7 @@ section.building-block { padding: 28px 20px; }
 }
 :root.glass[data-theme=dark] .building-viewer > .building-zoom.building-fullscreen {
   border-radius: 0;
-  background: var(--c-filter);
+  background: var(--page-grad); /*application overlay*/
 }
 @media(min-width:760px){
   :root.glass[data-theme=dark] nav{margin:0;padding:0 48px}
@@ -1003,8 +1008,9 @@ section.building-block { padding: 28px 20px; }
     border-radius:22px 22px 0 0
   }
   :root.glass[data-theme=dark] .index-filter-sheet .sheet-foot{
-    background:var(--c-filter);
-    box-shadow:none
+    background:transparent;
+    box-shadow:none;
+    padding-top:0
   }
   :root.glass[data-theme=dark] .building-viewer > .building-zoom:not(.building-fullscreen) {
     border-radius: 0;
