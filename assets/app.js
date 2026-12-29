@@ -446,7 +446,7 @@ export const renderBuilders = (root) => mount(root, BuildersPage);
 /* building */
 const FREE = 1; // status: 1 = свободен, всичко друго = продаден
 const BUILDINGS_PATH = 'sgrada';
-const slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').replace(/\.html$/, '');
+let slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').replace(/\.html$/, '');
 const buildingData = signal(null);    // данните на отворената сграда
 const loadError = signal('');
 const floorFile = signal('');   // '' = фасада, иначе файлът на етажа
@@ -1033,7 +1033,10 @@ const BuildingPage = () => {
     <${Gallery} />`;
 };
 
-export const renderBuilding = (root) => {
+export const renderBuilding = (root, _slug) => {
+  // override slug
+  if (_slug) slug = _slug;
+
   extraNav.value = () => html`<button type="button" aria-current=${!planViewOpen.value ? 'page' : undefined} onClick=${showBuilding}>За сградата</button>
         <button type="button" aria-current=${planViewOpen.value ? 'page' : undefined} onClick=${showPlan}>Разпределение</button>
         <button type="button" onClick=${() => { menuOpen.value = false; buildingGallery(); }}>Галерия</button>`;
