@@ -22,7 +22,7 @@ overscroll-behavior:contain
   --ac:light-dark(#0f6b70,#6cc9c4);
   --acfill:var(--ac);
   --ontx:light-dark(#fff,#0d0d0c);
-  --sold:light-dark(#a3214f,#f08aaa);
+  --sold:light-dark(#c0392b,#e0a090);
   --grid:color-mix(in srgb,var(--line) 28%,transparent);
   --scrim:rgb(0 0 0/.55);
 
