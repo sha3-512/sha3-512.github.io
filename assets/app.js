@@ -50,6 +50,14 @@ export const menuOpen = signal(false);
 export const compareIds = signal([]);
 export const extraNav = signal(null);
 
+const scrollTimers = new WeakMap();
+addEventListener('scroll', (event) => {
+  const element = event.target === document ? document.documentElement : event.target;
+  element.setAttribute('data-scrolling', '');
+  clearTimeout(scrollTimers.get(element));
+  scrollTimers.set(element, setTimeout(() => element.removeAttribute('data-scrolling'), 800));
+}, { capture: true, passive: true });
+
 /* index */
 const searchAddress = signal(readStorage('addr') || '');
 const foundBuilding = computed(() => { const query = searchAddress.value; return query && buildings.value.find((building) => building.slug === query || building.title === query); });
@@ -97,7 +105,6 @@ const FAQ = [
   ['Как се променя статусът на обект?', 'Съобщавате ни за промяната и обновяваме страницата на сградата.'],
   ['Какви са условията?', 'Услугата е с абонамент. Свържете се с нас и ще ви изпратим подробности.'],
 ];
-const form = { name: signal(''), building: signal(''), phone: signal('') };
 
 /* ---------- utility ---------- */
 
@@ -113,10 +120,7 @@ export const unitIdLabel = (unit) => { return `# ${unit.identifier}` };
 const toggleCompare = (key) => { compareIds.value = compareIds.value.includes(key) ? compareIds.value.filter((id) => id !== key) : compareIds.value.length < 3 ? [...compareIds.value, key] : compareIds.value; };
 
 const projectMap = ([lng, lat]) => [(lng - 22) * 48, (44.5 - lat) * 60];
-const mailto = () => {
-  const body = `Име: ${form.name.value}\nСграда: ${form.building.value}\nТелефон: ${form.phone.value}`;
-  return `mailto:${CONTACT.email}?subject=${encodeURIComponent('Заявка от строител')}&body=${encodeURIComponent(body)}`;
-};
+
 /* ---------- компоненти ---------- */
 
 /* index, builders, building */
