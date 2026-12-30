@@ -809,9 +809,14 @@ const Plan = () => {
       <div class="building-facade-slide is-active">
         <div class="building-zoom-inner" style=${`transform:translate(${panX}px,${panY}px) scale(${scale})`}>
           <${Stage} file=${file} on=${true}>
-            ${units.map((unit) => html`<polygon class=${'building-polygon' + (unit.status === FREE ? ' building-free' : ' building-busy') + (hoveredId.value === unit.id ? ' is-active' : '') + (selectedUnitId.value === unit.id ? ' building-selected' : '')} points=${pointsAttr(polygonPoints(file, unit))}
-              tabindex="0" role="button" aria-label=${`${unit.identifier}, ${statusOf(unit)}`} onClick=${clickPolygon(() => selectUnit(unit.id))} onKeyDown=${onActivateKey(() => selectUnit(unit.id))}
-              onPointerEnter=${pointHover(unit.id)} onPointerLeave=${pointHover('')} />`)}
+            ${units.map((unit) => {
+              const points = pointsAttr(polygonPoints(file, unit));
+              const clipId = 'clip-' + unit.id;
+              return html`<clipPath id=${clipId}><polygon points=${points} /></clipPath>
+                <polygon class=${'building-polygon' + (unit.status === FREE ? ' building-free' : ' building-busy') + (hoveredId.value === unit.id ? ' is-active' : '') + (selectedUnitId.value === unit.id ? ' building-selected' : '')} points=${points} clip-path=${`url(#${clipId})`}
+                  tabindex="0" role="button" aria-label=${`${unit.identifier}, ${statusOf(unit)}`} onClick=${clickPolygon(() => selectUnit(unit.id))} onKeyDown=${onActivateKey(() => selectUnit(unit.id))}
+                  onPointerEnter=${pointHover(unit.id)} onPointerLeave=${pointHover('')} />`;
+            })}
             ${units.map((unit) => { const [labelX, labelY] = midpoint(polygonPoints(file, unit)); return html`<span class=${'building-tag' + (unit.status === FREE ? '' : ' building-busy')} style=${`left:${labelX}%;top:${labelY}%`}>${unitIdLabel(unit)}</span>`; })}
           <//>
         </div>
@@ -910,10 +915,10 @@ const Side = () => {
     const floorList = [...floors.value].sort((left, right) => (left.entrance || '').localeCompare(right.entrance || '', 'bg') || (left.floor ?? 0) - (right.floor ?? 0));
     const hasManyFacades = facades.value.length > 1;
     return html`<div class="building-side">
-      ${hasManyFacades ? html`<div class="building-side-head"><h3>Избери етаж и сграда</h3><div class="building-side-nav">
+      ${hasManyFacades ? html`<div class="building-side-head"><h3>Избери етаж от снимката и вход със стрелките</h3><div class="building-side-nav">
         <button class="button" type="button" aria-label="Предишна фасада" onClick=${() => stepFacade(-1)}>←</button>
         <button class="button" type="button" aria-label="Следваща фасада" onClick=${() => stepFacade(1)}>→</button>
-      </div></div>` : html`<h3>Избери етаж</h3>`}
+      </div></div>` : html`<h3>Избери етаж от снимката</h3>`}
       <div class="building-side-list">${floorList.map((floor) => html`<button class=${'building-unit-row' + (hoveredId.value === floor.polygon.id ? ' is-active' : '')} onClick=${() => openFloor(floor.file)} onPointerEnter=${pointHover(floor.polygon.id)} onPointerLeave=${pointHover('')}>
         <span><b>${floorName(floor.floor)}</b>${floor.entrance ? html` <span class="meta">· ${floor.entrance}</span>` : ''}</span><span class="meta">${floor.free} свободни от ${floor.units.length}</span></button>`)}</div></div>`;
   }

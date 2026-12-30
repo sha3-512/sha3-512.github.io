@@ -1,15 +1,10 @@
-/* 
-
-# бордер
+/* === ВНИМАНИЕ ===
+# бордер от долу
 border-bottom:var(--bd) 
 box-shadow: 3px 0 0 var(--line)
-
 # скрол
 overscroll-behavior:contain
-
 */
-
-
 
 /* novasgrada.bg: бруталистична тема (самостоятелна, mobile-first) */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter+Tight:wght@800;900&family=Cormorant+Garamond:ital,wght@1,500&display=swap");
@@ -209,7 +204,7 @@ html:has(.fav-drawer.is-open,.building-lightbox,.building-fullscreen){overflow:h
 .building-nofile img{display:none}
 .building-nofile::after{content:"Няма снимка";position:absolute;inset:0;display:grid;place-items:center;color:var(--tx2)}
 .building-polygon{fill:color-mix(in srgb,var(--acfill) 2%,transparent);cursor:pointer}
-.building-polygon:is(.building-free, .building-busy) {stroke:var(--ac);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.building-polygon:is(.building-free, .building-busy) {stroke:var(--ac);stroke-width:5;vector-effect:non-scaling-stroke}
 .building-polygon:focus{outline:none}
 .building-polygon:is(:focus-visible,.building-selected){fill:color-mix(in srgb,var(--acfill) 55%,transparent)}
 .building-polygon.building-busy{stroke:var(--sold)}
@@ -246,7 +241,7 @@ html:has(.fav-drawer.is-open,.building-lightbox,.building-fullscreen){overflow:h
 
 /* === ГАЛЕРИЯ === */
 .building-lightbox{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--bg)}
-.building-view-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 6px 8px 20px;border-bottom:var(--bd);touch-action:manipulation}
+.building-view-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 6px 8px 20px;touch-action:manipulation} /* border-bottom:var(--bd) */
 .building-view-nav{display:flex;gap:6px}
 .building-lightbox-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
 .building-lightbox-track{position:absolute;inset:0;display:flex}
