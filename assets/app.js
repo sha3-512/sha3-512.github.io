@@ -502,6 +502,7 @@ const stepFacade = (direction) => {
   const next = 'facade-' + facadeIndex.value;
   history.replaceState(null, '', location.pathname + location.search + '#' + next);
   routeHash.value = next;
+  scrollToTop();
 };
 const normalizeHash = (value) => { try { return decodeURIComponent(value || '').trim().toLocaleLowerCase('bg'); } catch { return ''; } };
 const unitByHash = (raw) => {
