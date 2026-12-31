@@ -133,7 +133,7 @@ export const Nav = () => html`
     <div class="nav-actions">
       <div id="menu" class=${'nav-links' + (menuOpen.value ? ' is-open' : '')} onClick=${() => (menuOpen.value = false)}>
         ${extraNav.value ? extraNav.value() : html`<a href="/#search">Търсене</a><a href="/#map">Карта</a><a href="/builders">За строители</a>`}</div>
-      <button class="icon-btn" aria-label=${`Любими: ${favorites.value.length}`} onClick=${() => { panel.value = 'favs'; menuOpen.value = false; }}>♡ ${favorites.value.length}</button>
+      <button class="icon-btn" aria-label=${`Любими: ${favorites.value.length}`} onClick=${() => { panel.value = 'favs'; menuOpen.value = false; }}><${HeartIcon} filled=${favorites.value.length > 0} />${favorites.value.length}</button>
       <button class="icon-btn" aria-label="Смени темата" onClick=${() => (theme.value = theme.value === 'dark' ? 'light' : 'dark')}>◐</button>
       <button class="icon-btn nav-burger" aria-label="Меню" aria-expanded=${menuOpen.value} aria-controls="menu" onClick=${() => (menuOpen.value = !menuOpen.value)}>${menuOpen.value ? '✕' : '☰'}</button>
     </div>
@@ -156,7 +156,7 @@ export const Footer = () => html`
     const rows = [['Сграда', (meta) => meta.title || '–'], ['Тип', (meta) => TYPES[meta.type] || '–'], ['Стаи', (meta) => meta.rooms || '–'], ['Етаж', (meta) => meta.floor ?? '–'], ['Площ', (meta) => (meta.area ? meta.area + ' м²' : '–')]];
     return html`<aside class=${'fav-drawer' + (panel.value === 'favs' ? ' is-open' : '')} role="dialog" aria-label="Любими">
       <div class="sheet-head" style="display:flex"><h3>Любими</h3><button class="icon-btn" aria-label="Затвори" onClick=${closePanel}>✕</button></div>
-      ${!items.length ? html`<p class="lead">Още няма любими. Натисни ♡ до обект в търсачката или в сграда.</p>` : html`
+      ${!items.length ? html`<p class="lead">Още няма любими. Натисни <${HeartIcon} filled=${false} /> до обект в търсачката или в сграда.</p>` : html`
         <ul class="fav-list">${items.map((item) => html`<li>
           <a href=${'/' + item.key}><b>${item.title}</b><span class="meta">${item.stale ? 'Вече не е свободен' : `${unitLabel(item.meta)} · ет. ${item.meta.floor ?? '–'} · ${unitIdLabel({ identifier: item.identifier })}${item.meta.entrance ? ' · ' + item.meta.entrance : ''}${item.meta.area ? ' · ' + item.meta.area + ' м²' : ''}`}</span></a>
           <button class="filter-chip filter-chip-small" aria-pressed=${compareIds.value.includes(item.key)} onClick=${() => toggleCompare(item.key)}>Сравни</button>
@@ -339,7 +339,7 @@ const Search = () => html`
               </a>
               <button class="heart-btn" aria-label="Любим" aria-pressed=${isFavorite(favoriteKey)}
                 onClick=${() => toggleFavorite(favoriteKey, { title: building.title, type: unit.type, rooms: unit.rooms, floor: unit.floor, area: unit.area, entrance: unit.entrance })}
-              >${isFavorite(favoriteKey) ? '♥' : '♡'}</button>
+              ><${HeartIcon} filled=${isFavorite(favoriteKey)} /></button>
             </div>`;
           })}</div>`)}
         ${!resultCount.value && html`<p class="lead">Няма свободни обекти с тези филтри. Разшири квадратурата или избери друг град.</p>`}
@@ -952,6 +952,23 @@ const ApartmentMain = () => {
   </div>`;
 };
 
+const linkCopied = signal(false);
+const shareUnit = async (title) => {
+  const url = location.href;
+  try {
+    if (navigator.share) return await navigator.share({ title, url });
+    await navigator.clipboard.writeText(url);
+    linkCopied.value = true;
+    setTimeout(() => (linkCopied.value = false), 2000);
+  } catch (error) {
+    if (error.name !== 'AbortError') prompt('Копирай линка:', url);
+  }
+};
+
+const PhoneIcon = () => html`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+const ShareIcon = () => html`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 12v9h14v-9" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+const HeartIcon = ({ filled }) => html`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill=${filled ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2"/></svg>`;
+
 const ApartmentSide = () => {
   const entry = allUnits.value[selectedUnitId.value];
   if (!entry) return html`<div class="building-side"><p class="meta">Няма такъв обект.</p></div>`;
@@ -964,6 +981,8 @@ const ApartmentSide = () => {
   const floorCount = floorList.filter((floor) => (floor.floor ?? 0) >= 1 && (!currentFloor?.entrance || floor.entrance === currentFloor.entrance)).length;
   const levelText = floorNumber == null ? '–' : (floorCount ? `${floorNumber} / ${floorCount}` : String(floorNumber));
   const rows = [['Тип', TYPES[unit.type] || unitLabel(unit)], ['Стаи', unit.rooms ?? '–'], ['Площ', unit.area ? `${unit.area} м²` : '–'], ['Етаж', levelText]];
+  const phone = buildingData.value.phone;
+  const favorite = isFavorite(favoriteKey);
   return html`<div class="building-side building-apt-side">
     <div class="building-side-head">
       <div class="building-apt-id">
@@ -971,14 +990,18 @@ const ApartmentSide = () => {
           <h3><span class=${unit.status === FREE ? 'building-available' : 'building-sold'}>${unitIdLabel(unit)}${currentFloor?.entrance ? ` · ${currentFloor.entrance}` : ''}</span></h3>
           <span class=${'status' + (unit.status === FREE ? '' : ' status-sold')}>${statusOf(unit)}</span>
         </div>
-        <button type="button" aria-pressed=${isFavorite(favoriteKey)} aria-label=${isFavorite(favoriteKey) ? 'В любими' : 'Добави в любими'}
-          class=${'heart-btn' + (unit.status === FREE ? ' building-available' : ' building-sold')}
-          onClick=${() => toggleFavorite(favoriteKey, { title: buildingData.value.title, type: unit.type, rooms: unit.rooms, floor: unit.floor, area: unit.area, entrance: currentFloor?.entrance })}
-        >${isFavorite(favoriteKey) ? '♥' : '♡'}</button>
       </div>
       <button class="button button-outline" type="button" onClick=${() => openFloor(entry.file)}>← ${floorName(currentFloor?.floor ?? unit.floor)}</button>
     </div>
     <div class="building-facts">${rows.map(([label, value]) => html`<div key=${label}><small>${label}</small><b>${value}</b></div>`)}</div>
+    <div class=${'building-apt-actions' + (unit.status === FREE ? '' : ' is-sold')}>
+      <a class="button" href=${'tel:' + phone.replace(/\s/g, '')}><${PhoneIcon} />Обади се</a>
+      <button class="button" type="button" onClick=${() => shareUnit(`${buildingData.value.title} ${unitIdLabel(unit)}`)}><${ShareIcon} />${linkCopied.value ? 'Копирано' : 'Сподели'}</button>
+      <button class="button" type="button" aria-pressed=${favorite}
+        onClick=${() => toggleFavorite(favoriteKey, { title: buildingData.value.title, type: unit.type, rooms: unit.rooms, floor: unit.floor, area: unit.area, entrance: currentFloor?.entrance })}>
+        <${HeartIcon} filled=${favorite} />Любими</button>
+    </div>
+    <h3>Съседни имоти</h3>
     ${units.length > 1 && html`<div class="building-siblings">${units.filter((item) => item.id !== unit.id).map((item) => html`<button class="button button-outline" type="button" key=${item.id} onClick=${() => selectUnit(item.id)}>${unitIdLabel(item)} →</button>`)}</div>`}
   </div>`;
 };

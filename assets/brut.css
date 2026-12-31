@@ -234,7 +234,9 @@ html:has(.fav-drawer.is-open,.building-lightbox,.building-fullscreen){overflow:h
 .building-unit-row+.building-unit-row{margin-top:-3px}
 .building-unit-row .status{flex:none}
 .building-apt-id{display:flex;align-items:center;gap:12px;min-width:0}
-.building-apt-id .heart-btn{margin:0}
+.building-apt-actions{--st:var(--ac);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.building-apt-actions.is-sold{--st:var(--sold)}
+.building-apt-actions .button{flex-direction:column;gap:4px;min-height:64px;padding:8px 4px;background:none;border-color:var(--st);color:var(--st);font-size:12px;letter-spacing:.04em}
 .building-facts{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--line);border:var(--bd)}
 .building-facts div{padding:10px 12px;background:var(--surf)}
 .building-facts small{display:block;color:var(--tx2);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
@@ -373,9 +375,11 @@ section.dark{background:var(--surf)}
 /* === HOVER, ДВИЖЕНИЕ === */
 @media (hover:hover) and (pointer:fine){
   :is(.button,.building-btn):not(:disabled):hover{background:var(--acfill);color:var(--ontx);transform:translate(-3px,-3px);box-shadow:var(--sh-s)}
+  .building-apt-actions .button:not(:disabled):hover{background:var(--st);color:var(--ontx)}
   a.index-card:hover,.building-shot:hover{transform:translate(-4px,-4px);box-shadow:12px 12px 0 var(--line)}
   :is(.index-city,.building-unit-row,.builders-direct a):hover,.building-unit-row.is-active{background:var(--acfill);color:var(--ontx)}
   :is(.index-city,.building-unit-row,.builders-direct a):hover :is(.meta,.status,b),.building-unit-row.is-active :is(.meta,.status){color:inherit}
+  .building-unit-row:has(.status-sold):is(:hover,.is-active){background:var(--sold)}
   .building-polygon:is(:hover,.is-active){fill:color-mix(in srgb,var(--acfill) 15%,transparent)}
   .building-polygon.building-busy:is(:hover,.is-active){fill:color-mix(in srgb,var(--sold) 15%,transparent)}
 }
