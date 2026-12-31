@@ -4,13 +4,17 @@ border-bottom:var(--bd)
 box-shadow: 3px 0 0 var(--line)
 # скрол
 overscroll-behavior:contain
+# любими
+иконата за тема се чертае с CSS, защото знакът ◐ е дребен в повечето шрифтове
+# fill и stroke на фасади и етажи
+разбии полигона на 2 части, fill за фасади и етажи, stroke само за етажи
 */
 
 /* novasgrada.bg: бруталистична тема (самостоятелна, mobile-first) */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter+Tight:wght@800;900&family=Cormorant+Garamond:ital,wght@1,500&display=swap");
 
 /* === ТОКЕНИ === light-dark(светла, тъмна) */
-/* регистрирани, за да чете app.js истински цвят от --line */
+/* --line се чете от app.js за контура на плана, затова е регистриран */
 @property --line{syntax:"<color>";inherits:true;initial-value:#000}
 :root{
   color-scheme:dark;
@@ -65,6 +69,7 @@ main>section:last-child:not(.dark,.building-block){border-bottom:0}
 .button,.building-btn{min-height:48px;padding:0 20px;background:var(--line);color:var(--bg);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .button-outline,.building-btn-outline{background:none;color:var(--tx)}
 .icon-btn{min-width:44px;height:44px;font-size:18px}
+/* иконата за тема се чертае с CSS, защото знакът ◐ е дребен в повечето шрифтове */
 .icon-btn[aria-label="Смени темата"]{font-size:0}
 .icon-btn[aria-label="Смени темата"]::before{content:"";width:16px;height:16px;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 .filter-chip{min-height:44px;padding:0 14px;font-size:13px}
@@ -205,6 +210,7 @@ html:has(.fav-drawer.is-open,.building-lightbox,.building-fullscreen){overflow:h
 .building-nofile{min-height:240px}
 .building-nofile img{display:none}
 .building-nofile::after{content:"Няма снимка";position:absolute;inset:0;display:grid;place-items:center;color:var(--tx2)}
+/* разбии полигона на 2 части, fill за фасади и етажи, stroke само за етажи */
 .building-polygon{fill:color-mix(in srgb,var(--acfill) 2%,transparent);cursor:pointer}
 .building-polygon:is(.building-free, .building-busy) {stroke:var(--ac);stroke-width:5;vector-effect:non-scaling-stroke}
 .building-polygon:focus{outline:none}

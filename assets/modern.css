@@ -1,5 +1,16 @@
-/* novasgrada.bg: модерна тема „архитектурен лист“ (самостоятелна, mobile-first)
-   Постави файла в assets/, до Manrope-VariableFont_wght.ttf */
+/* === ВНИМАНИЕ ===
+# бордер от долу
+border-bottom:var(--bd) 
+box-shadow: 3px 0 0 var(--line)
+# скрол
+overscroll-behavior:contain
+# любими
+иконата за тема се чертае с CSS, защото знакът ◐ е дребен в повечето шрифтове
+# fill и stroke на фасади и етажи
+разбии полигона на 2 части, fill за фасади и етажи, stroke само за етажи
+*/
+
+/* novasgrada.bg: модерна тема „архитектурен лист“ (самостоятелна, mobile-first) */
    @font-face{font-family:Manrope;src:url(Manrope-VariableFont_wght.ttf) format("truetype");font-weight:200 800;font-display:swap}
 
    /* === ТОКЕНИ === light-dark(светла, тъмна) */
@@ -54,6 +65,7 @@
    .button,.building-btn{min-height:48px;padding:0 22px;border-color:var(--acfill);background:var(--acfill);color:var(--ontx);font-size:14px;font-weight:700;cursor:pointer}
    .button-outline,.building-btn-outline{background:var(--surf);border-color:var(--line);color:var(--tx)}
    .icon-btn{min-width:44px;height:44px;font-size:17px;font-weight:600}
+   /* иконата за тема се чертае с CSS, защото знакът ◐ е дребен в повечето шрифтове */
    .icon-btn[aria-label="Смени темата"]{font-size:0}
    .icon-btn[aria-label="Смени темата"]::before{content:"";width:16px;height:16px;border:2px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
    .filter-chip{min-height:44px;padding:0 16px;border-radius:99px;font-size:14px;font-weight:600}
@@ -198,7 +210,9 @@
    .building-nofile{min-height:240px}
    .building-nofile img{display:none}
    .building-nofile::after{content:"Няма снимка";position:absolute;inset:0;display:grid;place-items:center;color:var(--tx2)}
-   .building-polygon{fill:color-mix(in srgb,var(--acfill) 4%,transparent);stroke:var(--ac);stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
+   /* разбии полигона на 2 части, fill за фасади и етажи, stroke само за етажи */
+   .building-polygon{fill:color-mix(in srgb,var(--acfill) 4%,transparent);cursor:pointer;transition:fill .2s}
+   .building-polygon:is(.building-free, .building-busy) {stroke:var(--ac);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
    .building-polygon:focus{outline:none}
    .building-polygon:is(:focus-visible,.building-selected){fill:color-mix(in srgb,var(--acfill) 50%,transparent)}
    .building-polygon.building-busy{stroke:var(--sold);fill:color-mix(in srgb,var(--sold) 6%,transparent)}

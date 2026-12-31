@@ -1,6 +1,6 @@
 export const DATA = [
   {
-    slug: 'primer', title: 'Примерна сграда', builder: 'Билд ЕООД', city: 'София',
+    slug: 'primer1', title: 'Примерна сграда', builder: 'Билд ЕООД', city: 'София',
     lat: 42.712, lng: 23.29, added: '2026-12-12', floors: 4,
     units: [
       { identifier: '3', type: 'apartment', rooms: 3, area: 80, floor: 1 },

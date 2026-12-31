@@ -129,10 +129,10 @@ export const Label = ({ number, title }) => html`<div class="section-label">${nu
 /* index, builders, building */
 export const Nav = () => html`
   <nav>
-    <a class="site-logo" href="/" aria-label="novasgrada.bg">novasgrada<i></i>bg</a>
+    <a class="site-logo" href="/${INDEX}" aria-label="novasgrada.bg">novasgrada<i></i>bg</a>
     <div class="nav-actions">
       <div id="menu" class=${'nav-links' + (menuOpen.value ? ' is-open' : '')} onClick=${() => (menuOpen.value = false)}>
-        ${extraNav.value ? extraNav.value() : html`<a href="/#search">Търсене</a><a href="/#map">Карта</a><a href="/builders">За строители</a>`}</div>
+        ${extraNav.value ? extraNav.value() : html`<a href="/${INDEX}#search">Търсене</a><a href="/${INDEX}#map">Карта</a><a href="/builders${INDEX}">За строители</a>`}</div>
       <button class="icon-btn" aria-label=${`Любими: ${favorites.value.length}`} onClick=${() => { panel.value = 'favs'; menuOpen.value = false; }}><${HeartIcon} filled=${favorites.value.length > 0} />${favorites.value.length}</button>
       <button class="icon-btn" aria-label="Смени темата" onClick=${() => (theme.value = theme.value === 'dark' ? 'light' : 'dark')}>◐</button>
       <button class="icon-btn nav-burger" aria-label="Меню" aria-expanded=${menuOpen.value} aria-controls="menu" onClick=${() => (menuOpen.value = !menuOpen.value)}>${menuOpen.value ? '✕' : '☰'}</button>
@@ -141,8 +141,8 @@ export const Nav = () => html`
 
 export const Footer = () => html`
   <footer>
-    <div><a class="site-logo" href="/">novasgrada<i></i>bg</a><div class="meta" style="margin-top:8px">Дигитални чертежи за нови сгради.</div></div>
-    <div class="meta"><a href="/#start">Намери сграда</a> · <a href="/builders">За строители</a> · © 2027</div>
+    <div><a class="site-logo" href="/${INDEX}">novasgrada<i></i>bg</a><div class="meta" style="margin-top:8px">Дигитални чертежи за нови сгради.</div></div>
+    <div class="meta"><a href="/${INDEX}#start">Намери сграда</a> · <a href="/builders${INDEX}">За строители</a> · © 2027</div>
   </footer>`;
 
   export const FavoritesPanel = () => {
@@ -365,13 +365,16 @@ const BuildersPitch = () => html`
     <h2>Вашата сграда заслужава повече от снимка.</h2>
     <p class="lead">Интерактивна фасада, етажно разпределение и статус на обектите, достъпни на един адрес.</p>
     <div class="index-url">novasgrada.bg/име</div><br />
-    <a class="button" href="/builders">Вижте какво предлагаме →</a>
+    <a class="button" href="/builders${INDEX}">Вижте какво предлагаме →</a>
   </section>`;
 
 /* index */
 const Home = () => html`<${Hero} /><${Recent} /><${How} /><${MapSection} /><${Search} /><${Why} /><${BuildersPitch} />`;
 
-export const renderApp = (root) => mount(root, Home);
+export const renderApp = (root, _index) => {
+  if (_index) INDEX = _index;
+  mount(root, Home);
+}
 
 /* builders */
 const Board = () => html`
@@ -397,7 +400,7 @@ const BuildersPage = () => html`
     <${Board} />
     <div class="builders-hero-actions">
       <div class="builders-cta"><a class="button" href="#contact">Свържете се с нас →</a></div>
-      <div class="builders-samples"><span>Примерни сгради</span><a class="button button-outline" href="/primer">1</a><a class="button button-outline" href="/primer2">2</a><a class="button button-outline" href="/primer3">3</a></div>
+      <div class="builders-samples"><span>Примерни сгради</span><a class="button button-outline" href="/primer1${INDEX}">1</a><a class="button button-outline" href="/primer2${INDEX}">2</a><a class="button button-outline" href="/primer3${INDEX}">3</a></div>
     </div>
   </section>
 
@@ -431,7 +434,10 @@ const BuildersPage = () => html`
     </div>
   </section>`;
 
-export const renderBuilders = (root) => mount(root, BuildersPage);
+export const renderBuilders = (root, _index) => {
+  if (_index) INDEX = _index;
+  mount(root, BuildersPage);
+}
 
 
 
@@ -451,6 +457,7 @@ export const renderBuilders = (root) => mount(root, BuildersPage);
 const FREE = 1; // status: 1 = свободен, всичко друго = продаден
 const BUILDINGS_PATH = 'sgrada';
 let slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').replace(/\.html$/, '');
+let INDEX = '';
 const buildingData = signal(null);    // данните на отворената сграда
 const loadError = signal('');
 const floorFile = signal('');   // '' = фасада, иначе файлът на етажа
@@ -1049,7 +1056,7 @@ const Contacts = () => {
 const BuildingPage = () => {
   if (loadError.value) return html`<section class="building-hero"><div><${Label} title="404" /><h2>Не открихме такава сграда.</h2>
     <p class="lead">Адресът <b class="building-mono">novasgrada.bg/${loadError.value}</b> не води към сграда. Провери написаното на банера.</p>
-    <div class="building-cta"><a class="button" href="/#start">Опитай отново →</a></div></div></section>`;
+    <div class="building-cta"><a class="button" href="/${INDEX}#start">Опитай отново →</a></div></div></section>`;
   if (!buildingData.value) return html`<section><p class="meta">Зареждане…</p></section>`;
   const showPlanView = planViewOpen.value;
   if (!showPlanView) return html`
@@ -1066,9 +1073,10 @@ const BuildingPage = () => {
     <${Gallery} />`;
 };
 
-export const renderBuilding = (root, _slug) => {
-  // override slug
+export const renderBuilding = (root, _slug, _index) => {
+  // override
   if (_slug) slug = _slug;
+  if (_index) INDEX = _index;
 
   extraNav.value = () => html`<button type="button" aria-current=${!planViewOpen.value ? 'page' : undefined} onClick=${showBuilding}>За сградата</button>
         <button type="button" aria-current=${planViewOpen.value ? 'page' : undefined} onClick=${showPlan}>Разпределение</button>

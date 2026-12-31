@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="robots" content="index,follow" />
   <meta name="description" content="novasgrada.bg | Дигитални чертежи за нови сгради." />
   <title>novasgrada.bg</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="apple-touch-icon" href="assets/logo.png" />
-  <link rel="stylesheet" href="assets/modern.css" />
+  <link rel="stylesheet" href="assets/glass.css" />
   <script type="importmap">
   {
     "imports": {
@@ -25,12 +24,13 @@
   <link rel="modulepreload" href="assets/app.js">
   <link rel="modulepreload" href="assets/data.js">
   <link rel="preload" href="assets/Manrope-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/jetbrains-mono-regular.woff" as="font" type="font/woff" crossorigin>
 </head>
 <body>
   <div id="app"></div>
   <script type="module">
-    import { renderBuilding } from './assets/app.js';
-    renderBuilding(document.getElementById('app'));
+    import { renderApp } from './assets/app.js';
+    renderApp(document.getElementById('app'), '3');
   </script>
 </body>
 </html>

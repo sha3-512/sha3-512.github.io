@@ -7,7 +7,7 @@
   <title>novasgrada.bg</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="apple-touch-icon" href="assets/logo.png" />
-  <link rel="stylesheet" href="assets/modern.css" />
+  <link rel="stylesheet" href="assets/glass.css" />
   <script type="importmap">
   {
     "imports": {
@@ -24,12 +24,13 @@
   <link rel="modulepreload" href="assets/app.js">
   <link rel="modulepreload" href="assets/data.js">
   <link rel="preload" href="assets/Manrope-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/jetbrains-mono-regular.woff" as="font" type="font/woff" crossorigin>
 </head>
 <body>
   <div id="app"></div>
   <script type="module">
-    import { renderApp } from './assets/app.js';
-    renderApp(document.getElementById('app'));
+    import { renderBuilders } from './assets/app.js';
+    renderBuilders(document.getElementById('app'), '3');
   </script>
 </body>
 </html>
