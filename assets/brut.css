@@ -26,7 +26,7 @@ overscroll-behavior:contain
   --ac:light-dark(#0f6b70,#6cc9c4);
   --acfill:var(--ac);
   --ontx:light-dark(#fff,#0d0d0c);
-  --sold:light-dark(#c0392b,#e0a090);
+  --sold:light-dark(#b03a32,#ca6d6d);
   --grid:color-mix(in srgb,var(--line) 28%,transparent);
   --scrim:rgb(0 0 0/.55);
 
@@ -244,7 +244,7 @@ html:has(.fav-drawer.is-open,.building-lightbox,.building-fullscreen){overflow:h
 .building-apt-id{display:flex;align-items:center;gap:12px;min-width:0}
 .building-apt-actions{--st:var(--ac);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .building-apt-actions.is-sold{--st:var(--sold)}
-.building-apt-actions .button{flex-direction:column;gap:4px;min-height:64px;padding:8px 4px;background:none;border-color:var(--st);color:var(--st);font-size:12px;letter-spacing:.04em}
+.building-apt-actions .button{flex-direction:column;gap:4px;min-height:64px;padding:8px 4px;background:none;color:var(--st);font-size:12px;letter-spacing:.04em}
 .building-facts{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--line);border:var(--bd)}
 .building-facts div{padding:10px 12px;background:var(--surf)}
 .building-facts small{display:block;color:var(--tx2);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
