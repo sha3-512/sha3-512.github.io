@@ -454,17 +454,17 @@ export const renderBuilders = (root, _index) => {
 
 
 /* building */
-const FREE = 1; // status: 1 = свободен, всичко друго = продаден
+const FREE = 1;                       // status: 1 = свободен, всичко друго = продаден
 const BUILDINGS_PATH = 'sgrada';
 let slug = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '').replace(/\.html$/, '');
 let INDEX = '';
 const buildingData = signal(null);    // данните на отворената сграда
 const loadError = signal('');
-const floorFile = signal('');   // '' = фасада, иначе файлът на етажа
+const floorFile = signal('');         // '' = фасада, иначе файлът на етажа
 const selectedUnitId = signal('');    // id на избран обект
 const routeHash = signal(location.hash.replace(/^#/, ''));
 const hoveredId = signal('');
-const galleryIndex = signal(-1);     // индекс в галерията
+const galleryIndex = signal(-1);      // индекс в галерията
 const galleryDx = signal(0);
 const galleryDrag = signal(false);
 const facadeDx = signal(0);
@@ -590,7 +590,6 @@ const showBuilding = () => {
 const showPlan = () => {
   menuOpen.value = false;
   closeGallery();
-  if (planViewOpen.value) return;
   resetZoom('facade');
   floorFile.value = ''; selectedUnitId.value = '';
   syncHash('facade-' + facadeIndex.value);
