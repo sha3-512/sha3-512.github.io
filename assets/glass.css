@@ -323,7 +323,7 @@ overscroll-behavior:contain
    /* === СТЪКЛЕНА ПОВЪРХНОСТ === общо за всички панели, карти и второстепенни бутони */
    .index-card,.builders-card,.builders-faq,.builders-direct a,.index-address,.index-map-frame,.index-city,.index-result-row,.index-url,
    .icon-btn,.filter-chip,.heart-btn,.button-outline,.building-btn-outline,.building-apt-actions .button,
-   .building-unit-row,.building-facts,.building-card,.building-chip,.building-spec,.building-shot,.building-hero-glass-card,.building-caption,.building-view-bar,
+   .building-unit-row,.building-facts,.building-card,.building-chip,.building-spec,.building-shot,.building-hero-glass-card,.building-caption,
    section.building-row,section.dark{background:var(--glass);border:1px solid var(--glass-b);box-shadow:var(--shadow)}
    nav .icon-btn,.building-lightbox .icon-btn{border-color:var(--line);box-shadow:none}
    .index-card.index-card-ghost{border-style:dashed;background:none;box-shadow:none}
@@ -331,7 +331,6 @@ overscroll-behavior:contain
    .index-result-row+.index-result-row{border-top:0}
    .building-facts{gap:1px;background:var(--glass-b)}
    .building-facts div{background:var(--surf)}
-   .building-view-bar{border-width:0 0 1px;border-radius:0 0 var(--r) var(--r)}
    .filter-chip[aria-pressed=true],.heart-btn[aria-pressed=true]{background:var(--acfill);border-color:var(--acfill);box-shadow:none}
    .heart-btn.building-sold[aria-pressed=true]{background:var(--sold);border-color:var(--sold)}
    
