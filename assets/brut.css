@@ -100,7 +100,7 @@ footer{display:grid;gap:16px;padding:48px var(--pad);border-top:var(--bd);text-t
 .fav-drawer,.index-filter-sheet,.index-map-side{position:fixed;inset:auto 0 0;z-index:40;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:var(--bd);transform:translateY(100%);visibility:hidden;transition:transform .3s var(--ease),visibility 0s .3s}
 :is(.fav-drawer,.index-filter-sheet,.index-map-side).is-open{transform:none;visibility:visible;transition-delay:0s}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.sheet-foot{position:sticky;bottom:-20px}
+.sheet-foot{position:sticky;bottom:-20px;padding-block:10px;background:var(--bg)}
 .sheet-foot .button{width:100%}
 .fav-list{list-style:none;margin:0;padding:0}
 .fav-list li{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:2px solid var(--line)}
