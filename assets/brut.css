@@ -8,6 +8,8 @@ overscroll-behavior:contain
 иконата за тема се чертае с CSS, защото знакът ◐ е дребен в повечето шрифтове
 # fill и stroke на фасади и етажи
 разбии полигона на 2 части, fill за фасади и етажи, stroke само за етажи
+# статична навигация / static/sticky header
+nav{position:relative  --> nav{position:sticky;top:env(safe-area-inset-top, 0px)
 */
 
 /* novasgrada.bg: бруталистична тема (самостоятелна, mobile-first) */
@@ -83,6 +85,7 @@ main>section:last-child:not(.dark,.building-block){border-bottom:0}
 .building-available{color:var(--ac)}
 
 /* === НАВИГАЦИЯ === */
+/* nav{position:sticky;top:env(safe-area-inset-top, 0px) */
 nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 6px 0 var(--pad);background:var(--bg);transition:z-index 0s .35s} /* border-bottom:var(--bd) */
 nav:has(.is-open){z-index:40;transition:none}
 .site-logo{font:900 20px var(--hd)}
